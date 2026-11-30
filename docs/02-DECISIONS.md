@@ -292,3 +292,17 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
   container `shortage-bridge-web-undur` holds so host image pruning cannot remove it; the host's rollback cron has
   a line for it. A failed swap rolls back to the image that was live.
 - `scripts/viewer_shots.py --url <site>` runs the same browser checks against the hosted copy.
+
+## D16: Pitch deck (P11)
+
+- The deck is `docs/deck.pdf`, 8 slides, built by the house deck tool from `deck/kandungan.json`; `deck/index.html`,
+  `deck/meta.json` and `deck/JANA.json` (PDF hash) are its outputs. Slide labels use the Track 3 judging words: combine
+  both systems correctly, how real the use case is, how cleanly the update is handled.
+- Colours and fonts come from the viewer's own tokens (`viewer/viewer.css`, mapped by `deck/tema.css`), so the deck and
+  the hosted viewer look like one product. Images are real viewer screenshots from `docs/screens/`; two are crops in
+  `deck/img/` (the two-plant scene, one recorded Q1 trace).
+- Every number on a slide is in `README.md`, `eval/results.md` or `docs/ENDPOINTS.md`; `tests/test_deck.py` checks that
+  and that the committed PDF is the one the tool recorded. To rebuild after a change: run the deck tool again, then the
+  test.
+- The GitHub link on the last slide returns 404 while the repository is private; the deck check passes with links
+  skipped and is run again with links once the repository is public at submission.

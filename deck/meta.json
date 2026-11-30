@@ -1,0 +1,57 @@
+[
+ {
+  "text": "Vibe-a-thon with 2nd Brain Labs · Track 3\nShortage Bridge\n\nAn agent that finds the part already on another plant's shelf, by asking two systems that never talked.\n\nhttps://shortage-bridge.sasateguh.com/\n\nAiman Malib (Malaysia). Solo build. All data is fictional.",
+  "links": [
+   {
+    "href": "https://shortage-bridge.sasateguh.com/",
+    "x": 128,
+    "y": 890.8125,
+    "w": 438,
+    "h": 31
+   }
+  ]
+ },
+ {
+  "text": "Vibe-a-thon with 2nd Brain Labs · Track 3\nHow real the use case is\nThe part was on a shelf the whole time\nA critical work order on line 2 at plant A is short of a brake part, due tomorrow at 06:00.\nThe same part, at a compatible revision, sits on a rack at plant B. Nobody at plant A can see it.\nPlant B has its own item codes, counts in boxes of 12, spells revisions differently, and has promised some boxes to its own orders.\nThe only table linking the two part numbers lives inside plant A's ERP.\nPlant A and plant B, from the viewer: the agent sits between two systems with no shared link",
+  "links": []
+ },
+ {
+  "text": "Vibe-a-thon with 2nd Brain Labs · Track 3\nCombine both systems correctly\nTwo codebases, two MCP servers, one agent\nPlant A ERP and plant B inventory are separate apps with separate databases and conventions; their code is not changed.\nSynapse CLI builds one MCP server from each: 7 tools for plant A, 4 for plant B.\nOnly what the agent needs is exposed. Release, delete, stock adjustment and admin endpoints are never given to Synapse, so they do not exist as tools.\nThe agent keeps no copy of either system. Every answer comes from live tool calls.",
+  "links": []
+ },
+ {
+  "text": "Vibe-a-thon with 2nd Brain Labs · Track 3\nCombine both systems correctly\nOne answer that needs both plants\nFinds the link in plant A's cross-reference table and converts boxes to units.\nApplies one-way revision rules: an older lot at plant B is excluded, with the reason.\nLeaves out boxes already reserved, and adds dock cutoffs to lane transit for a real arrival time.\nEvery number in the answer points to the tool call that produced it; an oracle in plain SQL checks it.\nA recorded Q1 run: calls to plant A and plant B on the left, the answer and its evidence on the right",
+  "links": []
+ },
+ {
+  "text": "Vibe-a-thon with 2nd Brain Labs · Track 3\nHow cleanly the update is handled\nThe live update\nPlant B's team adds a quality-hold endpoint to their app.\nsynapse build --discover updates the same server: plant B goes from 4 tools to 5, with the same client configuration.\nTools are listed again for every question, so the next question uses the new tool without a restart.\nQ4 asks Q1 again; the lot on quality hold is now excluded.\nBefore and after the update, from the recorded runs",
+  "links": []
+ },
+ {
+  "text": "Vibe-a-thon with 2nd Brain Labs · Track 3\nCombine both systems correctly\nMeasured against an independent oracle\n38 of 40\nruns pass: every field equals the oracle and every number is traced\n99.4 %\nmean provenance across Q1 to Q4\n0\nwrite calls in every run, final and ablation\n11 vs 19\ntools: selected endpoints against all endpoints, 33653 against 49267 input tokens per run\n\nSource: eval/results.md, generated from the run folders. Model claude-opus-5-5, USD 0.20 per question on average.",
+  "links": []
+ },
+ {
+  "text": "Vibe-a-thon with 2nd Brain Labs · Track 3\nWhat it does not do\nHonest limits\nQ4 passed 8 of 10: in two runs the excluded lots differed from the oracle. Both traces are in the repo.\nBoth plants are small sample apps with fictional data: 40 parts at plant A and 25 items at plant B.\nPlant B was meant to be Flask; Synapse CLI 0.1.9 left Flask path segments as text, so plant B runs on FastAPI with its own conventions.\nAsking new questions needs your own Anthropic API key.",
+  "links": []
+ },
+ {
+  "text": "Vibe-a-thon with 2nd Brain Labs · Track 3\nJudging\nTry it\nRecorded runs, no install, English and Bahasa Melayu: https://shortage-bridge.sasateguh.com/\nRun it: clone the repo, then demo/run.sh starts both plants, builds both servers and asks Q1 with your key.\nLive update: demo/live_update.sh, then demo/reset.sh to undo.\nCode, traces and decision records: https://github.com/aimanmalib/shortage-bridge\nThe viewer on a phone, in Bahasa Melayu",
+  "links": [
+   {
+    "href": "https://shortage-bridge.sasateguh.com/",
+    "x": 168,
+    "y": 277.96875,
+    "w": 605,
+    "h": 43
+   },
+   {
+    "href": "https://github.com/aimanmalib/shortage-bridge",
+    "x": 168,
+    "y": 665.203125,
+    "w": 720,
+    "h": 43
+   }
+  ]
+ }
+]

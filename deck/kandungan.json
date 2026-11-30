@@ -1,0 +1,125 @@
+{
+  "tajuk": "Shortage Bridge",
+  "bahasa": "en",
+  "label": "Vibe-a-thon with 2nd Brain Labs · Track 3",
+  "sumber": [
+    "README.md",
+    "eval/results.md",
+    "docs/ENDPOINTS.md"
+  ],
+  "tema": [
+    "viewer/viewer.css",
+    "deck/tema.css"
+  ],
+  "slaid": [
+    {
+      "jenis": "kulit",
+      "tajuk": "Shortage Bridge",
+      "lead": "An agent that finds the part already on another plant's shelf, by asking two systems that never talked.",
+      "kaki": [
+        "https://shortage-bridge.sasateguh.com/",
+        "Aiman Malib (Malaysia). Solo build. All data is fictional."
+      ]
+    },
+    {
+      "jenis": "biasa",
+      "tajuk": "The part was on a shelf the whole time",
+      "kriteria": "How real the use case is",
+      "poin": [
+        "A critical work order on line 2 at plant A is short of a brake part, due tomorrow at 06:00.",
+        "The same part, at a compatible revision, sits on a rack at plant B. Nobody at plant A can see it.",
+        "Plant B has its own item codes, counts in boxes of 12, spells revisions differently, and has promised some boxes to its own orders.",
+        "The only table linking the two part numbers lives inside plant A's ERP."
+      ],
+      "gambar": "img/two-plants.png",
+      "kapsyen": "Plant A and plant B, from the viewer: the agent sits between two systems with no shared link"
+    },
+    {
+      "jenis": "biasa",
+      "tajuk": "Two codebases, two MCP servers, one agent",
+      "kriteria": "Combine both systems correctly",
+      "poin": [
+        "Plant A ERP and plant B inventory are separate apps with separate databases and conventions; their code is not changed.",
+        "Synapse CLI builds one MCP server from each: 7 tools for plant A, 4 for plant B.",
+        "Only what the agent needs is exposed. Release, delete, stock adjustment and admin endpoints are never given to Synapse, so they do not exist as tools.",
+        "The agent keeps no copy of either system. Every answer comes from live tool calls."
+      ]
+    },
+    {
+      "jenis": "biasa",
+      "tajuk": "One answer that needs both plants",
+      "kriteria": "Combine both systems correctly",
+      "poin": [
+        "Finds the link in plant A's cross-reference table and converts boxes to units.",
+        "Applies one-way revision rules: an older lot at plant B is excluded, with the reason.",
+        "Leaves out boxes already reserved, and adds dock cutoffs to lane transit for a real arrival time.",
+        "Every number in the answer points to the tool call that produced it; an oracle in plain SQL checks it."
+      ],
+      "gambar": "img/q1-trace.png",
+      "kapsyen": "A recorded Q1 run: calls to plant A and plant B on the left, the answer and its evidence on the right"
+    },
+    {
+      "jenis": "biasa",
+      "tajuk": "The live update",
+      "kriteria": "How cleanly the update is handled",
+      "poin": [
+        "Plant B's team adds a quality-hold endpoint to their app.",
+        "synapse build --discover updates the same server: plant B goes from 4 tools to 5, with the same client configuration.",
+        "Tools are listed again for every question, so the next question uses the new tool without a restart.",
+        "Q4 asks Q1 again; the lot on quality hold is now excluded."
+      ],
+      "gambar": "../docs/screens/desktop-light-update.png",
+      "kapsyen": "Before and after the update, from the recorded runs"
+    },
+    {
+      "jenis": "angka",
+      "tajuk": "Measured against an independent oracle",
+      "kriteria": "Combine both systems correctly",
+      "angka": [
+        {
+          "nilai": "38 of 40",
+          "label": "runs pass: every field equals the oracle and every number is traced"
+        },
+        {
+          "nilai": "99.4 %",
+          "label": "mean provenance across Q1 to Q4"
+        },
+        {
+          "nilai": "0",
+          "label": "write calls in every run, final and ablation"
+        },
+        {
+          "nilai": "11 vs 19",
+          "label": "tools: selected endpoints against all endpoints, 33653 against 49267 input tokens per run"
+        }
+      ],
+      "kaki": [
+        "Source: eval/results.md, generated from the run folders. Model claude-opus-5-5, USD 0.20 per question on average."
+      ]
+    },
+    {
+      "jenis": "biasa",
+      "tajuk": "Honest limits",
+      "kriteria": "What it does not do",
+      "poin": [
+        "Q4 passed 8 of 10: in two runs the excluded lots differed from the oracle. Both traces are in the repo.",
+        "Both plants are small sample apps with fictional data: 40 parts at plant A and 25 items at plant B.",
+        "Plant B was meant to be Flask; Synapse CLI 0.1.9 left Flask path segments as text, so plant B runs on FastAPI with its own conventions.",
+        "Asking new questions needs your own Anthropic API key."
+      ]
+    },
+    {
+      "jenis": "biasa",
+      "tajuk": "Try it",
+      "kriteria": "Judging",
+      "poin": [
+        "Recorded runs, no install, English and Bahasa Melayu: https://shortage-bridge.sasateguh.com/",
+        "Run it: clone the repo, then demo/run.sh starts both plants, builds both servers and asks Q1 with your key.",
+        "Live update: demo/live_update.sh, then demo/reset.sh to undo.",
+        "Code, traces and decision records: https://github.com/aimanmalib/shortage-bridge"
+      ],
+      "gambar": "../docs/screens/iphone13-dark-ms-top.png",
+      "kapsyen": "The viewer on a phone, in Bahasa Melayu"
+    }
+  ]
+}

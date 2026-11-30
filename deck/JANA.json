@@ -1,0 +1,37 @@
+{
+  "enjin": "pakej-juri",
+  "versi": "ccbb90b49c8b",
+  "masa": "2026-11-30T17:28:07Z",
+  "pdf": "docs/deck.pdf",
+  "sha256_pdf": "2f125e12cae2436d30b804cbe4a327d04a111b0d4080b66ccd156eea689e8b78",
+  "bait_pdf": 553538,
+  "html": "deck/index.html",
+  "slaid": 8,
+  "pptx": null,
+  "kandungan": {
+    "fail": "deck/kandungan.json",
+    "sha256": "8051c248bdc12cfee843c078865ef47f1ab84160e8bca91c11ed61ce06bd95d8"
+  },
+  "sumber": [
+    "README.md",
+    "eval/results.md",
+    "docs/ENDPOINTS.md"
+  ],
+  "tema": {
+    "fail": [
+      "viewer/viewer.css",
+      "deck/tema.css"
+    ],
+    "token": {
+      "latar": "--paper",
+      "dakwat": "--ink",
+      "aksen": "--accent",
+      "lembut": "--muted",
+      "garis": "--line",
+      "fon_teks": "--font-body",
+      "fon_paparan": "--font-display",
+      "fon_mono": "--mono"
+    },
+    "fon_dibuang": []
+  }
+}

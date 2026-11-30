@@ -1,0 +1,7 @@
+/* Deck tokens: the viewer's light palette (viewer/viewer.css) under the names the deck generator reads. */
+:root {
+  --paper: var(--bg);
+  --text: var(--ink);
+  --font-display: "Figtree", system-ui, sans-serif;
+  --font-body: "Figtree", system-ui, sans-serif;
+}

@@ -210,6 +210,7 @@ kept as it happened, with no squashing.
 |---|---|
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | The pieces, one question step by step, scoring, the live update |
 | [`docs/ENDPOINTS.md`](docs/ENDPOINTS.md) | Every exposed endpoint and why; what is not exposed |
+| [`docs/deck.pdf`](docs/deck.pdf) | The pitch deck, 8 slides; built from [`deck/kandungan.json`](deck/kandungan.json) |
 | [`docs/02-DECISIONS.md`](docs/02-DECISIONS.md) | Decisions and measurements, in order |
 | [`NOTES.md`](NOTES.md) | What is real, what is made up, what surprised us |
 | [`AI_USAGE.md`](AI_USAGE.md) | Where AI is used |
