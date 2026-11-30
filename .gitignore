@@ -1,0 +1,22 @@
+# internal working notes (never published)
+docs/PRD.md
+NEXT.md
+dalaman/
+# secrets + local state
+.env
+.env.*
+!.env.example
+*.token
+state/
+# python / node
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+# local databases (seeded from seed.sql; eval copies are temporary)
+*.sqlite
+*.sqlite3
+*.db
+tmp/
