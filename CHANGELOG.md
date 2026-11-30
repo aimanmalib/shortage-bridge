@@ -23,3 +23,6 @@ There is no tagged release yet.
 - The agent prints one line per tool call while it works (`--quiet` turns it off). Server request logs go to
   `state/logs/` instead of the terminal.
 - README, endpoint and architecture notes, community files, terminal recordings of Q1 and of the live update.
+- Recorded-run viewer (`viewer/`): a static page in English and Bahasa Melayu that replays recorded runs, links every
+  answer value to its tool call, shows the oracle check and the live update; `scripts/build_viewer_data.py` builds its
+  data from `runs/`, and `scripts/viewer_shots.py` checks it in Chromium and WebKit.

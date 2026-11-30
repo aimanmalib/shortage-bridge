@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shortage Bridge: recorded runs</title>
+<meta name="description" content="Recorded runs of an agent that answers part-shortage questions across two plant systems through Synapse-generated MCP servers, with every number traced to a tool call.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Shortage Bridge: recorded runs">
+<meta property="og:description" content="Two plants. One answer. Every number traced.">
+<meta property="og:image" content="https://shortage-bridge.sasateguh.com/og.png">
+<meta property="og:url" content="https://shortage-bridge.sasateguh.com/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Shortage Bridge: recorded runs">
+<meta name="twitter:description" content="Two plants. One answer. Every number traced.">
+<meta name="twitter:image" content="https://shortage-bridge.sasateguh.com/og.png">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fffcf6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1010" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/logo-180.png">
+<link rel="preload" href="assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="viewer.css">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("sb-theme"); } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+</head>
+<body>
+<a class="skip" href="#runs" data-i18n="nav.runs"></a>
+<header class="top">
+  <a class="mark" href="#top" aria-label="Shortage Bridge">
+    <img src="assets/logo.svg" width="36" height="36" alt="">
+    <span>Shortage Bridge</span>
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#runs" data-i18n="nav.runs"></a>
+    <a href="#update" data-i18n="nav.update"></a>
+    <a href="#numbers" data-i18n="nav.numbers"></a>
+  </nav>
+  <div class="tools">
+    <button type="button" class="chip-btn" id="lang" data-i18n-aria="nav.switch_lang"><span data-i18n="nav.switch_lang_short"></span></button>
+    <button type="button" class="icon-btn" id="theme" data-i18n-aria="nav.theme">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-copy">
+      <h1 class="kinetic" data-i18n="hero.title"></h1>
+      <p class="lede" data-i18n="hero.lede"></p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#runs" data-i18n="hero.cta_watch"></a>
+        <a class="btn btn-line" id="repo-link" href="#" data-i18n="hero.cta_code"></a>
+      </div>
+    </div>
+    <figure class="frame" aria-labelledby="frame-title">
+      <div class="frame-bar">
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span id="frame-title" class="frame-title" data-i18n="hero.frame_title"></span>
+        <button type="button" class="mini-btn" id="replay-toggle"><span data-i18n="hero.pause"></span></button>
+      </div>
+      <canvas id="world" width="720" height="360" role="img" aria-label="Plant A and plant B exchanging tool calls with the agent"></canvas>
+      <ol class="ticker" id="ticker" aria-live="off"></ol>
+      <figcaption class="frame-note" data-i18n="hero.note"></figcaption>
+    </figure>
+  </section>
+
+  <section class="band" id="runs" aria-labelledby="runs-title">
+    <div class="band-head">
+      <h2 id="runs-title" data-i18n="runs.title"></h2>
+      <p data-i18n="runs.lede"></p>
+    </div>
+    <div class="picker">
+      <div class="qtabs" role="tablist" id="qtabs" data-i18n-aria="runs.question_label"></div>
+      <p class="qtext" id="qtext"></p>
+      <p class="qnote" data-i18n="runs.asked_en"></p>
+      <div class="runstrip" id="runstrip" role="group" data-i18n-aria="runs.run_label"></div>
+    </div>
+    <p class="state" id="state" data-i18n="state.loading"></p>
+    <div class="trace" id="trace" hidden>
+      <div class="timeline-col">
+        <h3 data-i18n="runs.timeline"></h3>
+        <p class="stats" id="stats"></p>
+        <ol class="timeline" id="timeline"></ol>
+      </div>
+      <aside class="answer-col" aria-labelledby="answer-title">
+        <h3 id="answer-title" data-i18n="runs.answer"></h3>
+        <div class="answer" id="answer"></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="band" id="update" aria-labelledby="update-title">
+    <div class="band-head">
+      <h2 id="update-title" data-i18n="update.title"></h2>
+      <p data-i18n="update.lede"></p>
+    </div>
+    <div class="update" id="update-body"></div>
+  </section>
+
+  <section class="band" id="numbers" aria-labelledby="numbers-title">
+    <div class="band-head">
+      <h2 id="numbers-title" data-i18n="numbers.title"></h2>
+      <p data-i18n="numbers.lede"></p>
+    </div>
+    <div class="table-wrap"><table class="numbers" id="numbers-table"></table></div>
+    <p><a class="text-link" id="results-link" href="#" data-i18n="numbers.full"></a></p>
+  </section>
+</main>
+
+<footer class="foot">
+  <img src="assets/logo.svg" width="28" height="28" alt="">
+  <p data-i18n="footer.built"></p>
+  <p data-i18n="footer.fiction"></p>
+  <p><a class="text-link" id="license-link" href="#" data-i18n="footer.license"></a></p>
+</footer>
+<script src="viewer.js" defer></script>
+</body>
+</html>

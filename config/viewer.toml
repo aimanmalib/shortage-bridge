@@ -1,0 +1,35 @@
+# Recorded-run viewer (PRD §4.7). scripts/build_viewer_data.py reads this file and writes viewer/data/*.json from runs/.
+# The viewer is read-only: it shows recorded traces, it never calls a model.
+
+[sources]
+# Run folders under runs/. Empty string = the newest folder with this prefix.
+final = ""
+final_prefix = "final-"
+# Traces of the live update: Q1 before the patch is the "before" side, Q4 after it is the "after" side.
+before_question = "Q1"
+after_question = "Q4"
+tools_before = "runs/tools-B.json"
+tools_after = "runs/tools-B-after.json"
+tools_plant_a = "runs/tools-A.json"
+
+[trace]
+# Tool outputs longer than this many characters are cut in the viewer data (the full trace stays in runs/).
+max_output_chars = 2400
+# Question shown first, and the run shown first for each question (1-based; 0 = first passing run).
+default_question = "Q1"
+default_run = 0
+
+[replay]
+# Hero replay: milliseconds a tool call packet takes to travel, and the pause between turns.
+packet_ms = 900
+turn_pause_ms = 500
+# Seconds before the replay loops.
+loop_pause_s = 4
+
+[server]
+# Local preview port for scripts/serve_viewer.py and the screenshot script (checked free with `ss -ltn`).
+host = "127.0.0.1"
+port = 8719
+
+[links]
+repo = "https://github.com/aimanmalib/shortage-bridge"

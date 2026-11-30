@@ -1,0 +1,13 @@
+# Recorded-run viewer: open to search engines and to link-preview bots (WhatsApp, Facebook, X, LinkedIn, Slack, Discord, Telegram).
+User-agent: facebookexternalhit
+User-agent: Facebot
+User-agent: WhatsApp
+User-agent: Twitterbot
+User-agent: LinkedInBot
+User-agent: TelegramBot
+User-agent: Slackbot
+User-agent: Discordbot
+Allow: /
+
+User-agent: *
+Allow: /

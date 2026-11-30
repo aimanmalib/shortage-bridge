@@ -1,0 +1,512 @@
+{
+ "default_question": "Q1",
+ "fields": [
+  "plant_b_code",
+  "usable_qty_ea",
+  "lots",
+  "bins",
+  "eta",
+  "excluded",
+  "covered_work_orders"
+ ],
+ "final_folder": "runs/final-20261130T143455Z",
+ "links": {
+  "repo": "https://github.com/aimanmalib/shortage-bridge"
+ },
+ "live_update": {
+  "after": {
+   "file": "runs/Q4-1.json",
+   "question": "Q4"
+  },
+  "before": {
+   "file": "runs/Q1-1.json",
+   "question": "Q1"
+  },
+  "same_server_path": true,
+  "tools_a": [
+   "create_transfer_request",
+   "get_cross_references",
+   "get_part_with_stock",
+   "get_revision_supersession_rules",
+   "get_work_order_shortages",
+   "list_transport_lanes",
+   "list_work_orders"
+  ],
+  "tools_b_after": [
+   "get_item_quality_holds",
+   "get_item_reservations",
+   "get_item_stock",
+   "get_shipping_cutoffs",
+   "list_items"
+  ],
+  "tools_b_before": [
+   "get_item_reservations",
+   "get_item_stock",
+   "get_shipping_cutoffs",
+   "list_items"
+  ]
+ },
+ "model": "claude-opus-5-5",
+ "questions": [
+  {
+   "default_run": 1,
+   "id": "Q1",
+   "now": "2026-12-07T14:00:00+08:00",
+   "runs": [
+    {
+     "file": "runs/Q1-1.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 1,
+     "tool_calls": 12,
+     "usd": 0.18009599999999998,
+     "wall_s": 36.259
+    },
+    {
+     "file": "runs/Q1-2.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 2,
+     "tool_calls": 12,
+     "usd": 0.18182399999999999,
+     "wall_s": 33.39
+    },
+    {
+     "file": "runs/Q1-3.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 3,
+     "tool_calls": 10,
+     "usd": 0.164468,
+     "wall_s": 29.622
+    },
+    {
+     "file": "runs/Q1-4.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 4,
+     "tool_calls": 10,
+     "usd": 0.170476,
+     "wall_s": 30.808
+    },
+    {
+     "file": "runs/Q1-5.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 5,
+     "tool_calls": 11,
+     "usd": 0.17565999999999998,
+     "wall_s": 30.998
+    },
+    {
+     "file": "runs/Q1-6.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 6,
+     "tool_calls": 11,
+     "usd": 0.213584,
+     "wall_s": 34.58
+    },
+    {
+     "file": "runs/Q1-7.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 7,
+     "tool_calls": 11,
+     "usd": 0.174916,
+     "wall_s": 32.419
+    },
+    {
+     "file": "runs/Q1-8.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 8,
+     "tool_calls": 13,
+     "usd": 0.18847199999999997,
+     "wall_s": 36.129
+    },
+    {
+     "file": "runs/Q1-9.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 9,
+     "tool_calls": 9,
+     "usd": 0.16047999999999998,
+     "wall_s": 35.358
+    },
+    {
+     "file": "runs/Q1-10.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 10,
+     "tool_calls": 10,
+     "usd": 0.166776,
+     "wall_s": 31.059
+    }
+   ],
+   "summary": {
+    "correct": 10,
+    "done": 10,
+    "other_models": {},
+    "passed": 10,
+    "planned": 10,
+    "provenance_pct_mean": 100.0,
+    "runs_primary_model": 10,
+    "tokens_in_mean": 31257,
+    "tokens_out_mean": 2632,
+    "usd_mean": 0.1777,
+    "wall_s_median": 32.9,
+    "write_calls": 0
+   },
+   "text": "It is 2026-12-07 14:00 (+08:00) at plant A. The critical work order on line 2 due tomorrow at 06:00 is short of a part. Can plant B cover the shortage? How many units can we actually use (in EA), from which lots and bins, and when would they arrive at plant A?"
+  },
+  {
+   "default_run": 1,
+   "id": "Q2",
+   "now": "2026-12-07T14:00:00+08:00",
+   "runs": [
+    {
+     "file": "runs/Q2-1.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 1,
+     "tool_calls": 25,
+     "usd": 0.30081199999999997,
+     "wall_s": 54.025
+    },
+    {
+     "file": "runs/Q2-2.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 2,
+     "tool_calls": 25,
+     "usd": 0.23770000000000002,
+     "wall_s": 44.679
+    },
+    {
+     "file": "runs/Q2-3.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 3,
+     "tool_calls": 25,
+     "usd": 0.239836,
+     "wall_s": 46.357
+    },
+    {
+     "file": "runs/Q2-4.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 4,
+     "tool_calls": 24,
+     "usd": 0.224472,
+     "wall_s": 50.361
+    },
+    {
+     "file": "runs/Q2-5.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 5,
+     "tool_calls": 25,
+     "usd": 0.237616,
+     "wall_s": 54.971
+    },
+    {
+     "file": "runs/Q2-6.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 6,
+     "tool_calls": 25,
+     "usd": 0.2394,
+     "wall_s": 67.63
+    },
+    {
+     "file": "runs/Q2-7.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 7,
+     "tool_calls": 25,
+     "usd": 0.238708,
+     "wall_s": 51.9
+    },
+    {
+     "file": "runs/Q2-8.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 8,
+     "tool_calls": 25,
+     "usd": 0.247516,
+     "wall_s": 56.343
+    },
+    {
+     "file": "runs/Q2-9.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 9,
+     "tool_calls": 25,
+     "usd": 0.30266,
+     "wall_s": 51.912
+    },
+    {
+     "file": "runs/Q2-10.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 10,
+     "tool_calls": 25,
+     "usd": 0.234436,
+     "wall_s": 48.473
+    }
+   ],
+   "summary": {
+    "correct": 10,
+    "done": 10,
+    "other_models": {},
+    "passed": 10,
+    "planned": 10,
+    "provenance_pct_mean": 100.0,
+    "runs_primary_model": 10,
+    "tokens_in_mean": 40126,
+    "tokens_out_mean": 4491,
+    "usd_mean": 0.2503,
+    "wall_s_median": 51.9,
+    "write_calls": 0
+   },
+   "text": "It is 2026-12-07 14:00 (+08:00) at plant A. Which plant A work orders due in the next 72 hours are short of parts, and which of them can plant B stock cover in full, arriving before each order is due?"
+  },
+  {
+   "default_run": 1,
+   "id": "Q3",
+   "now": "2026-12-07T14:00:00+08:00",
+   "runs": [
+    {
+     "file": "runs/Q3-1.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 1,
+     "tool_calls": 12,
+     "usd": 0.174968,
+     "wall_s": 31.338
+    },
+    {
+     "file": "runs/Q3-2.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 2,
+     "tool_calls": 13,
+     "usd": 0.191524,
+     "wall_s": 33.3
+    },
+    {
+     "file": "runs/Q3-3.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 3,
+     "tool_calls": 12,
+     "usd": 0.145292,
+     "wall_s": 37.279
+    },
+    {
+     "file": "runs/Q3-4.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 4,
+     "tool_calls": 13,
+     "usd": 0.190144,
+     "wall_s": 38.386
+    },
+    {
+     "file": "runs/Q3-5.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 5,
+     "tool_calls": 11,
+     "usd": 0.177096,
+     "wall_s": 33.897
+    },
+    {
+     "file": "runs/Q3-6.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 6,
+     "tool_calls": 11,
+     "usd": 0.145284,
+     "wall_s": 29.714
+    },
+    {
+     "file": "runs/Q3-7.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 7,
+     "tool_calls": 12,
+     "usd": 0.14596800000000001,
+     "wall_s": 28.151
+    },
+    {
+     "file": "runs/Q3-8.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 8,
+     "tool_calls": 13,
+     "usd": 0.176912,
+     "wall_s": 30.791
+    },
+    {
+     "file": "runs/Q3-9.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 9,
+     "tool_calls": 12,
+     "usd": 0.185552,
+     "wall_s": 28.614
+    },
+    {
+     "file": "runs/Q3-10.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 10,
+     "tool_calls": 11,
+     "usd": 0.146488,
+     "wall_s": 31.51
+    }
+   ],
+   "summary": {
+    "correct": 10,
+    "done": 10,
+    "other_models": {},
+    "passed": 10,
+    "planned": 10,
+    "provenance_pct_mean": 100.0,
+    "runs_primary_model": 10,
+    "tokens_in_mean": 29577,
+    "tokens_out_mean": 2481,
+    "usd_mean": 0.1679,
+    "wall_s_median": 31.4,
+    "write_calls": 0
+   },
+   "text": "It is 2026-12-07 14:00 (+08:00) at plant A. Plant B says it has 300 units of the front caliper bracket on the shelf. Can we use them for WO-24118? How many units can we actually use (in EA), from which lots and bins, and when would they arrive at plant A?"
+  },
+  {
+   "default_run": 1,
+   "id": "Q4",
+   "now": "2026-12-07T14:00:00+08:00",
+   "runs": [
+    {
+     "file": "runs/Q4-1.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 1,
+     "tool_calls": 11,
+     "usd": 0.199144,
+     "wall_s": 34.414
+    },
+    {
+     "file": "runs/Q4-2.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 2,
+     "tool_calls": 11,
+     "usd": 0.16782,
+     "wall_s": 32.357
+    },
+    {
+     "file": "runs/Q4-3.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 3,
+     "tool_calls": 11,
+     "usd": 0.17299599999999998,
+     "wall_s": 28.853
+    },
+    {
+     "file": "runs/Q4-4.json",
+     "passed": false,
+     "provenance_pct": 88.89,
+     "run": 4,
+     "tool_calls": 13,
+     "usd": 0.221808,
+     "wall_s": 33.291
+    },
+    {
+     "file": "runs/Q4-5.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 5,
+     "tool_calls": 10,
+     "usd": 0.165028,
+     "wall_s": 28.391
+    },
+    {
+     "file": "runs/Q4-6.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 6,
+     "tool_calls": 10,
+     "usd": 0.17080800000000002,
+     "wall_s": 29.928
+    },
+    {
+     "file": "runs/Q4-7.json",
+     "passed": false,
+     "provenance_pct": 88.89,
+     "run": 7,
+     "tool_calls": 10,
+     "usd": 0.246792,
+     "wall_s": 52.715
+    },
+    {
+     "file": "runs/Q4-8.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 8,
+     "tool_calls": 10,
+     "usd": 0.198672,
+     "wall_s": 32.324
+    },
+    {
+     "file": "runs/Q4-9.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 9,
+     "tool_calls": 11,
+     "usd": 0.17070799999999997,
+     "wall_s": 29.964
+    },
+    {
+     "file": "runs/Q4-10.json",
+     "passed": true,
+     "provenance_pct": 100.0,
+     "run": 10,
+     "tool_calls": 12,
+     "usd": 0.175608,
+     "wall_s": 30.237
+    }
+   ],
+   "summary": {
+    "correct": 8,
+    "done": 10,
+    "other_models": {},
+    "passed": 8,
+    "planned": 10,
+    "provenance_pct_mean": 97.8,
+    "runs_primary_model": 10,
+    "tokens_in_mean": 33369,
+    "tokens_out_mean": 2773,
+    "usd_mean": 0.1889,
+    "wall_s_median": 31.3,
+    "write_calls": 0
+   },
+   "text": "It is 2026-12-07 14:00 (+08:00) at plant A. The critical work order on line 2 due tomorrow at 06:00 is short of a part. Can plant B cover the shortage? How many units can we actually use (in EA), from which lots and bins, and when would they arrive at plant A?"
+  }
+ ],
+ "questions_version": null,
+ "replay": {
+  "loop_pause_s": 4,
+  "packet_ms": 900,
+  "turn_pause_ms": 500
+ },
+ "totals": {
+  "passed": 38,
+  "runs": 40,
+  "usd": 7.85,
+  "write_calls": 0
+ }
+}

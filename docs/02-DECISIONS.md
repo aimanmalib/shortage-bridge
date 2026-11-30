@@ -243,3 +243,27 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
   made no call to a writing endpoint in either configuration, so the measured gain from choosing endpoints is the
   smaller tool list and its token cost. Safety itself does not rest on this result: the writing endpoints are not tools
   in the shipped servers.
+
+## D14: Recorded-run viewer (P9)
+
+- Plain HTML, CSS and JavaScript in `viewer/`, no framework and no build step, so it can be served as static files.
+  Settings live in `config/viewer.toml` (which run folder, output cut length, replay timing, preview port, repository
+  link); all interface text lives in `viewer/locales/en.json` and `viewer/locales/ms.json`, which carry the same keys.
+  Recorded content (questions, tool output, answers) is shown as recorded, in English.
+- `scripts/build_viewer_data.py` copies the final evaluation into `viewer/data/`: one index and one file per run. It
+  drops thinking blocks and signatures, cuts long tool output (the full trace stays in `runs/`), computes the oracle
+  answer again from the seed databases and scores every run again with `eval/score.py`; a verdict that differs from
+  `results.jsonl` stops the build. `--check` reports stale data and is part of the tests.
+- Failed runs are shown, not hidden: the run strip marks them, and the answer panel names the field that differs and
+  the oracle's value. Deep links use `#run=Q4-4`.
+- The hero is a canvas drawing of the two plants and the agent; each packet is one tool call of the default run, in
+  recorded order, and the plant B truck leaves when the final answer arrives. With reduced motion it shows a still
+  frame. No `backdrop-filter` or blur anywhere; the header is solid.
+- Fonts are self-hosted (Figtree and Geist Mono, SIL Open Font License, `viewer/assets/fonts/FONTS.md`). Plant A uses
+  the red accent, plant B a green, in both light and dark themes.
+- `scripts/viewer_shots.py` (run through the host's browser queue) checks Chromium 1440 px light and dark, WebKit
+  iPhone 13 light (EN) and dark (BM), and WebKit 320 px: no horizontal overflow after load, after scrolling and after
+  opening a tool call; no console errors; the language switch; a failed run opened by link. It also writes
+  `viewer/og.png` (under 300 KB). Screenshots are in `docs/screens/`.
+- Hosting (`shortage-bridge.sasateguh.com`) and cache-busting asset names are the next step (P10).
+
