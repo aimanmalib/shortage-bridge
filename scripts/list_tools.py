@@ -11,28 +11,19 @@ import argparse
 import asyncio
 import hashlib
 import json
-import os
 import sys
-import tomllib
 from pathlib import Path
 
-from mcp import ClientSession, StdioServerParameters
+from mcp import ClientSession
 from mcp.client.stdio import stdio_client
 
 ROOT = Path(__file__).resolve().parents[1]
-SERVER_FILE = "synapse_auto_server.py"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-
-def systems() -> dict[str, dict]:
-    cfg = tomllib.loads((ROOT / "config" / "ports.toml").read_text(encoding="utf-8"))
-    return {k: v for k, v in cfg.items() if isinstance(v, dict) and "dir" in v and "label" in v}
-
-
-def server_params(system: dict) -> StdioServerParameters:
-    """How any client in this repo launches a generated server: same interpreter, base URL from config/ports.toml."""
-    env = {k: v for k, v in os.environ.items() if k in ("PATH", "HOME", "LANG", "SYSTEMROOT")}
-    env["ENDPOINT_BASE_URL"] = f"http://{system['host']}:{system['port']}"
-    return StdioServerParameters(command=sys.executable, args=[str(ROOT / system["dir"] / SERVER_FILE)], env=env)
+# One definition of how a server is launched, shared with the agent.
+from agent.config import systems  # noqa: E402
+from agent.mcp_client import SERVER_FILE, server_params  # noqa: E402
 
 
 async def list_tools(system: dict) -> list[dict]:

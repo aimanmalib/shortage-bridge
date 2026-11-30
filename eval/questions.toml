@@ -1,0 +1,9 @@
+# Evaluation questions (PRD §8). Each has a fixed scenario time ("now") so runs can be repeated.
+# P4 adds Q1 so the agent can be run; P5 adds Q2-Q4 and freezes the set (changes after that need a version and a reason).
+version = 0
+
+[Q1]
+now = "2026-12-07T14:00:00+08:00"
+text = """It is 2026-12-07 14:00 (+08:00) at plant A. The critical work order on line 2 due tomorrow at 06:00 is short of a part. \
+Can plant B cover the shortage? How many units can we actually use (in EA), from which lots and bins, and when would they \
+arrive at plant A?"""

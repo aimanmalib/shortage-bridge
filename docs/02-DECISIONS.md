@@ -106,3 +106,29 @@ the sha256 of both systems' `app.py`, `models.py` and `seed.sql`, and `tests/tes
 Undo: plant B could return to Flask only with a Synapse release that templates `<name>` segments; rebuild with
 `scripts/build_servers.sh` and refresh the baseline in one commit.
 
+
+## D9: The agent loop, the evidence fix and the first Q1 check (P4, gate G0)
+
+- `agent/` is a manual Messages API loop (`AsyncAnthropic().beta.messages.create`), not the SDK tool runner: the loop must
+  open new MCP sessions per question, label every tool with its plant (`A__`, `B__`), reject an unbacked `final_answer` and
+  write every step to `runs/ask-*.jsonl`. Settings come from `config/agent.toml` (model, effort `medium`, server-side
+  fallback `"default"`, `tool_choice` auto, `max_turns`, prices per million tokens); the system prompt is
+  `config/system_prompt.md`. `scripts/list_tools.py` now imports the server launch settings from `agent/mcp_client.py`, so
+  the trace and the tools/list records start the servers the same way.
+- `final_answer` is a strict client tool with exactly the PRD §8 fields (nullable fields use `anyOf` with `null`). The
+  loop also checks what the API cannot: narrative length, every cited `tool_call_id` was a real call, and each of
+  `plant_b_code`, `usable_qty_ea`, `lots`, `bins`, `eta` that holds a value has an evidence entry. A failing answer goes
+  back to the model as an error tool result.
+- Measured on the first live run (`runs/ask-Q1-20261130T120103208642Z.jsonl`): the answer values were right but
+  `evidence` was empty and the narrative said the tool call ids were not visible. Each tool result now starts with
+  `tool_call_id: <id>`. On the second run (`runs/ask-Q1-20261130T120224983769Z.jsonl`) the first `final_answer` lacked
+  evidence for `eta`, was sent back, and the second one passed: 10 tool calls, `claude-opus-5-5` only, 38,454 input and
+  3,905 output tokens, USD 0.23, 46.5 s wall time.
+- Hand check of Q1 against the seeds with SQL (the formal oracle is P5): WO-24117 is short 360 EA of BRK-PIS-2210 rev C.
+  Plant A maps it to KB-30588 (boxes of 12, `REV-{rev}`); C supersedes B one way only, so lot L-2609-0177 (REV-B) is out.
+  Main dock REV-C: L-2611-0412 15 boxes + L-2611-0588 18 boxes less 3 reserved = 30 boxes = 360 EA. The annex lot
+  L-2612-0031 missed the 11:00 cutoff. Main cutoff 16:00 + 540 minutes transit = 2026-12-08T01:00+08:00. The agent's
+  structured fields match all of these (code, 360 EA, both lots and bins, ETA, WO-24117).
+- `eval/questions.toml` holds only Q1 (version 0) so the agent can run; P5 adds Q2-Q4 and freezes the set.
+- Unit tests use a fake toolbox and a fake client (no network, no model call). One test opens the real generated servers
+  over stdio to check the labelled tool names against `runs/tools-*.json`; listing needs no running app.
