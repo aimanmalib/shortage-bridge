@@ -201,3 +201,24 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
 - Smoke evaluation, N = 3 per question (`runs/smoke-20261130T123345Z/`): Q1 3/3, Q2 3/3, Q3 3/3, Q4 2/3 passed; the failed
   Q4 run had every field right except `excluded` (88.9 % provenance). No write-endpoint calls; all runs answered by
   `claude-opus-5-5`; USD 2.56 spent of the 40 cap. `demo/run.sh` (with the Synapse build) answered Q1 and passed the oracle.
+
+## D12: README v1, documentation and feature freeze (P7, gate G2)
+
+- README follows the house entry layout (logo, badges, English and Malay tagline, quick links, recording, problem and
+  answer, Track 3 table, run, live update, how it works, tests, safety, limits, use of AI, documentation, licence, Malay
+  section). Images use repository-relative paths so they render while the repository is private and after it opens.
+  Badges are static shields.io badges: there is no CI workflow or package registry to point dynamic badges at.
+- The logo is the house monogram from `gilap readme --aset` (`brand/logo.svg`, `brand/logo-512.png`). The recorded-run
+  viewer (P9) may replace it with its own mark; README and viewer will then use the same file.
+- Recordings in `docs/media/` are real runs captured with asciinema 2.4.0 and converted with agg 1.5.0 (idle time capped
+  at 2 s, no other editing): `q1.gif` is `demo/run.sh --no-build`, `live.gif` is `demo/live_update.sh`. Their traces are
+  committed in `runs/`. `demo/reset.sh` ran afterwards and the plant sources matched the baseline.
+- To make a live run readable, `python -m agent ask` prints one line per tool call on stderr (plant, tool, arguments,
+  time); `--quiet` turns it off. The callback does not change the answer or the trace (unit test). The generated servers'
+  INFO request logs now go to `state/logs/mcp-<system>.log` instead of the terminal. These are the last behaviour
+  changes before the freeze.
+- README quotes no pass rates yet. Public numbers come only from `eval/results.md`, which the full evaluation (P8)
+  generates; the README fills its numbers from that file.
+- **Feature freeze (G2).** From here only text, recordings, measured numbers, the viewer and hosting change, per PRD §12.
+  `.github/dependabot.yml` ignores major versions and `mcp` (the generated servers need mcp 1.x); no Dependabot pull
+  request is merged while the entry is being judged.

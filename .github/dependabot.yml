@@ -1,0 +1,15 @@
+version: 2
+updates:
+  # Python dependencies are pinned in requirements.txt. mcp stays on 1.x: the Synapse-generated servers import
+  # mcp.server.fastmcp, which mcp 2.x removed (docs/02-DECISIONS.md D8).
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      pip-deps:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "mcp"
