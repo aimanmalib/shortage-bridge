@@ -1,0 +1,29 @@
+# shortage-bridge.sasateguh.com → container `shortage-bridge-web`:8080 on the shared `coolify` network (PRD §4.7).
+# Installed by deploy/deploy.sh (docker cp into coolify-proxy) only after the name resolves: one unresolved name on a
+# letsencrypt HTTP-01 router fails the certificate. DNS is proxied; nginx gzips and marks HTML no-transform.
+# `tls` on the router skips the http entrypoint, so a second router redirects http to https.
+http:
+  routers:
+    shortage-bridge:
+      entryPoints: [https]
+      service: shortage-bridge-svc
+      rule: Host(`shortage-bridge.sasateguh.com`)
+      tls:
+        certResolver: letsencrypt
+      priority: 100
+    shortage-bridge-http:
+      entryPoints: [http]
+      service: shortage-bridge-svc
+      rule: Host(`shortage-bridge.sasateguh.com`)
+      middlewares: [shortage-bridge-https]
+      priority: 100
+  middlewares:
+    shortage-bridge-https:
+      redirectScheme:
+        scheme: https
+        permanent: true
+  services:
+    shortage-bridge-svc:
+      loadBalancer:
+        servers:
+          - url: http://shortage-bridge-web:8080
