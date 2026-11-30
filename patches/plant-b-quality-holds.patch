@@ -1,22 +1,22 @@
 --- a/systems/plant-b-inventory/app.py
 +++ b/systems/plant-b-inventory/app.py
 @@ -116,6 +116,19 @@
-          "note": r["note"]} for r in rows]})
+          "note": r["note"]} for r in rows]}
  
  
-+@app.route("/api/items/<code>/quality-holds", methods=["GET"])
++@router.get("/api/items/{code}/quality-holds")
 +def item_quality_holds(code: str):
 +    """Quality holds on the item's lots. A lot with an active hold is on the shelf but must not be shipped or used."""
 +    with db() as conn:
 +        item_or_404(conn, code)
 +        rows = conn.execute("SELECT h.* FROM quality_holds h JOIN lots l ON l.lot_no = h.lot_no WHERE l.item_code = ? "
 +                            "ORDER BY h.placed_at, h.hold_no", (code,)).fetchall()
-+    return jsonify({"itemCode": code, "holds": [
++    return {"itemCode": code, "holds": [
 +        {"holdNo": r["hold_no"], "lotNo": r["lot_no"], "status": "released" if r["released_at"] else "active",
 +         "reason": r["reason"], "placedAt": r["placed_at"], "placedBy": r["placed_by"], "releasedAt": r["released_at"]}
-+        for r in rows]})
++        for r in rows]}
 +
 +
  # ---- Below: endpoints plant B staff use directly. They are NOT exposed to the agent (config/endpoints.toml). ----
  
- @app.route("/api/adjustments", methods=["POST"])
+ @router.post("/api/adjustments")

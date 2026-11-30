@@ -20,16 +20,16 @@ not_exposed = [
 [plant_b_inventory]
 exposed = [
   "GET /api/items",
-  "GET /api/items/<code>/stock",
-  "GET /api/items/<code>/reservations",
+  "GET /api/items/{code}/stock",
+  "GET /api/items/{code}/reservations",
   "GET /api/shipping/cutoffs",
 ]
 # Added during the live-update demo, after patches/plant-b-quality-holds.patch is applied.
 live_update = [
-  "GET /api/items/<code>/quality-holds",
+  "GET /api/items/{code}/quality-holds",
 ]
 not_exposed = [
   "POST /api/adjustments",
-  "DELETE /api/lots/<id>",
+  "DELETE /api/lots/{id}",
   "GET /api/admin/*",
 ]

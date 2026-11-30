@@ -102,23 +102,3 @@ class Lane(BaseModel):
     mode: str
     transit_minutes: int
     departs: str
-
-
-class TransferRequestIn(BaseModel):
-    part_no: str
-    rev: str = Field(description="Plant A revision letter")
-    qty_ea: int = Field(gt=0, description="Quantity in each (EA)")
-    from_plant: str = "B"
-    to_plant: str = "A"
-    source_ref: Optional[str] = Field(None, description="Free text: source item code, lots and bins")
-    wo_id: Optional[str] = None
-    needed_by: Optional[str] = None
-    note: Optional[str] = None
-
-
-class TransferRequest(TransferRequestIn):
-    id: int
-    status: str = Field(description="draft until a planner releases it in the ERP")
-    created_at: str
-    released_at: Optional[str] = None
-    released_by: Optional[str] = None

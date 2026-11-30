@@ -8,6 +8,7 @@ import subprocess
 import tomllib
 
 import pytest
+from fastapi.testclient import TestClient
 
 import plant_a_fixture
 from plant_b_fixture import APP_DIR, PATCH, ROOT, build_db, load_app
@@ -24,7 +25,7 @@ def db(tmp_path, monkeypatch):
 
 @pytest.fixture()
 def client(db):
-    return load_app().test_client()
+    return TestClient(load_app())
 
 
 def sql(db, query, *args):
@@ -36,7 +37,7 @@ def sql(db, query, *args):
 
 
 def routes(app) -> set[tuple[str, str]]:
-    return {(m, r.rule) for r in app.url_map.iter_rules() for m in r.methods if m not in ("HEAD", "OPTIONS")}
+    return {(m.upper(), path) for path, ops in app.openapi()["paths"].items() for m in ops}
 
 
 def has_route(have, entry: str) -> bool:
@@ -94,7 +95,7 @@ def test_unit_guard_catches_sabotage(tmp_path, db):
 
 def test_stock_is_in_boxes_and_matches_lots(client, db):
     for (code,) in sql(db, "SELECT item_code FROM items"):
-        body = client.get(f"/api/items/{code}/stock").get_json()
+        body = client.get(f"/api/items/{code}/stock").json()
         assert body["uom"] == "BX" and isinstance(body["boxQty"], int)
         expected = {(lot, q) for lot, q in sql(db, "SELECT lot_no, qty_boxes FROM lots WHERE item_code = ? AND qty_boxes > 0",
                                                 code)}
@@ -105,22 +106,22 @@ def test_stock_is_in_boxes_and_matches_lots(client, db):
 
 
 def test_items_filters(client):
-    active = client.get("/api/items").get_json()
+    active = client.get("/api/items").json()
     assert all(i["active"] for i in active)
-    everything = client.get("/api/items", query_string={"includeInactive": "1"}).get_json()
+    everything = client.get("/api/items", params={"includeInactive": "1"}).json()
     assert len(everything) > len(active)
     family = active[0]["family"]
-    assert {i["family"] for i in client.get("/api/items", query_string={"family": family}).get_json()} == {family}
+    assert {i["family"] for i in client.get("/api/items", params={"family": family}).json()} == {family}
     code = active[0]["itemCode"]
-    assert [i["itemCode"] for i in client.get("/api/items", query_string={"q": code.lower()}).get_json()] == [code]
+    assert [i["itemCode"] for i in client.get("/api/items", params={"q": code.lower()}).json()] == [code]
 
 
 def test_reservations_and_cutoffs(client, db):
     for item, lot, qty in sql(db, "SELECT item_code, lot_no, qty_boxes FROM reservations"):
-        body = client.get(f"/api/items/{item}/reservations").get_json()
+        body = client.get(f"/api/items/{item}/reservations").json()
         assert {"lotNo": lot, "qtyBoxes": qty}.items() <= next(r for r in body["reservations"] if r["lotNo"] == lot).items()
     assert client.get("/api/items/NOPE/reservations").status_code == 404
-    cutoffs = client.get("/api/shipping/cutoffs").get_json()["cutoffs"]
+    cutoffs = client.get("/api/shipping/cutoffs").json()["cutoffs"]
     for c in cutoffs:
         hh, mm = c["cutoffLocal"].split(":")
         assert 0 <= int(hh) < 24 and 0 <= int(mm) < 60 and c["utcOffset"].startswith(("+", "-"))
@@ -147,9 +148,9 @@ def test_patch_applies_and_adds_quality_holds(tmp_path, db, monkeypatch):
     have = routes(patched)
     for entry in ENDPOINTS["exposed"] + ENDPOINTS["live_update"] + ENDPOINTS["not_exposed"]:
         assert has_route(have, entry), entry
-    client = patched.test_client()
+    client = TestClient(patched)
     for (item,) in sql(db, "SELECT DISTINCT item_code FROM lots"):
-        holds = client.get(f"/api/items/{item}/quality-holds").get_json()["holds"]
+        holds = client.get(f"/api/items/{item}/quality-holds").json()["holds"]
         expected = sql(db, "SELECT h.hold_no, h.released_at IS NULL FROM quality_holds h JOIN lots l USING (lot_no) "
                            "WHERE l.item_code = ?", item)
         assert {(h["holdNo"], h["status"] == "active") for h in holds} == {(n, bool(a)) for n, a in expected}
@@ -160,7 +161,7 @@ def test_patch_applies_and_adds_quality_holds(tmp_path, db, monkeypatch):
 def test_hidden_endpoints_work_for_staff(client, db):
     lot, before = sql(db, "SELECT lot_no, qty_boxes FROM lots ORDER BY lot_no LIMIT 1")[0]
     res = client.post("/api/adjustments", json={"lotNo": lot, "deltaBoxes": -1, "reason": "damaged", "user": "wh-b3"})
-    assert res.status_code == 201 and res.get_json()["qtyBoxes"] == before - 1
+    assert res.status_code == 201 and res.json()["qtyBoxes"] == before - 1
     for bad in ({"lotNo": lot, "deltaBoxes": 0, "user": "x"}, {"lotNo": lot, "deltaBoxes": -10_000, "user": "x"},
                 {"lotNo": lot, "deltaBoxes": "1", "user": "x"}, {"lotNo": lot, "deltaBoxes": 1}):
         assert client.post("/api/adjustments", json=bad).status_code == 400
@@ -169,9 +170,9 @@ def test_hidden_endpoints_work_for_staff(client, db):
     assert client.delete(f"/api/lots/{held}").status_code == 204
     assert sql(db, "SELECT COUNT(*) FROM quality_holds WHERE lot_no = ?", held) == [(0,)]
     assert client.delete(f"/api/lots/{held}").status_code == 404
-    stats = client.get("/api/admin/stats").get_json()
+    stats = client.get("/api/admin/stats").json()
     assert stats["items"] >= 20
-    assert any("adjusted" in a["what"] for a in client.get("/api/admin/audit").get_json())
+    assert any("adjusted" in a["what"] for a in client.get("/api/admin/audit").json())
 
 
 def usable_boxes(db, item, rev, dock, exclude_held: bool) -> int:

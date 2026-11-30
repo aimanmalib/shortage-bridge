@@ -2,18 +2,38 @@
 
 Plant A counts in each (EA), spells revisions as a bare letter and owns the only cross-reference to plant B item codes.
 """
-from __future__ import annotations
-
 from datetime import datetime, timezone
 from typing import Optional
 
 from fastapi import FastAPI, Header, HTTPException, Query
+from pydantic import BaseModel, Field
 
-from models import (CrossReference, Lane, Part, ShortageLine, StockByRev, Supersession, TransferRequest,
-                    TransferRequestIn, WorkOrder, WorkOrderShortages, connect)
+from models import (CrossReference, Lane, Part, ShortageLine, StockByRev, Supersession, WorkOrder, WorkOrderShortages,
+                    connect)
 
 app = FastAPI(title="Plant A ERP", version="4.2.0",
               description="Regional ERP for plant A: parts, work orders, cross-references, lanes, transfer requests.")
+
+
+# Request/response bodies of the transfer-request routes live next to the routes (the body schema is part of the route).
+class TransferRequestIn(BaseModel):
+    part_no: str
+    rev: str = Field(description="Plant A revision letter")
+    qty_ea: int = Field(gt=0, description="Quantity in each (EA)")
+    from_plant: str = "B"
+    to_plant: str = "A"
+    source_ref: Optional[str] = Field(None, description="Free text: source item code, lots and bins")
+    wo_id: Optional[str] = None
+    needed_by: Optional[str] = None
+    note: Optional[str] = None
+
+
+class TransferRequest(TransferRequestIn):
+    id: int
+    status: str = Field(description="draft until a planner releases it in the ERP")
+    created_at: str
+    released_at: Optional[str] = None
+    released_by: Optional[str] = None
 
 
 def _utc_now() -> str:
