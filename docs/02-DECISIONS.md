@@ -33,3 +33,20 @@ Ports (`config/ports.toml`, 8710 and 8711, checked free with `ss -ltn`), exposed
 effort (`config/agent.toml`), run counts and the cost cap (`config/eval.toml`, `usd_max = 40`). Code reads these files.
 Endpoints that release, delete, adjust or administer are listed only under `not_exposed`, and `tests/test_config.py` fails if
 any of them appears anywhere else.
+
+## D6: Plant A ERP data model and the fictional scenario (P1)
+
+Plant A is a FastAPI + SQLite app in `systems/plant-a-erp/` (schema and data in `seed.sql`, built into `state/` by
+`scripts/seed.sh`; the database path comes from `config/ports.toml` and the `PLANT_A_DB` variable overrides it so evaluation can
+use temporary copies). All parts, codes and companies are invented.
+
+- Plant A counts in each (EA) and spells revisions as a bare letter. Only plant A holds the cross-reference to plant B codes
+  (`xref`: external code, box unit, 12 EA per box, revision spelling `REV-{rev}`, and one obsolete code kept as a trap).
+- Supersession is one-way and stored as rows (`new_rev` may replace `old_rev`); the API states the rule in words and a test
+  fails if any pair exists in both directions.
+- Shortage = required minus what the nightly MRP run already allocated to that work order line, so work orders do not compete
+  for plant A stock and every shortage can be checked with one SQL query.
+- The scenario clock is fixed at 2026-12-07 14:00 +08:00 (frozen with the questions in P5). Six open work orders fall within
+  72 hours of it; one closed and one later order sit outside the window as filter traps.
+- `POST /transfer-requests` only ever writes `draft`. Release needs an `X-Planner` header and lives on a route that is not
+  exposed to the agent, next to `DELETE /work-orders/{wo_id}` and `/admin/*`.
