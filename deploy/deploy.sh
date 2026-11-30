@@ -74,7 +74,7 @@ test_image() {
       get /data/index.json | grep -q "Cache-Control: no-cache"
       get /locales/ms.json >/dev/null
       get /og.png >/dev/null
-      ! wget -q -O /dev/null http://127.0.0.1:8080/.env
+      ! wget -q -O /dev/null http://127.0.0.1:8080/.env 2>/dev/null
     ' || ok=1
   else
     ok=1
@@ -133,16 +133,17 @@ deploy() {
   fi
   python3 "$HOME/ops/rangkaian/semak-alias.py" --senyap >/dev/null 2>&1 || echo "  note: semak-alias reports findings (run it to see them)"
 
-  local tag ctx src
+  local tag
   tag="$(git rev-parse --short HEAD)-$(date -u +%Y%m%d%H%M)"
   step "stage viewer/ from git archive HEAD"
-  ctx=$(mktemp -d); src=$(mktemp -d); trap 'rm -rf "$ctx" "$src"' EXIT
-  git archive HEAD viewer deploy | tar -x -C "$src"
-  python3 "$src/deploy/stage.py" "$src/viewer" "$ctx/site"
-  cp "$src/deploy/Dockerfile" "$src/deploy/nginx.conf" "$src/deploy/headers.conf" "$src/deploy/.dockerignore" "$ctx/"
+  # Globals, not locals: the EXIT trap runs after this function has returned.
+  CTX=$(mktemp -d); SRC=$(mktemp -d); trap 'rm -rf "$CTX" "$SRC"' EXIT
+  git archive HEAD viewer deploy | tar -x -C "$SRC"
+  python3 "$SRC/deploy/stage.py" "$SRC/viewer" "$CTX/site"
+  cp "$SRC/deploy/Dockerfile" "$SRC/deploy/nginx.conf" "$SRC/deploy/headers.conf" "$SRC/deploy/.dockerignore" "$CTX/"
   step "build $NAME:$tag"
   # The base image is pinned and already on this host: build locally rather than on the remote builder.
-  BINA_IMEJ_LOKAL="${BINA_IMEJ_LOKAL:-1}" "$HOME/bin/bina-imej.sh" -t "$NAME:$tag" "$ctx" 2>&1 | tail -3
+  BINA_IMEJ_LOKAL="${BINA_IMEJ_LOKAL:-1}" "$HOME/bin/bina-imej.sh" -t "$NAME:$tag" "$CTX" 2>&1 | tail -3
   docker image inspect "$NAME:$tag" >/dev/null 2>&1 || fail "image $NAME:$tag missing after build"
 
   step "test image offline"

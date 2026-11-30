@@ -265,5 +265,30 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
   iPhone 13 light (EN) and dark (BM), and WebKit 320 px: no horizontal overflow after load, after scrolling and after
   opening a tool call; no console errors; the language switch; a failed run opened by link. It also writes
   `viewer/og.png` (under 300 KB). Screenshots are in `docs/screens/`.
-- Hosting (`shortage-bridge.sasateguh.com`) and cache-busting asset names are the next step (P10).
+- Hosting (`shortage-bridge.sasateguh.com`) and cache-busting asset names are the next step (P10, see D15).
 
+
+## D15: Hosting the viewer (P10)
+
+- The viewer is served at `https://shortage-bridge.sasateguh.com/` (planner decision KP8): one DNS A record, proxied
+  through Cloudflare, pointing at the build host; traefik routes the name to one container, `shortage-bridge-web`.
+  The DNS record was created before the route, because one unresolved name fails the Let's Encrypt HTTP-01 certificate.
+- The image is `nginx:1.30.7-alpine` (pinned, already on the host, so it is built locally) with only the static viewer
+  inside. `deploy/deploy.sh` takes `viewer/` and `deploy/` from `git archive HEAD` (never the working folder), so no
+  ignored file, run log, database or key can reach the image; `deploy/.dockerignore` repeats that for the context.
+  The systems and the agent are not containerised (PRD §5); this is hosting for a static demo page only.
+- Cloudflare keeps `.css` and `.js` for four hours whatever the origin says, so `deploy/stage.py` links them from
+  `index.html` as `viewer.css?v=<first 10 hex of sha256>`. A changed file gets a new URL; those files are then served
+  `immutable` for a year. HTML is `no-cache, no-transform` (no-transform stops the CDN from injecting scripts into
+  the page; nginx gzips instead); JSON data and texts are `no-cache` and are also fetched with `cache: "no-cache"`.
+- Every nginx location includes one header snippet (`nosniff`, referrer policy, same-origin framing), because nginx
+  drops inherited `add_header` lines in a location that sets its own; a test checks each location. No CSP yet: the page
+  has one inline theme script, and a policy with `unsafe-inline` would add little.
+- The container runs with a read-only root (tmpfs for nginx's pid, temp and cache), 0.5 CPU and 128 MB. Before a
+  swap, the new image is started without a network and probed from inside (headers, hashed links, data, robots,
+  no `.env`). After a swap the public `/healthz` is retried up to six times, 10 s apart, because a fresh route can
+  answer 503 for a few seconds (it did on the first deploy: 503, then 200).
+- Tags are `<sha>-<UTC yyyymmddHHMM>`. `bash deploy/deploy.sh --undur` returns to the previous tag, which a stopped
+  container `shortage-bridge-web-undur` holds so host image pruning cannot remove it; the host's rollback cron has
+  a line for it. A failed swap rolls back to the image that was live.
+- `scripts/viewer_shots.py --url <site>` runs the same browser checks against the hosted copy.

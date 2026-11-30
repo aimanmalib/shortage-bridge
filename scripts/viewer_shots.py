@@ -72,11 +72,12 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=ROOT / "docs" / "screens")
     ap.add_argument("--og", type=Path, default=ROOT / "viewer" / "og.png")
+    ap.add_argument("--url", help="check a hosted copy (e.g. the public site) instead of a local server; pass --out and --og too")
     args = ap.parse_args(argv)
     cfg = tomllib.loads((ROOT / "config" / "viewer.toml").read_text(encoding="utf-8"))["server"]
     args.out.mkdir(parents=True, exist_ok=True)
-    httpd = serve(cfg["host"], int(cfg["port"]))
-    url = f"http://{cfg['host']}:{cfg['port']}/"
+    httpd = None if args.url else serve(cfg["host"], int(cfg["port"]))
+    url = args.url.rstrip("/") + "/" if args.url else f"http://{cfg['host']}:{cfg['port']}/"
     problems: list[str] = []
     en = json.loads((ROOT / "viewer/locales/en.json").read_text(encoding="utf-8"))
     ms = json.loads((ROOT / "viewer/locales/ms.json").read_text(encoding="utf-8"))
@@ -123,7 +124,8 @@ def main(argv: list[str] | None = None) -> int:
             ctx.close()
             webkit.close()
     finally:
-        httpd.shutdown()
+        if httpd:
+            httpd.shutdown()
     size = args.og.stat().st_size if args.og.exists() else 0
     print(f"og.png {size} bytes")
     if size > 300_000:

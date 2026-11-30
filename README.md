@@ -105,6 +105,8 @@ the tool list and answer before and after the live update. It reads `viewer/data
 `python -m scripts.build_viewer_data` builds from `runs/` (it scores every run again and stops if a verdict differs from
 `results.jsonl`). It never calls a model. The interface is in English and Bahasa Melayu (`viewer/locales/`).
 
+It is hosted at **<https://shortage-bridge.sasateguh.com/>**: the same files, served by nginx (`deploy/`).
+
 ```bash
 .venv/bin/python -m scripts.build_viewer_data
 python3 -m http.server --directory viewer 8719   # then open http://127.0.0.1:8719/
