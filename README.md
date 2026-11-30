@@ -5,7 +5,7 @@
 <p align="center"><a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-2f6f4f" alt="Licence: MIT"></a> <img src="https://img.shields.io/badge/python-3.12-3776ab" alt="Python 3.12"> <img src="https://img.shields.io/badge/Synapse%20CLI-0.1.9-e8a23a" alt="Synapse CLI 0.1.9"> <img src="https://img.shields.io/badge/Vibe--a--thon-Track%203-12261f" alt="Vibe-a-thon Track 3"></p>
 
 <p align="center"><b>Find the part that is already on another plant's shelf, by asking two systems that never talked.</b> · <i>Cari part yang sudah ada di rak kilang lain, dengan bertanya kepada dua sistem yang tidak pernah berhubung.</i><br>
-<a href="#run-it">run it</a> · <a href="#live-update">live update</a> · <a href="#recorded-run-viewer">viewer</a> · <a href="#how-it-works">how it works</a> · <a href="docs/ENDPOINTS.md">endpoints</a> · <a href="#limits">limits</a> · <a href="#documentation">documentation</a> · <a href="CHANGELOG.md">changelog</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
+<a href="#judges-in-2-minutes">judges in 2 minutes</a> · <a href="docs/deck.pdf">deck (PDF, 8 slides)</a> · <a href="#run-it">run it</a> · <a href="#live-update">live update</a> · <a href="#recorded-run-viewer">viewer</a> · <a href="#how-it-works">how it works</a> · <a href="docs/ENDPOINTS.md">endpoints</a> · <a href="#limits">limits</a> · <a href="#documentation">documentation</a> · <a href="CHANGELOG.md">changelog</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 ![Terminal recording: demo/run.sh starts both plant apps, the agent calls plant A and plant B tools one after another, then prints its answer for Q1 with evidence, and the oracle scores it PASS with 100% provenance](docs/media/q1.gif)
@@ -25,6 +25,17 @@ Built for the **Vibe-a-thon with 2nd Brain Labs** (Geek Room), Track 3, *A copil
 scenario is inspired by 2nd Brain Labs' post "The Part Was on a Shelf the Whole Time" on
 [2ndbrainlabs.ai](https://2ndbrainlabs.ai). This is an independent entry, not affiliated with 2nd Brain Labs, and all
 data in it is fictional.
+
+## Judges in 2 minutes
+
+1. Open the recorded-run viewer at <https://shortage-bridge.sasateguh.com/>: pick Q1, follow the tool calls between plant A
+   and plant B, and click any value in the answer to see the call it came from.
+2. Run it yourself with your own Anthropic API key: `cp .env.example .env`, add the key, then `demo/run.sh --no-build`.
+   It asks Q1 and scores the answer against the oracle.
+3. Watch the live update: `demo/live_update.sh` adds plant B's quality-holds endpoint and asks again; `demo/reset.sh`
+   undoes it.
+4. Check the numbers in [`eval/results.md`](eval/results.md), failures included, and the safety line in
+   [`docs/ENDPOINTS.md`](docs/ENDPOINTS.md).
 
 ## What Track 3 asks, and where to see it
 
