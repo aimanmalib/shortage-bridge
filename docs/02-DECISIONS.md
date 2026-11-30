@@ -132,3 +132,36 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
 - `eval/questions.toml` holds only Q1 (version 0) so the agent can run; P5 adds Q2-Q4 and freezes the set.
 - Unit tests use a fake toolbox and a fake client (no network, no model call). One test opens the real generated servers
   over stdio to check the labelled tool names against `runs/tools-*.json`; listing needs no running app.
+
+## D10: The oracle, the frozen questions (version 1) and the scoring rules (P5)
+
+- `eval/questions.toml` version 1 holds Q1-Q4 and is frozen: any change needs a new version, a reason here, and all
+  numbers regenerated. Every question has the fixed scenario time 2026-12-07T14:00+08:00 (a Monday). Q4 is Q1's text
+  asked again after the live update. Each question has an `[Qn.oracle]` block naming what the oracle computes; expected
+  answers are never written by hand.
+- `eval/oracle.py` reads both SQLite files read-only with SQL and imports nothing from the plant apps, the servers or the
+  agent. Its rules, also given to the agent in `config/system_prompt.md` as field definitions:
+  shortage = required - allocated on open work orders; plant B item = plant A's active cross-reference; eligible
+  revisions = the required one plus those that supersede it (one way, transitively); free boxes = lot boxes - reservations;
+  a lot leaves at its dock's next cutoff on a working day and arrives after the B->A transit; only lots that arrive by the
+  work order's due time are usable; `usable_qty_ea` is all usable stock (not capped at the shortage); `excluded` is every
+  other lot of the item; a work order is covered when its whole shortage is covered. Quality holds count only when the
+  question is asked after the update (`holds_visible`), because before it no plant B tool shows them.
+- Annex lots: L-2612-0031 is in `excluded` for Q1 and Q4 (the 11:00 annex cutoff has passed at 14:00; the next shuttle
+  arrives 2026-12-08T20:00, after the 06:00 due time).
+- Oracle answers on the seeds: Q1 KB-30588, 360 EA from L-2611-0412 + L-2611-0588 (R04-B12, R04-B13), ETA
+  2026-12-08T01:00+08:00, covers WO-24117. Q2 covers only WO-24117: WO-24118 gets 120 of 240 EA (REV-B brackets only),
+  WO-24120 gets 192 of 200 EA of seals (rev B replaces rev A, less a 4-box reservation), WO-24121's hose has no plant B
+  cross-reference. Q3 120 EA from L-2611-0233 only; the REV-A lot L-2605-0920 is excluded; WO-24118 not covered. Q4 180 EA
+  from L-2611-0588; L-2611-0412 excluded for its quality hold; WO-24117 no longer covered.
+- Difference from the PRD §8 wording: the PRD expects Q4's "quantity and ETA" to change. With the frozen seed and the
+  arrive-by-due rule, quantity, lots, bins, `excluded` and `covered_work_orders` change, but the ETA stays 01:00 because the
+  remaining usable lot ships on the same 16:00 truck. The seed was frozen in P3 (`tests/baseline_sha256.txt`), so the oracle
+  reports what the data says rather than the seed being edited to fit the sentence.
+- `eval/score.py`: correct = every field the oracle states is equal (lists as sets, `excluded` by lot id, `eta` as an
+  instant). Q2's oracle states only `covered_work_orders`, so only that field is scored for Q2. Provenance = share of value
+  atoms (code, quantity, ETA, each lot, bin, excluded lot and covered work order) traced to the output of a tool call cited
+  for that field: the value appears in the cited output, or EA = box quantity x free boxes of the answer's lots, or ETA = a
+  cited cutoff + a cited transit time. Free text (`reason`, `narrative`) is not counted. Pass = correct and 100 %.
+- Checked on the two recorded Q1 runs: the first (empty evidence) is correct but 0 % provenance, so it fails; the second
+  passes with 10 of 10 atoms traced.

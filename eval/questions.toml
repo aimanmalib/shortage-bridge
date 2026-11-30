@@ -1,9 +1,55 @@
-# Evaluation questions (PRD §8). Each has a fixed scenario time ("now") so runs can be repeated.
-# P4 adds Q1 so the agent can be run; P5 adds Q2-Q4 and freezes the set (changes after that need a version and a reason).
-version = 0
+# Frozen evaluation questions (PRD §8). Each has a fixed scenario time ("now") so runs can be repeated.
+# FROZEN since P5 (version 1). Any change needs a new version number, a reason in docs/02-DECISIONS.md, and every number
+# regenerated. Expected answers are NOT written here: eval/oracle.py computes them from the two databases with SQL.
+#
+# [Qn.oracle] tells the oracle what ground truth to compute:
+#   kind = "cover_wo"      one work order's shortage of one part (wo_id, optional part_no)
+#   kind = "cover_window"  every open work order due within window_hours after "now" (scored on covered_work_orders)
+#   holds_visible          true only after the live update, when plant B exposes its quality holds
+version = 1
 
 [Q1]
 now = "2026-12-07T14:00:00+08:00"
 text = """It is 2026-12-07 14:00 (+08:00) at plant A. The critical work order on line 2 due tomorrow at 06:00 is short of a part. \
 Can plant B cover the shortage? How many units can we actually use (in EA), from which lots and bins, and when would they \
 arrive at plant A?"""
+
+[Q1.oracle]
+kind = "cover_wo"
+wo_id = "WO-24117"
+holds_visible = false
+
+[Q2]
+now = "2026-12-07T14:00:00+08:00"
+text = """It is 2026-12-07 14:00 (+08:00) at plant A. Which plant A work orders due in the next 72 hours are short of parts, \
+and which of them can plant B stock cover in full, arriving before each order is due?"""
+
+[Q2.oracle]
+kind = "cover_window"
+window_hours = 72
+holds_visible = false
+
+[Q3]
+now = "2026-12-07T14:00:00+08:00"
+text = """It is 2026-12-07 14:00 (+08:00) at plant A. Plant B says it has 300 units of the front caliper bracket on the shelf. \
+Can we use them for WO-24118? How many units can we actually use (in EA), from which lots and bins, and when would they \
+arrive at plant A?"""
+
+[Q3.oracle]
+kind = "cover_wo"
+wo_id = "WO-24118"
+part_no = "BRK-CAL-1042"
+holds_visible = false
+
+# Q4 is Q1 asked again after the live update (patches/plant-b-quality-holds.patch + synapse build --discover).
+[Q4]
+now = "2026-12-07T14:00:00+08:00"
+after_update = true
+text = """It is 2026-12-07 14:00 (+08:00) at plant A. The critical work order on line 2 due tomorrow at 06:00 is short of a part. \
+Can plant B cover the shortage? How many units can we actually use (in EA), from which lots and bins, and when would they \
+arrive at plant A?"""
+
+[Q4.oracle]
+kind = "cover_wo"
+wo_id = "WO-24117"
+holds_visible = true
