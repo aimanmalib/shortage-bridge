@@ -1,0 +1,83 @@
+"""Submission text and kit (P13): every number in docs/submission.md comes from the measured results, and the kit page
+shows every form field with its copy button, flags unfilled slots, and takes its look from the viewer. No network."""
+from __future__ import annotations
+
+import re
+
+from plant_b_fixture import ROOT
+from scripts import submission_kit as kit
+from test_video import NUM, unmatched_counts, untraced
+
+SUBMISSION = ROOT / "docs" / "submission.md"
+EVIDENCE = [ROOT / "eval" / "results.md", ROOT / "README.md"]
+CFG = kit.load_config()
+
+
+def prose(text: str) -> str:
+    """Text a reader sees as claims: no links, code spans or slots (model ids and addresses hold digits that are not counts)."""
+    text = re.sub(r"https?://\S+", "", text)
+    text = re.sub(r"`[^`]*`", "", text)
+    return re.sub(r"\[[^\]]*\]\([^)]*\)", "", text)
+
+
+def lines(text: str) -> list[dict]:
+    return [{"id": str(i), "sari": prose(t)} for i, t in enumerate(text.splitlines(), 1)]
+
+
+def evidence() -> str:
+    return "\n".join(p.read_text(encoding="utf-8") for p in EVIDENCE)
+
+
+def test_every_number_in_the_submission_is_measured():
+    text = SUBMISSION.read_text(encoding="utf-8")
+    assert untraced(lines(text), set(NUM.findall(evidence()))) == []
+    assert unmatched_counts(lines(text), (ROOT / "eval" / "results.md").read_text(encoding="utf-8")) == []
+
+
+def test_a_wrong_count_in_the_submission_is_caught():
+    bad = SUBMISSION.read_text(encoding="utf-8").replace("38 of 40", "39 of 40")
+    results = (ROOT / "eval" / "results.md").read_text(encoding="utf-8")
+    assert ("39 of 40" in bad) and unmatched_counts(lines(bad), results)
+
+
+def test_fields_follow_the_house_template_and_only_known_slots_remain():
+    text = SUBMISSION.read_text(encoding="utf-8")
+    names = [f["name"] for f in kit.sections(text, CFG["skip_sections"])]
+    for need in ("Project name", "Tagline", "Track / category", "Try it", "About the project", "Limitations"):
+        assert need in names
+    assert set(kit.slots(text, CFG["slot_pattern"])) <= {"youtube", "borang"}
+    assert "<!-- huraian mula -->" in text and "<!-- huraian akhir -->" in text
+    assert not re.search(r"\b(TODO|TBD|lorem)\b|\[PEMILIK TULIS\]", text)
+
+
+def test_unwrap_joins_paragraph_lines_and_keeps_list_items_and_headings():
+    src = "### Head\nfirst line\nsecond line\n\n- item one\n  continues\n- item two"
+    assert kit.unwrap(src) == "### Head\nfirst line second line\n\n- item one continues\n- item two"
+
+
+def test_kit_page_has_a_copy_button_per_field_and_flags_slots():
+    md = "# Notes\nskip me\n\n## Name\nShortage Bridge\n\n## Video\n<<youtube>> & <b>\n"
+    cfg = {**CFG, "skip_sections": ["Notes"]}
+    page = kit.render(cfg, md, ":root{--bg:#000}", "<svg></svg>", "docs/submission.md")
+    assert page.count('data-copy="f') == 2 and "skip me" not in page
+    assert "&lt;&lt;youtube&gt;&gt; &amp; &lt;b&gt;" in page  # escaped, not markup
+    assert page.count('class="field open"') == 1
+    assert 'name="robots" content="noindex"' in page
+    for word in (CFG[CFG["lang"]]["copy"], CFG[CFG["lang"]]["heading"]):
+        assert word in page
+
+
+def test_kit_takes_tokens_and_fonts_from_the_viewer_and_avoids_glass():
+    page = kit.build(CFG)
+    css = (ROOT / CFG["tokens_css"]).read_text(encoding="utf-8")
+    for token in re.findall(r"(--accent: #[0-9a-f]+;|--bg: #[0-9a-f]+;)", css.split("*, *::before", 1)[0]):
+        assert token in page
+    assert "data:font/woff2;base64," in page and "assets/fonts" not in page
+    assert "backdrop-filter" not in page and "blur(" not in page
+    style = kit.STYLE + kit.SCRIPT
+    assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(", style), "colours belong to the viewer tokens"
+
+
+def test_both_page_languages_have_the_same_keys():
+    assert set(CFG["ms"]) == set(CFG["en"])
+    assert CFG["lang"] in CFG

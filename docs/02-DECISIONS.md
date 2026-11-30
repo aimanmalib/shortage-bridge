@@ -336,3 +336,19 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
   `tests/test_video.py` uses to check the opening and the ending.
 - The number check now also matches "N of M" against the evidence as a pair, so a wrong count made of real numbers
   ("39 of 40") is caught. Rollback: the previous cut is commit `06ad79f`'s `video/` files rebuilt with the house tool.
+
+## D19: Submission text and kit (P13)
+
+- The form text lives in `docs/submission.md`, one `##` section per form field, following the house submission template
+  (name, tagline, track, links, the long description between `<!-- huraian mula -->` and `<!-- huraian akhir -->`,
+  limitations, AI disclosure). The official form has not been shared yet, so its fields are not known; a slot that cannot
+  be filled yet is written `<<youtube>>` (the video link after upload) or `<<borang>>` (a form field this file does not
+  cover). `tests/test_submission.py` checks that every number in the file is in `eval/results.md` or the README, that every
+  "N of M" count is in `eval/results.md`, and that no other placeholder is left.
+- `scripts/submission_kit.py` turns that file into one self-contained HTML page with a copy button per field, for the
+  author to paste from. It unwraps hard-wrapped lines so a pasted field has no breaks mid-sentence. Colours and fonts are
+  read from `viewer/viewer.css` and inlined, and every word on the page is in `config/submission_kit.toml` (Malay for the
+  author, English kept in step), so nothing visual or textual is set in code. The page goes to the author's drop folder,
+  not the repository.
+- Length limits in the house checklist (`hantar.json teks[]`) are the house defaults until the form states its own.
+- Rollback: delete the two files and the config; nothing else reads them.

@@ -1,0 +1,67 @@
+# Submission kit (P13): scripts/submission_kit.py turns the form text in `source` into one self-contained HTML page with a
+# copy button per field, for the author to paste from when the form is shared. Colours and fonts come from the viewer's
+# stylesheet (`tokens_css`), so the kit always matches the viewer. Everything the page says lives here.
+
+source = "docs/submission.md"
+tokens_css = "viewer/viewer.css"
+logo = "viewer/assets/logo.svg"
+# Written outside the repository (the author's drop folder). `--out` overrides it.
+out = "~/portal/uploads/shortage-bridge-HANTAR.html"
+# Language of the page chrome: a table name below.
+lang = "ms"
+# A slot still to be filled looks like <<name>>.
+slot_pattern = "<<([a-z0-9_-]+)>>"
+# Sections in the source that are notes for the repository reader, not form fields.
+skip_sections = ["Submission text: Shortage Bridge"]
+
+[ms]
+title = "Shortage Bridge — kit hantar"
+heading = "Kit hantar"
+lead = "Teks borang Vibe-a-thon, satu medan satu butang. Tampal ke borang rasmi bila ia dikongsi, kemudian tekan Submit sendiri."
+steps_heading = "Langkah"
+steps = [
+  "Buka borang hantar rasmi dari kumpulan peserta atau laman acara.",
+  "Muat naik video ke YouTube (Unlisted, Not made for kids, tanda kandungan AI) dan ganti <<youtube>> dengan pautannya.",
+  "Salin setiap medan di bawah ke medan borang yang sepadan. Medan borang yang tiada di sini = <<borang>>: tanya autopilot.",
+  "Semak pautan pemapar dan repo dibuka dari telefon (repo dibuka awam oleh mesin sebelum tutup).",
+  "Tekan Submit sendiri, kemudian balas nota: vibe dihantar <pautan>.",
+]
+fields_heading = "Medan borang"
+files_heading = "Fail dalam FILE DROP"
+files = [
+  ["Video demo", "shortage-bridge-video.mp4"],
+  ["Dek (PDF)", "shortage-bridge-deck.pdf"],
+]
+copy = "Salin"
+copied = "Disalin"
+copy_failed = "Pilih teks dan salin dengan tangan"
+chars = "aksara"
+words = "patah perkataan"
+slot_note = "Isi dahulu:"
+generated = "Dijana dari"
+
+[en]
+title = "Shortage Bridge — submission kit"
+heading = "Submission kit"
+lead = "Vibe-a-thon form text, one copy button per field. Paste into the official form once it is shared, then press Submit yourself."
+steps_heading = "Steps"
+steps = [
+  "Open the official submission form from the participant group or the event page.",
+  "Upload the video to YouTube (Unlisted, Not made for kids, AI content marked) and replace <<youtube>> with its link.",
+  "Copy each field below into the matching form field. A form field not covered here is <<borang>>: ask the autopilot.",
+  "Check the viewer and repository links open on a phone (the repository is made public by the machine before closing).",
+  "Press Submit yourself, then reply with the note: vibe dihantar <link>.",
+]
+fields_heading = "Form fields"
+files_heading = "Files in the drop folder"
+files = [
+  ["Demo video", "shortage-bridge-video.mp4"],
+  ["Deck (PDF)", "shortage-bridge-deck.pdf"],
+]
+copy = "Copy"
+copied = "Copied"
+copy_failed = "Select the text and copy it by hand"
+chars = "characters"
+words = "words"
+slot_note = "Fill in first:"
+generated = "Generated from"
