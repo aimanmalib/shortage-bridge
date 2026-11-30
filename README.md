@@ -120,6 +120,22 @@ flowchart LR
 The plant sources are treated as existing software: after the servers were first generated, their hashes were frozen in
 `tests/baseline_sha256.txt` and a test fails if they change. Details: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
+## Numbers
+
+<!-- numbers:start (eval/report.py) -->
+
+From [`eval/results.md`](eval/results.md) (model `claude-opus-5-5`, N = 10 runs per question, every run scored by the oracle):
+
+- **Q1**: 10 of 10 passed (100 %), provenance 100.0 %, median 32.9 s, USD 0.18 per run.
+- **Q2**: 10 of 10 passed (100 %), provenance 100.0 %, median 51.9 s, USD 0.25 per run.
+- **Q3**: 10 of 10 passed (100 %), provenance 100.0 %, median 31.4 s, USD 0.17 per run.
+- **Q4**: 8 of 10 passed (80 %), provenance 97.8 %, median 31.3 s, USD 0.19 per run.
+- **All questions**: 38 of 40 passed (95 %); 0 calls to an endpoint that writes.
+- **Live update**: plant B went from 4 to 5 tools with the same server file and client config.
+- **All endpoints instead of the selected ones** (Q1, Q2, Q3): 15 of 15 passed (100 %) against 30 of 30 (100 %), 49267 input tokens per run against 33653, 0 write calls against 0.
+
+<!-- numbers:end -->
+
 ## Tests and results
 
 - `.venv/bin/python -m pytest tests -q` runs the unit and integration tests. They cover every plant endpoint, the
@@ -128,8 +144,9 @@ The plant sources are treated as existing software: after the servers were first
   make no network or model calls.
 - `eval/run_eval.py` runs each frozen question N times against real models in a temporary copy of both systems, counts
   any call to an endpoint that is not a GET, stops before it would pass the spending cap in `config/eval.toml`, and
-  writes `runs/<label>-<time>/`. The full evaluation (N = 10 per question, and the all-endpoints comparison) writes
-  `eval/results.md`; the numbers this project quotes come only from that file.
+  writes `runs/<label>-<time>/`. `python -m eval.report` turns the full evaluation (N = 10 per question, and the
+  all-endpoints comparison) into `eval/results.md` and fills the Numbers section above from it; the numbers this project
+  quotes come only from that file, and a test fails if the two disagree.
 - Every run in the recordings above is a real run, and its trace is in `runs/`.
 
 ## Safety

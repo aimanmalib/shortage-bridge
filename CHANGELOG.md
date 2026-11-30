@@ -18,6 +18,8 @@ There is no tagged release yet.
 - `demo/run.sh` (one command for judges), `demo/live_update.sh` (patch plant B, `synapse build --discover`, ask again) and
   `demo/reset.sh`.
 - `eval/run_eval.py`: N runs per question in a temporary copy, an `--ablation` mode with every endpoint, a spending cap.
+- `eval/report.py` writes `eval/results.md` from the recorded full evaluation and fills the README numbers from it;
+  `tests/test_numbers.py` fails when the README quotes a number that is not in `eval/results.md`.
 - The agent prints one line per tool call while it works (`--quiet` turns it off). Server request logs go to
   `state/logs/` instead of the terminal.
 - README, endpoint and architecture notes, community files, terminal recordings of Q1 and of the live update.

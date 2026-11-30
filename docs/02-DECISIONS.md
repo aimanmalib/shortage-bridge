@@ -222,3 +222,24 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
 - **Feature freeze (G2).** From here only text, recordings, measured numbers, the viewer and hosting change, per PRD §12.
   `.github/dependabot.yml` ignores major versions and `mcp` (the generated servers need mcp 1.x); no Dependabot pull
   request is merged while the entry is being judged.
+
+## D13: Full evaluation and the published numbers (P8, gate G3)
+
+- Final configuration: `python -m eval.run_eval` (N = 10 for each of Q1 to Q4) wrote `runs/final-20261130T143455Z/`;
+  ablation: `python -m eval.run_eval --ablation --n 5` (Q1 to Q3, both servers rebuilt with `--all-endpoints`) wrote
+  `runs/ablation-20261130T150044Z/`. Both ran to the planned N; neither came near the cap in `config/eval.toml`. Every
+  run was answered by the configured model, so no run is reported apart.
+- `eval/report.py` turns those two folders into `eval/results.md` and rebuilds the README block between the
+  `numbers:start` / `numbers:end` markers from the same figures. Nobody types a number into either file.
+  `tests/test_numbers.py` fails when the README block quotes a number that is not in `eval/results.md`, or when either
+  file no longer matches the recorded runs (`python -m eval.report --check`).
+- Both failed runs are Q4 and fail on the same field: besides the three lots the oracle excludes, the agent also listed
+  the partly reserved lot under `excluded` (with the correct reason, three boxes reserved, the other boxes usable). The
+  oracle treats that lot as usable, so the strict rule (every field equal) fails the run. The usable quantity, lots,
+  bins and arrival time were right in both runs. The questions and the scorer stay frozen (version 1); the miss is
+  reported, not scored away. `eval/results.md` lists every failed run with the field that differs.
+- The ablation compares the all-endpoints runs with the same questions' runs in the final configuration (N = 10 there,
+  N = 5 in the ablation). Pass rates were equal, the all-endpoints servers cost more input tokens per run, and the agent
+  made no call to a writing endpoint in either configuration, so the measured gain from choosing endpoints is the
+  smaller tool list and its token cost. Safety itself does not rest on this result: the writing endpoints are not tools
+  in the shipped servers.
