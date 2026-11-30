@@ -1,0 +1,93 @@
+<!doctype html>
+<!-- SOURCE for video/susun.py → index.tmpl → (pakej video bina) index.html. Change the look here; timings and text live in filem.json. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <!--TOKEN-->
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--latar); }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--latar); color: var(--dakwat); font-family: var(--fon-teks); }
+      .scene { position: absolute; inset: 0; overflow: hidden; background: var(--latar); }
+      .card { display: flex; flex-direction: column; justify-content: center; padding: 0 160px; }
+      .tajuk { font: 800 168px/0.95 var(--fon-paparan); letter-spacing: -0.035em; }
+      .slogan { font: 600 54px/1.2 var(--fon-paparan); color: var(--dakwat); margin-top: 40px; max-width: 1400px; letter-spacing: -0.01em; }
+      .url { font: 500 44px/1 var(--fon-mono); color: var(--aksen); margin-top: 48px; }
+      .url.kedua { color: var(--dakwat); font-size: 36px; margin-top: 24px; }
+      .halus { position: absolute; left: 160px; bottom: 150px; font: 500 28px/1.35 var(--fon-mono); color: var(--lembut); max-width: 1500px; }
+      .garis-aksen { width: 160px; height: 12px; background: var(--aksen); margin-bottom: 44px; }
+      .shot .label { position: absolute; top: 40px; font: 800 52px/1.1 var(--fon-paparan); letter-spacing: -0.02em; }
+      .shot .frame { position: absolute; top: 120px; padding: 28px; overflow: hidden; border-radius: 18px;
+        background: var(--latar); border: 2px solid var(--garis); }
+      .shot .frame img { display: block; height: auto; }
+      .cap { position: absolute; left: 0; right: 0; bottom: 36px; text-align: center; z-index: 50; }
+      .cap span { display: inline-block; font: 600 40px/1.25 var(--fon-teks); color: #fafafa; background: rgba(24,24,24,.88); padding: 8px 22px 10px; border-radius: 10px; max-width: 1600px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="{{tempoh}}" data-width="1920" data-height="1080">
+      <div id="s-intro" class="clip scene card" data-start="0" data-duration="3.4" data-track-index="1" data-track-kind="graphics"><div class="garis-aksen"></div><div id="intro-tajuk" class="tajuk">{{tajuk}}</div><div id="intro-slogan" class="slogan">{{slogan}}</div></div>
+      <div id="s-buka" class="clip scene shot" data-start="3.4" data-duration="9.08" data-track-index="1" data-track-kind="graphics"><div class="label" style="left: 210px; top: 40px">{{t_buka}}</div><div class="frame" style="left: 210px; top: 120px; width: 1500px; height: 796px"><img id="i-buka" src="assets/buka.png" alt="" style="width: 1444px"></div></div>
+      <div id="s-masalah" class="clip scene shot" data-start="12.48" data-duration="11.01" data-track-index="1" data-track-kind="graphics"><div class="label" style="left: 210px; top: 40px">{{t_masalah}}</div><div class="frame" style="left: 210px; top: 120px; width: 1500px; height: 796px"><img id="i-masalah" src="assets/masalah.png" alt="" style="width: 1444px"></div></div>
+      <div id="s-synapse" class="clip scene shot" data-start="23.49" data-duration="12.53" data-track-index="1" data-track-kind="graphics"><div class="label" style="left: 210px; top: 40px">{{t_synapse}}</div><div class="frame" style="left: 210px; top: 120px; width: 1500px; height: 796px"><img id="i-synapse" src="assets/synapse.png" alt="" style="width: 1444px"></div></div>
+      <div id="s-selamat" class="clip scene shot" data-start="36.01" data-duration="9.39" data-track-index="1" data-track-kind="graphics"><div class="label" style="left: 210px; top: 240px">{{t_selamat}}</div><div class="frame" style="left: 210px; top: 320px; width: 1500px; height: 395px"><img id="i-selamat" src="assets/selamat.png" alt="" style="width: 1444px"></div></div>
+      <div id="s-q1" class="clip scene shot" data-start="45.4" data-duration="10.59" data-track-index="1" data-track-kind="graphics"><div class="label" style="left: 452px; top: 40px">{{t_q1}}</div><div class="frame" style="left: 452px; top: 120px; width: 1016px; height: 796px"><img id="i-q1" src="assets/q1.png" alt="" style="width: 960px"></div></div>
+      <div id="s-jawab" class="clip scene shot" data-start="56.0" data-duration="12.03" data-track-index="1" data-track-kind="graphics"><div class="label" style="left: 548px; top: 40px">{{t_jawab}}</div><div class="frame" style="left: 548px; top: 120px; width: 824px; height: 796px"><img id="i-jawab" src="assets/jawab.png" alt="" style="width: 768px"></div></div>
+      <div id="s-q3" class="clip scene shot" data-start="68.03" data-duration="13.88" data-track-index="1" data-track-kind="graphics"><div class="label" style="left: 548px; top: 40px">{{t_q3}}</div><div class="frame" style="left: 548px; top: 120px; width: 824px; height: 796px"><img id="i-q3" src="assets/q3.png" alt="" style="width: 768px"></div></div>
+      <div id="s-kemaskini" class="clip scene shot" data-start="81.91" data-duration="12.45" data-track-index="1" data-track-kind="graphics"><div class="label" style="left: 210px; top: 54px">{{t_kemaskini}}</div><div class="frame" style="left: 210px; top: 134px; width: 1500px; height: 768px"><img id="i-kemaskini" src="assets/kemaskini.png" alt="" style="width: 1444px"></div></div>
+      <div id="s-selepas" class="clip scene shot" data-start="94.36" data-duration="11.09" data-track-index="1" data-track-kind="graphics"><div class="label" style="left: 210px; top: 40px">{{t_selepas}}</div><div class="frame" style="left: 210px; top: 120px; width: 1500px; height: 796px"><img id="i-selepas" src="assets/selepas.png" alt="" style="width: 1444px"></div></div>
+      <div id="s-angka" class="clip scene shot" data-start="105.45" data-duration="14.04" data-track-index="1" data-track-kind="graphics"><div class="label" style="left: 210px; top: 60px">{{t_angka}}</div><div class="frame" style="left: 210px; top: 140px; width: 1500px; height: 756px"><img id="i-angka" src="assets/angka.png" alt="" style="width: 1444px"></div></div>
+      <div id="s-ablasi" class="clip scene shot" data-start="119.49" data-duration="10.12" data-track-index="1" data-track-kind="graphics"><div class="label" style="left: 210px; top: 164px">{{t_ablasi}}</div><div class="frame" style="left: 210px; top: 244px; width: 1500px; height: 548px"><img id="i-ablasi" src="assets/ablasi.png" alt="" style="width: 1444px"></div></div>
+      <div id="s-tutup" class="clip scene card" data-start="129.61" data-duration="14.89" data-track-index="1" data-track-kind="graphics"><div class="garis-aksen"></div><div id="tutup-tajuk" class="tajuk">{{tajuk}}</div><div class="url">{{url}}</div><div class="url kedua">{{repo}}</div><div class="halus">{{label_ai}}</div></div>
+      <div id="captions" data-track-kind="captions">
+        <!--SARI-->
+      </div>
+      <!--SUARA-->
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#intro-tajuk", {clipPath: "inset(0 100% 0 0)"}, {clipPath: "inset(0 0% 0 0)", duration: 0.8, ease: "power3.out"}, 0.1);
+      tl.fromTo("#intro-slogan", {y: 24, opacity: 0}, {y: 0, opacity: 1, duration: 0.6, ease: "expo.out"}, 0.7);
+      tl.fromTo("#s-buka .label", {x: -24, opacity: 0}, {x: 0, opacity: 1, duration: 0.5, ease: "expo.out"}, 3.40);
+      tl.fromTo("#s-buka .frame", {y: 18, opacity: 0.5}, {y: 0, opacity: 1, duration: 0.6, ease: "expo.out"}, 3.40);
+      tl.fromTo("#i-buka", {y: 0}, {y: -10, duration: 7.08, ease: "sine.inOut"}, 4.40);
+      tl.fromTo("#s-masalah .label", {x: -24, opacity: 0}, {x: 0, opacity: 1, duration: 0.5, ease: "expo.out"}, 12.48);
+      tl.fromTo("#s-masalah .frame", {y: 18, opacity: 0.5}, {y: 0, opacity: 1, duration: 0.6, ease: "expo.out"}, 12.48);
+      tl.fromTo("#i-masalah", {y: 0}, {y: -308, duration: 9.01, ease: "sine.inOut"}, 13.48);
+      tl.fromTo("#s-synapse .label", {x: -24, opacity: 0}, {x: 0, opacity: 1, duration: 0.5, ease: "expo.out"}, 23.49);
+      tl.fromTo("#s-synapse .frame", {y: 18, opacity: 0.5}, {y: 0, opacity: 1, duration: 0.6, ease: "expo.out"}, 23.49);
+      tl.fromTo("#i-synapse", {y: 0}, {y: -98, duration: 10.53, ease: "sine.inOut"}, 24.49);
+      tl.fromTo("#s-selamat .label", {x: -24, opacity: 0}, {x: 0, opacity: 1, duration: 0.5, ease: "expo.out"}, 36.01);
+      tl.fromTo("#s-selamat .frame", {y: 18, opacity: 0.5}, {y: 0, opacity: 1, duration: 0.6, ease: "expo.out"}, 36.01);
+      tl.fromTo("#s-q1 .label", {x: -24, opacity: 0}, {x: 0, opacity: 1, duration: 0.5, ease: "expo.out"}, 45.40);
+      tl.fromTo("#s-q1 .frame", {y: 18, opacity: 0.5}, {y: 0, opacity: 1, duration: 0.6, ease: "expo.out"}, 45.40);
+      tl.fromTo("#i-q1", {y: 0}, {y: -580, duration: 8.59, ease: "sine.inOut"}, 46.40);
+      tl.fromTo("#s-jawab .label", {x: -24, opacity: 0}, {x: 0, opacity: 1, duration: 0.5, ease: "expo.out"}, 56.00);
+      tl.fromTo("#s-jawab .frame", {y: 18, opacity: 0.5}, {y: 0, opacity: 1, duration: 0.6, ease: "expo.out"}, 56.00);
+      tl.fromTo("#i-jawab", {y: 0}, {y: -1598, duration: 10.03, ease: "sine.inOut"}, 57.00);
+      tl.fromTo("#s-q3 .label", {x: -24, opacity: 0}, {x: 0, opacity: 1, duration: 0.5, ease: "expo.out"}, 68.03);
+      tl.fromTo("#s-q3 .frame", {y: 18, opacity: 0.5}, {y: 0, opacity: 1, duration: 0.6, ease: "expo.out"}, 68.03);
+      tl.fromTo("#i-q3", {y: 0}, {y: -1153, duration: 11.88, ease: "sine.inOut"}, 69.03);
+      tl.fromTo("#s-kemaskini .label", {x: -24, opacity: 0}, {x: 0, opacity: 1, duration: 0.5, ease: "expo.out"}, 81.91);
+      tl.fromTo("#s-kemaskini .frame", {y: 18, opacity: 0.5}, {y: 0, opacity: 1, duration: 0.6, ease: "expo.out"}, 81.91);
+      tl.fromTo("#s-selepas .label", {x: -24, opacity: 0}, {x: 0, opacity: 1, duration: 0.5, ease: "expo.out"}, 94.36);
+      tl.fromTo("#s-selepas .frame", {y: 18, opacity: 0.5}, {y: 0, opacity: 1, duration: 0.6, ease: "expo.out"}, 94.36);
+      tl.fromTo("#i-selepas", {y: 0}, {y: -291, duration: 9.09, ease: "sine.inOut"}, 95.36);
+      tl.fromTo("#s-angka .label", {x: -24, opacity: 0}, {x: 0, opacity: 1, duration: 0.5, ease: "expo.out"}, 105.45);
+      tl.fromTo("#s-angka .frame", {y: 18, opacity: 0.5}, {y: 0, opacity: 1, duration: 0.6, ease: "expo.out"}, 105.45);
+      tl.fromTo("#s-ablasi .label", {x: -24, opacity: 0}, {x: 0, opacity: 1, duration: 0.5, ease: "expo.out"}, 119.49);
+      tl.fromTo("#s-ablasi .frame", {y: 18, opacity: 0.5}, {y: 0, opacity: 1, duration: 0.6, ease: "expo.out"}, 119.49);
+      tl.fromTo("#tutup-tajuk", {clipPath: "inset(0 100% 0 0)"}, {clipPath: "inset(0 0% 0 0)", duration: 0.7, ease: "power3.out"}, 129.71);
+      document.querySelectorAll(".cap span").forEach((s) => {
+        const c = s.parentElement, st = +c.dataset.start, du = +c.dataset.duration;
+        tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none" }, st);
+        tl.to(s, { opacity: 0, duration: 0.1, ease: "power2.in" }, st + du - 0.1);
+      });
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

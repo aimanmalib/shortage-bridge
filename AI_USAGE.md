@@ -12,6 +12,9 @@ against the repository and its commit history.
   telemetry is switched off (`SYNAPSE_TELEMETRY=0`).
 - **The agent itself** calls Anthropic's Messages API. The model and its settings are in `config/agent.toml`; every run
   records which model answered and how many tokens it used.
+- **The demo video's voice** is an AI clone of the author's own voice (ElevenLabs), reading the script in
+  `video/skrip.json`. The closing card of the video says so. The pictures in the video are real screenshots of the
+  viewer and real terminal output, captured by `video/tangkap.py`.
 
 ## What is not AI
 
@@ -23,6 +26,7 @@ against the repository and its commit history.
 ## What a person did
 
 - Chose the idea and the track, and approved the product requirements.
+- Listens to the demo video before it is submitted.
 - Decides what is published and submits the entry.
 
 ## Data

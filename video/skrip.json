@@ -1,0 +1,64 @@
+{
+ "_nota": "Voice script (vp suara). sari = caption on screen, baca = what the voice reads (numbers, acronyms). Every number is in eval/results.md, runs/live-update-20261130T125441Z.log or the recorded Q1/Q3 traces in runs/final-20261130T143455Z/. tests/test_video.py checks it.",
+ "baris": [
+  {
+   "id": "buka",
+   "sari": "Line 2 stops at 06:00 tomorrow. Plant A is 360 units short of one brake part.",
+   "baca": "Line two stops at six tomorrow morning. Plant A is three hundred and sixty units short of one brake part."
+  },
+  {
+   "id": "masalah",
+   "sari": "The part may be on a shelf at plant B. But the two plants run different systems, with different part numbers and units, never built to talk.",
+   "baca": "The part may be on a shelf at plant B. But the two plants run different systems, with different part numbers and units, never built to talk."
+  },
+  {
+   "id": "synapse",
+   "sari": "We left both codebases untouched. Synapse CLI read each one and built two MCP servers: 7 tools for plant A, 4 for plant B.",
+   "baca": "We left both codebases untouched. Synapse C L I read each one and built two M C P servers: seven tools for plant A, four for plant B."
+  },
+  {
+   "id": "selamat",
+   "sari": "Release, delete, adjust and admin endpoints never became tools. The agent cannot call what is not there."
+  },
+  {
+   "id": "q1",
+   "sari": "A Claude agent asks both servers, matches plant A's part number to plant B's code, and turns boxes of 12 into units.",
+   "baca": "A Claude agent asks both servers, matches plant A's part number to plant B's code, and turns boxes of twelve into units."
+  },
+  {
+   "id": "jawab",
+   "sari": "Answer: 360 units from two lots, on the 16:00 truck, at plant A by 01:00. Every number cites the tool call it came from.",
+   "baca": "The answer: three hundred and sixty units from two lots, on the four p.m. truck, at plant A by one a.m. Every number cites the tool call it came from."
+  },
+  {
+   "id": "q3",
+   "sari": "A trap. Plant B shows 300 brackets, but 180 are revision A, and plant A's rule rejects rev A. The agent uses 120 and says why.",
+   "baca": "A trap. Plant B shows three hundred brackets, but one hundred and eighty are revision A, and plant A's rule rejects rev A. The agent uses one hundred and twenty, and says why."
+  },
+  {
+   "id": "kemaskini",
+   "sari": "Now plant B adds a quality-hold endpoint. One synapse build --discover, and plant B goes from 4 tools to 5. Same server, same agent.",
+   "baca": "Now plant B adds a quality hold endpoint. One synapse build, discover, and plant B goes from four tools to five. Same server, same agent."
+  },
+  {
+   "id": "selepas",
+   "sari": "Ask again. The agent drops the lot on hold, and the answer changes: 180 units, and 180 still short.",
+   "baca": "Ask again. The agent drops the lot on hold, and the answer changes: one hundred and eighty units, and one hundred and eighty still short."
+  },
+  {
+   "id": "angka",
+   "sari": "Scored against an independent SQL oracle: 38 of 40 runs right, zero write calls, about $0.20 a question. Both misses are in the viewer.",
+   "baca": "Scored against an independent S Q L oracle: thirty eight of forty runs right, zero write calls, about twenty cents a question. Both misses are in the viewer."
+  },
+  {
+   "id": "ablasi",
+   "sari": "Exposing every endpoint also passed, but with 19 tools instead of 11 and more input tokens on every question.",
+   "baca": "Exposing every endpoint also passed, but with nineteen tools instead of eleven, and more input tokens on every question."
+  },
+  {
+   "id": "tutup",
+   "sari": "Shortage Bridge. Every recorded run is at shortage-bridge.sasateguh.com.",
+   "baca": "Shortage Bridge. Every recorded run is at shortage bridge dot sasateguh dot com."
+  }
+ ]
+}

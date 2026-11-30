@@ -1,0 +1,78 @@
+{
+ "_nota": "Nilai filem (kaedah v2) yang boleh diubah tanpa sentuh kod: tempoh, masa mula setiap baris suara (saat), had sari kata, teks {{kunci}} templat. Lepas ubah: python3 -P -E ~/hackathon/pakej video bina <repo>",
+ "tempoh": 144.5,
+ "sari": {
+  "maks_perkataan": 7,
+  "tanpa": [
+   "tutup"
+  ]
+ },
+ "suara": [
+  {
+   "id": "buka",
+   "mula": 3.7
+  },
+  {
+   "id": "masalah",
+   "mula": 12.78
+  },
+  {
+   "id": "synapse",
+   "mula": 23.79
+  },
+  {
+   "id": "selamat",
+   "mula": 36.31
+  },
+  {
+   "id": "q1",
+   "mula": 45.7
+  },
+  {
+   "id": "jawab",
+   "mula": 56.3
+  },
+  {
+   "id": "q3",
+   "mula": 68.33
+  },
+  {
+   "id": "kemaskini",
+   "mula": 82.21
+  },
+  {
+   "id": "selepas",
+   "mula": 94.66
+  },
+  {
+   "id": "angka",
+   "mula": 105.75
+  },
+  {
+   "id": "ablasi",
+   "mula": 119.79
+  },
+  {
+   "id": "tutup",
+   "mula": 129.91
+  }
+ ],
+ "teks": {
+  "tajuk": "Shortage Bridge",
+  "slogan": "Two plants. One answer. Every number traced.",
+  "url": "shortage-bridge.sasateguh.com",
+  "repo": "github.com/aimanmalib/shortage-bridge",
+  "label_ai": "Voice: AI clone of the author's own voice. Built with Claude Code; the agent uses Claude and two Synapse-generated MCP servers. Inspired by 2nd Brain Labs' post “The Part Was on a Shelf the Whole Time”; not affiliated.",
+  "t_buka": "Line 2 is short of a part",
+  "t_masalah": "Two systems, two ways to count",
+  "t_synapse": "Synapse: two MCP servers, code untouched",
+  "t_selamat": "Never exposed as tools",
+  "t_q1": "Q1: the agent asks both plants",
+  "t_jawab": "The answer, with its sources",
+  "t_q3": "Q3: the revision trap",
+  "t_kemaskini": "Live update: synapse build --discover",
+  "t_selepas": "Same question, new answer",
+  "t_angka": "Scored against an oracle",
+  "t_ablasi": "Exposing every endpoint"
+ }
+}

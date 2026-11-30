@@ -1,0 +1,50 @@
+<!doctype html>
+<!-- SOURCE for video/susun.py → index.tmpl → (pakej video bina) index.html. Change the look here; timings and text live in filem.json. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <!--TOKEN-->
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--latar); }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--latar); color: var(--dakwat); font-family: var(--fon-teks); }
+      .scene { position: absolute; inset: 0; overflow: hidden; background: var(--latar); }
+      .card { display: flex; flex-direction: column; justify-content: center; padding: 0 160px; }
+      .tajuk { font: 800 168px/0.95 var(--fon-paparan); letter-spacing: -0.035em; }
+      .slogan { font: 600 54px/1.2 var(--fon-paparan); color: var(--dakwat); margin-top: 40px; max-width: 1400px; letter-spacing: -0.01em; }
+      .url { font: 500 44px/1 var(--fon-mono); color: var(--aksen); margin-top: 48px; }
+      .url.kedua { color: var(--dakwat); font-size: 36px; margin-top: 24px; }
+      .halus { position: absolute; left: 160px; bottom: 150px; font: 500 28px/1.35 var(--fon-mono); color: var(--lembut); max-width: 1500px; }
+      .garis-aksen { width: 160px; height: 12px; background: var(--aksen); margin-bottom: 44px; }
+      .shot .label { position: absolute; top: 40px; font: 800 52px/1.1 var(--fon-paparan); letter-spacing: -0.02em; }
+      .shot .frame { position: absolute; top: 120px; padding: 28px; overflow: hidden; border-radius: 18px;
+        background: var(--latar); border: 2px solid var(--garis); }
+      .shot .frame img { display: block; height: auto; }
+      .cap { position: absolute; left: 0; right: 0; bottom: 36px; text-align: center; z-index: 50; }
+      .cap span { display: inline-block; font: 600 40px/1.25 var(--fon-teks); color: #fafafa; background: rgba(24,24,24,.88); padding: 8px 22px 10px; border-radius: 10px; max-width: 1600px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="{{tempoh}}" data-width="1920" data-height="1080">
+      <!--ADEGAN-->
+      <div id="captions" data-track-kind="captions">
+        <!--SARI-->
+      </div>
+      <!--SUARA-->
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      /*TWEEN*/
+      document.querySelectorAll(".cap span").forEach((s) => {
+        const c = s.parentElement, st = +c.dataset.start, du = +c.dataset.duration;
+        tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none" }, st);
+        tl.to(s, { opacity: 0, duration: 0.1, ease: "power2.in" }, st + du - 0.1);
+      });
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

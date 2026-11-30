@@ -1,0 +1,9 @@
+{
+ "_note": "Files the video's spoken and captioned numbers come from (globs relative to the repo; the first match of each is used). tests/test_video.py checks every number in skrip.json against them.",
+ "sumber": [
+  "eval/results.md",
+  "runs/live-update-*.log",
+  "runs/final-*/ask-Q1-*.jsonl",
+  "runs/final-*/ask-Q3-*.jsonl"
+ ]
+}

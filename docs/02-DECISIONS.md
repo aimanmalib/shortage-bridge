@@ -306,3 +306,22 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
   test.
 - The GitHub link on the last slide returns 404 while the repository is private; the deck check passes with links
   skipped and is run again with links once the repository is public at submission.
+
+## D17: Demo video (P12)
+
+- The video is built by the house video tool (`pakej video`, Hyperframes) from files in `video/`: `skrip.json` (what the
+  voice says and the captions show), `filem.json` (timings, titles, closing card), `rangka.tmpl` (the look). It follows
+  the PRD §10 order: problem, Synapse build, routes that never become tools, Q1, the Q3 revision trap, the live update,
+  the numbers, the ablation, the hosted viewer.
+- Pictures are real: `video/tangkap.py` screenshots regions of the recorded-run viewer and sets terminal panels whose
+  every line is read at capture time from a repo file or command (a recorded Q1 trace, `runs/tools-*.json`,
+  `config/endpoints.toml`, the live-update log, `eval/results.md`, `scripts/build_servers.py --dry-run`). No terminal
+  text is typed by hand. `video/susun.py` lays the scenes out from the real voice lengths.
+- Numbers said or captioned come from the files listed in `video/sumber.json`; `tests/test_video.py` checks that. Q4's
+  two misses are mentioned and are in the viewer.
+- Voice: the author's cloned voice (house rule), declared on the closing card and in `AI_USAGE.md`. The author listens
+  once before submission; until then `docs/MEASURED.md` says the transcript check is the machine's only.
+- No background music: the house tool has no music step, and a voice-only track keeps the numbers clear. The music
+  loudness check therefore does not apply.
+- The MP4 is not committed (size); its hash, length and loudness are in `video/JANA.json` and `docs/MEASURED.md`. The
+  file goes to the owner's drop folder for upload, and the YouTube link is added at submission.
