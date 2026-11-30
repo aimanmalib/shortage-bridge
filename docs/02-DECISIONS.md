@@ -24,7 +24,7 @@ short Malay summary at the end of the README.
 ## D4: Python 3.12, a local virtual environment and pinned direct dependencies
 
 The systems, servers, agent and evaluation are Python 3.12 in `.venv`, with direct dependencies pinned in `requirements.txt`
-(anthropic, fastapi, Flask, httpx, mcp, pytest, uvicorn). No Docker is used for the systems or the agent. Synapse CLI is a
+(anthropic, fastapi, httpx, mcp, pytest, requests, uvicorn; Flask was dropped in D8). No Docker is used for the systems or the agent. Synapse CLI is a
 global npm install under Node 22; its version is recorded here when it is installed.
 
 ## D5: Every tunable value lives in `config/`
@@ -53,7 +53,7 @@ use temporary copies). All parts, codes and companies are invented.
 
 ## D7: Plant B inventory conventions, the data story and the live-update patch (P2)
 
-Plant B is a Flask + SQLite app in `systems/plant-b-inventory/` (single `app.py` + `seed.sql`; database path from
+Plant B was first built as a Flask + SQLite app (moved to FastAPI in D8, same data and routes) in `systems/plant-b-inventory/` (single `app.py` + `seed.sql`; database path from
 `config/ports.toml`, overridden by `PLANT_B_DB`). It is written as if by another team, so the agent has to bridge it:
 
 - Item codes (`KB-*`) only; plant B has no plant A part numbers. The bridge is plant A's `xref` table (12 active codes plus
@@ -63,7 +63,7 @@ Plant B is a Flask + SQLite app in `systems/plant-b-inventory/` (single `app.py`
 - Reservations are per lot, for plant B's own orders. Shipping cutoffs are per dock in local time with a UTC offset; stock
   leaves a dock only at that dock's daily cutoff.
 - Quality holds are in the data from the first seed. Only the endpoint that reads them is missing: it arrives with
-  `patches/plant-b-quality-holds.patch` (one route, `GET /api/items/<code>/quality-holds`, applied only by the live-update
+  `patches/plant-b-quality-holds.patch` (one route, `GET /api/items/{code}/quality-holds`, applied only by the live-update
   demo). The stock endpoint never reveals holds, so before the update a held lot looks usable.
 - Adjustments, lot deletion and `/api/admin/*` exist for plant B staff and are listed only under `not_exposed`.
 
@@ -73,3 +73,36 @@ becomes visible; after the update the main dock no longer covers it and the rema
 cutoff has already passed at the scenario time. The caliper bracket has 25 boxes (300 EA) on the shelf, of which only the
 REV-B boxes satisfy a rev B requirement. `tests/test_plant_b.py` checks these relationships against both seeds, so a seed
 edit that breaks a question fails the suite.
+
+## D8: Synapse CLI 0.1.9 builds both servers; plant B falls back from Flask to FastAPI (P3, gate G0)
+
+Synapse CLI **0.1.9** (`npm install -g @2ndbrainlabs-ai/synapse-cli`, Node 22) generates one MCP server per plant with
+`scripts/build_servers.sh`, which reads `config/endpoints.toml` and runs, in each system folder,
+`synapse -y build --local --auto --smart-names --endpoints "<exposed list>"` with `SYNAPSE_TELEMETRY=0`. Tool names and
+descriptions come from `--smart-names` on the local Anthropic key. `scripts/list_tools.py` starts each generated server over
+stdio and records `tools/list` in `runs/tools-A.json` (7 tools) and `runs/tools-B.json` (4 tools).
+
+What the Flask scan did (30 Nov 2026, measured): Synapse detected plant B as `python / flask` and found all 8 routes, so the
+PRD's literal fallback trigger (no routes found) did not fire. But the generated tools were unusable: the local auto
+generator only turns `{name}` path segments into tool arguments, so Flask's `<code>` stayed in the URL as literal text
+(`/api/items/<code>/stock`, no `code` argument), and an endpoint given as `{code}` was rejected as not found. Editing the
+generated file by hand is not an option, because the live update must be a clean regeneration. So the PRD K2 fallback was
+applied in spirit: plant B is now FastAPI with its own conventions (routes on an `APIRouter`, hand-built camelCase JSON, no
+response models, `{"error": ...}` bodies, box units). Data, routes, status codes and tests are unchanged apart from the
+path syntax (`<code>` became `{code}` in `config/endpoints.toml` and in the patch).
+
+Two more generator limits found and handled:
+- Request bodies: a POST tool gets arguments only when the body model class is declared in the same file as the route. The
+  plant A transfer-request models moved from `models.py` to `app.py`, so `create_transfer_request` takes `part_no`, `rev`,
+  `qty_ea` and the other draft fields.
+- Query parameters are not turned into arguments (`list_work_orders`, `list_items` return everything). The agent filters.
+- The servers import `mcp.server.fastmcp`, which mcp 2.x removed; `mcp` is pinned to **1.30.0** and `requests` is pinned
+  because the generated servers import it.
+
+Generated files are tracked as Synapse wrote them: `synapse_auto_server.py`, `.env.example` (`ENDPOINT_BASE_URL`) and
+`.synapse/surface_cache.json`. Per-run discover logs (`.synapse/discover/`) are ignored: they are session logs with absolute
+local paths, not build inputs. From this point the plant sources are "existing software": `tests/baseline_sha256.txt` holds
+the sha256 of both systems' `app.py`, `models.py` and `seed.sql`, and `tests/test_servers.py` fails if any changes.
+Undo: plant B could return to Flask only with a Synapse release that templates `<name>` segments; rebuild with
+`scripts/build_servers.sh` and refresh the baseline in one commit.
+

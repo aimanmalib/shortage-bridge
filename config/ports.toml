@@ -1,6 +1,8 @@
 # Local ports, source folders and database files for the two fictional plant systems. Checked free with `ss -ltn` on the build host;
 # change here if they clash on your machine. Scripts read this file; nothing else hard-codes a port.
 [plant_a_erp]
+# Short label used in file names (runs/tools-A.json) and in the agent trace.
+label = "A"
 host = "127.0.0.1"
 port = 8710
 dir = "systems/plant-a-erp"
@@ -9,6 +11,7 @@ db = "state/plant-a.sqlite"
 db_env = "PLANT_A_DB"
 
 [plant_b_inventory]
+label = "B"
 host = "127.0.0.1"
 port = 8711
 dir = "systems/plant-b-inventory"

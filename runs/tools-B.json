@@ -1,0 +1,55 @@
+{
+  "system": "plant_b_inventory",
+  "label": "B",
+  "server": "systems/plant-b-inventory/synapse_auto_server.py",
+  "server_sha256": "a2e0e9d3abd149e76580da0603a7efba34169a3cce29ddf1fea2bcb23ee8efd0",
+  "tool_count": 4,
+  "tools": [
+    {
+      "name": "get_item_reservations",
+      "description": "Retrieve all boxes reserved for plant B's own orders for a specific item, organized by lot, reservation number, and need date. Returns reservation details including lot number, quantity in boxes, and associated order.",
+      "inputSchema": {
+        "properties": {
+          "code": {
+            "default": null,
+            "title": "Code"
+          }
+        },
+        "title": "get_item_reservationsArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_item_stock",
+      "description": "Fetch on-hand inventory for a specific item, grouped by lot with rack-bin and dock locations, expressed in whole boxes. Returns total available boxes and per-lot details including UOM and box quantity.",
+      "inputSchema": {
+        "properties": {
+          "code": {
+            "default": null,
+            "title": "Code"
+          }
+        },
+        "title": "get_item_stockArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_shipping_cutoffs",
+      "description": "Retrieve the daily outbound cutoff times per dock in plant B local time, including UTC offset and applicable days. Determines when stock is released from each dock.",
+      "inputSchema": {
+        "properties": {},
+        "title": "get_shipping_cutoffsArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "list_items",
+      "description": "Retrieve all items from the master catalog, optionally filtered by family, text search in code or description, and active status. Returns a list of item records.",
+      "inputSchema": {
+        "properties": {},
+        "title": "list_itemsArguments",
+        "type": "object"
+      }
+    }
+  ]
+}

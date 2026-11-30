@@ -1,0 +1,5 @@
+3b92b736451ef4815a0a58558389d28a8d18e49ff23de7cbdb443a08c0f5f605  systems/plant-a-erp/app.py
+e591fe46a6facdc774d4ab9974a16b217d6c05bd49618d984d466addae771091  systems/plant-a-erp/models.py
+3d7e92eda50d53b387a74a16f085135c0dbfc207975b58f892fb2db9a36748e0  systems/plant-a-erp/seed.sql
+dfc66e67237bd2aa8a498a8beef5ba06d75346eea53c3127a1cbd0864973a12f  systems/plant-b-inventory/app.py
+403cdbe6957d4eb95e8261770db815a2766e970e644079635556d5c0bd2fe852  systems/plant-b-inventory/seed.sql

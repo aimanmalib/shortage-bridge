@@ -1,0 +1,129 @@
+{
+  "system": "plant_a_erp",
+  "label": "A",
+  "server": "systems/plant-a-erp/synapse_auto_server.py",
+  "server_sha256": "dac70ca5b0b7238b744334a0db26613f19860bc26801466f3c591a5eb25a1205",
+  "tool_count": 7,
+  "tools": [
+    {
+      "name": "create_transfer_request",
+      "description": "Create a DRAFT inter-plant transfer request for a part; the request remains in draft status until a planner releases it in the ERP to execute the physical transfer.",
+      "inputSchema": {
+        "properties": {
+          "part_no": {
+            "default": null,
+            "title": "Part No"
+          },
+          "rev": {
+            "default": null,
+            "title": "Rev"
+          },
+          "qty_ea": {
+            "default": null,
+            "title": "Qty Ea"
+          },
+          "from_plant": {
+            "default": null,
+            "title": "From Plant"
+          },
+          "to_plant": {
+            "default": null,
+            "title": "To Plant"
+          },
+          "source_ref": {
+            "default": null,
+            "title": "Source Ref"
+          },
+          "wo_id": {
+            "default": null,
+            "title": "Wo Id"
+          },
+          "needed_by": {
+            "default": null,
+            "title": "Needed By"
+          },
+          "note": {
+            "default": null,
+            "title": "Note"
+          }
+        },
+        "title": "create_transfer_requestArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_cross_references",
+      "description": "Retrieve external item codes that other plants use for a given plant A part, including their unit of measure and revision spelling.",
+      "inputSchema": {
+        "properties": {
+          "part_no": {
+            "default": null,
+            "title": "Part No"
+          }
+        },
+        "title": "get_cross_referencesArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_part_with_stock",
+      "description": "Retrieve a part master record by part number, including on-hand inventory by revision and location in each assembly unit (EA).",
+      "inputSchema": {
+        "properties": {
+          "part_no": {
+            "default": null,
+            "title": "Part No"
+          }
+        },
+        "title": "get_part_with_stockArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_revision_supersession_rules",
+      "description": "Retrieve one-way revision supersession rules for a part, showing which new revisions may replace old ones and the directional constraints.",
+      "inputSchema": {
+        "properties": {
+          "part_no": {
+            "default": null,
+            "title": "Part No"
+          }
+        },
+        "title": "get_revision_supersession_rulesArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "get_work_order_shortages",
+      "description": "Retrieve bill-of-material lines for a work order where allocated plant A inventory falls short of the requirement (EA), including part number, revision, shortage quantity, and criticality.",
+      "inputSchema": {
+        "properties": {
+          "wo_id": {
+            "default": null,
+            "title": "Wo Id"
+          }
+        },
+        "title": "get_work_order_shortagesArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "list_transport_lanes",
+      "description": "Retrieve all inter-plant transport lanes with their transit time in minutes.",
+      "inputSchema": {
+        "properties": {},
+        "title": "list_transport_lanesArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "list_work_orders",
+      "description": "Retrieve all work orders sorted by due date, optionally filtered by production line, status, and due date range (ISO 8601 with offset).",
+      "inputSchema": {
+        "properties": {},
+        "title": "list_work_ordersArguments",
+        "type": "object"
+      }
+    }
+  ]
+}

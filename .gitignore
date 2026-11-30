@@ -20,3 +20,5 @@ node_modules/
 *.sqlite3
 *.db
 tmp/
+# Synapse discover session logs (per-run, hold absolute local paths); the scan result .synapse/surface_cache.json is tracked
+systems/*/.synapse/discover/

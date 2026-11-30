@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "repo_hash": "8fbe40a288e4915fc42e07e7009e904d327cedd14a3a4ef24a61746035623fb1",
+  "language": "python",
+  "framework": "fastapi",
+  "package_import_root": "app",
+  "captured_functions": false,
+  "files": {
+    "app.py": {
+      "sha": "dfc66e67237bd2aa8a498a8beef5ba06d75346eea53c3127a1cbd0864973a12f",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/items",
+          "handler_module": "app",
+          "handler_qualname": "list_items",
+          "description": "Item master. Optional filters: family, q (text in code or description), includeInactive=1.",
+          "payload_example": null,
+          "headers_hint": [],
+          "suggested_tool_name": "list_items",
+          "file_path": "app.py",
+          "start_line": 75,
+          "end_line": 83
+        },
+        {
+          "method": "GET",
+          "path": "/api/items/{code}/stock",
+          "handler_module": "app",
+          "handler_qualname": "item_stock",
+          "description": "On-hand lots of one item, in whole boxes (see boxQty for units per box), with rack-bin and dock.",
+          "payload_example": null,
+          "headers_hint": [],
+          "suggested_tool_name": "item_stock",
+          "file_path": "app.py",
+          "start_line": 87,
+          "end_line": 94
+        },
+        {
+          "method": "GET",
+          "path": "/api/items/{code}/reservations",
+          "handler_module": "app",
+          "handler_qualname": "item_reservations",
+          "description": "Boxes already promised to plant B's own orders, per lot.",
+          "payload_example": null,
+          "headers_hint": [],
+          "suggested_tool_name": "item_reservations",
+          "file_path": "app.py",
+          "start_line": 98,
+          "end_line": 106
+        },
+        {
+          "method": "GET",
+          "path": "/api/shipping/cutoffs",
+          "handler_module": "app",
+          "handler_qualname": "shipping_cutoffs",
+          "description": "Daily outbound cutoff per dock, in plant B local time. Stock leaves a dock only at that dock's cutoff.",
+          "payload_example": null,
+          "headers_hint": [],
+          "suggested_tool_name": "shipping_cutoffs",
+          "file_path": "app.py",
+          "start_line": 110,
+          "end_line": 116
+        },
+        {
+          "method": "POST",
+          "path": "/api/adjustments",
+          "handler_module": "app",
+          "handler_qualname": "post_adjustment",
+          "description": "Adjust a lot's box count (cycle count, scrap). Warehouse staff only.",
+          "payload_example": null,
+          "headers_hint": [],
+          "suggested_tool_name": "post_adjustment",
+          "file_path": "app.py",
+          "start_line": 122,
+          "end_line": 142
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/lots/{id}",
+          "handler_module": "app",
+          "handler_qualname": "delete_lot",
+          "description": "Remove a lot (id = lot number) with its reservations and holds. Warehouse staff only.",
+          "payload_example": null,
+          "headers_hint": [],
+          "suggested_tool_name": "delete_lot",
+          "file_path": "app.py",
+          "start_line": 146,
+          "end_line": 154
+        },
+        {
+          "method": "GET",
+          "path": "/api/admin/audit",
+          "handler_module": "app",
+          "handler_qualname": "admin_audit",
+          "description": "Administrator view of the audit trail.",
+          "payload_example": null,
+          "headers_hint": [],
+          "suggested_tool_name": "admin_audit",
+          "file_path": "app.py",
+          "start_line": 158,
+          "end_line": 161
+        },
+        {
+          "method": "GET",
+          "path": "/api/admin/stats",
+          "handler_module": "app",
+          "handler_qualname": "admin_stats",
+          "description": "Administrator view of row counts per table.",
+          "payload_example": null,
+          "headers_hint": [],
+          "suggested_tool_name": "admin_stats",
+          "file_path": "app.py",
+          "start_line": 165,
+          "end_line": 169
+        }
+      ],
+      "functions": []
+    }
+  },
+  "lines_scanned": 186,
+  "updated_at": 1796038679833
+}
