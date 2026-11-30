@@ -30,6 +30,7 @@ def main(argv: list[str]) -> int:
     ask = sub.add_parser("ask", help="answer one question")
     ask.add_argument("question", help="question id (e.g. Q1) or the question text")
     ask.add_argument("--trace-dir", type=Path, default=ROOT / "runs")
+    ask.add_argument("--quiet", action="store_true", help="do not print one line per tool call while the agent works")
     ask.add_argument("--systems", nargs="*", choices=sorted(systems()), help="servers to connect (default: all)")
     args = parser.parse_args(argv)
 
@@ -43,7 +44,8 @@ def main(argv: list[str]) -> int:
 
     qid, text = resolve_question(args.question)
     client = anthropic.AsyncAnthropic(api_key=key)
-    result = asyncio.run(run_question(qid, text, client, agent_settings(), trace_dir=args.trace_dir, keys=args.systems))
+    result = asyncio.run(run_question(qid, text, client, agent_settings(), trace_dir=args.trace_dir, keys=args.systems,
+                                       progress=None if args.quiet else lambda line: print(line, file=sys.stderr, flush=True)))
     if result.answer is not None:
         print(json.dumps(result.answer, indent=2))
     usd = "unpriced" if result.usd is None else f"${result.usd:.4f}"

@@ -22,6 +22,9 @@ SERVER_FILE = "synapse_auto_server.py"
 SEP = "__"
 
 
+LOG_DIR = ROOT / "state" / "logs"
+
+
 def server_params(system: dict) -> StdioServerParameters:
     """How any client in this repo launches a generated server: same interpreter, base URL from config/ports.toml."""
     env = {k: v for k, v in os.environ.items() if k in ("PATH", "HOME", "LANG", "SYSTEMROOT")}
@@ -96,7 +99,10 @@ async def open_toolbox(stack: AsyncExitStack, keys: list[str] | None = None, kno
     known = known or systems()
     for key in keys or list(known):
         system = known[key]
-        read, write = await stack.enter_async_context(stdio_client(server_params(system)))
+        # The generated servers log every request at INFO on stderr; keep that in state/logs, not in the terminal.
+        LOG_DIR.mkdir(parents=True, exist_ok=True)
+        errlog = stack.enter_context(open(LOG_DIR / f"mcp-{key}.log", "a", encoding="utf-8"))
+        read, write = await stack.enter_async_context(stdio_client(server_params(system), errlog=errlog))
         session = await stack.enter_async_context(ClientSession(read, write))
         await session.initialize()
         listed = (await session.list_tools()).tools

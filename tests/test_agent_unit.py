@@ -249,3 +249,16 @@ def test_to_api_tool_adds_object_type_and_label():
     tool = to_api_tool("B", T())
     assert tool["name"] == "B__list_items" and tool["input_schema"]["type"] == "object"
     assert tool["description"].startswith("[plant B]")
+
+
+def test_progress_prints_one_line_per_tool_call_without_changing_the_trace(tmp_path):
+    client = FakeClient([Response([tool_use("call_1", "B__get_item_stock", {"code": "KB-1"})]),
+                         Response([tool_use("fin_1", FINAL, good_answer())])])
+    opener, _ = make_opener([["A__get_part_details", "B__get_item_stock"]])
+    lines: list[str] = []
+    result = asyncio.run(loop.run_question("Q1", "question?", client, SETTINGS, trace_dir=tmp_path, opener=opener,
+                                           progress=lines.append))
+    assert result.ok
+    assert lines == ["  plant B  get_item_stock(code=KB-1)  1 ms"]
+    events = [json.loads(line)["event"] for line in Path(tmp_path / Path(result.trace).name).read_text().splitlines()]
+    assert events == ["start", "tools_list", "response", "tool_call", "response", "final_answer", "end"]

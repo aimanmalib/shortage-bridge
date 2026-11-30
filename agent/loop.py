@@ -87,14 +87,27 @@ def request_kwargs(settings: dict, system: str, tools: list[dict], messages: lis
     return kwargs
 
 
+def progress_line(call) -> str:
+    """One line per tool call for the live view, e.g. `plant B  get_item_stock(code=KB-30588)  41 ms`."""
+    args = ", ".join(f"{k}={v}" for k, v in call.input.items())
+    tool = call.name.split("__", 1)[-1]
+    flag = "  ERROR" if call.is_error else ""
+    return f"  plant {call.system}  {tool}({args})  {call.ms:.0f} ms{flag}"
+
+
 def trace_path(trace_dir: Path, question_id: str) -> Path:
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     return trace_dir / f"ask-{question_id}-{stamp}.jsonl"
 
 
 async def run_question(question_id: str, question: str, client, settings: dict, *, trace_dir: Path,
-                       opener=open_toolbox, keys: list[str] | None = None, label: str = "ask") -> RunResult:
-    """Answer one question. `client` is an AsyncAnthropic (or a fake with the same `beta.messages.create`)."""
+                       opener=open_toolbox, keys: list[str] | None = None, label: str = "ask",
+                       progress=None) -> RunResult:
+    """Answer one question. `client` is an AsyncAnthropic (or a fake with the same `beta.messages.create`).
+
+    `progress`, when given, is called with one short line per tool call (plant, tool, arguments); the CLI prints it so a
+    live demo shows the calls as they happen. It never changes the answer or the trace.
+    """
     tools_cfg, prompt_cfg = settings["tools"], settings["prompt"]
     system = (ROOT / prompt_cfg["system_file"]).read_text(encoding="utf-8")
     result = RunResult(question_id, usage={k: 0 for k in usage_dict(None)})
@@ -138,6 +151,8 @@ async def run_question(question_id: str, question: str, client, settings: dict, 
                     result.tool_calls += 1
                     trace.event("tool_call", turn=turn, id=call.id, name=call.name, system=call.system,
                                 input=call.input, output=call.output, is_error=call.is_error, ms=call.ms)
+                    if progress is not None:
+                        progress(progress_line(call))
                     replies.append({"type": "tool_result", "tool_use_id": call.id, "is_error": call.is_error,
                                     "content": f"{CALL_ID_PREFIX}{call.id}\n{call.output}"})
                 finals = [u for u in uses if u.name == final_name]
