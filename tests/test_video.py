@@ -28,8 +28,29 @@ def untraced(lines: list[dict], known: set[str]) -> list[tuple[str, str]]:
     return [(b["id"], n) for b in lines for n in NUM.findall(b["sari"]) if n not in known]
 
 
+def source_text() -> str:
+    return "\n".join(sorted(ROOT.glob(p))[0].read_text(encoding="utf-8") for p in load("sumber.json")["sumber"])
+
+
+def unmatched_counts(lines: list[dict], text: str) -> list[tuple[str, str]]:
+    """'38 of 40' must appear as such in the evidence: '38 of 40', '38/40', or a table row '| 40 | 38 |' (runs | correct)."""
+    out = []
+    for b in lines:
+        for part, whole in re.findall(r"(\d+) of (\d+)", b["sari"]):
+            if not any(form in text for form in (f"{part} of {whole}", f"{part}/{whole}", f"| {whole} | {part} |")):
+                out.append((b["id"], f"{part} of {whole}"))
+    return out
+
+
 def test_every_spoken_number_is_in_the_evidence():
-    assert untraced(load("skrip.json")["baris"], source_numbers()) == []
+    lines = load("skrip.json")["baris"]
+    assert untraced(lines, source_numbers()) == []
+    assert unmatched_counts(lines, source_text()) == []
+
+
+def test_a_wrong_count_with_real_numbers_is_caught():
+    lines = [{"id": "x", "sari": "39 of 40 runs right"}]
+    assert unmatched_counts(lines, source_text()) == [("x", "39 of 40")]
 
 
 def test_a_made_up_number_is_caught():
@@ -48,6 +69,17 @@ def test_timings_follow_the_script_and_every_scene_has_a_picture():
             assert (VIDEO / "assets" / f"{sid}.png").is_file(), sid
             assert f"{{{{t_{sid}}}}}" in (VIDEO / "index.tmpl").read_text(encoding="utf-8")
             assert f"t_{sid}" in filem["teks"], sid
+
+
+def test_film_opens_on_the_voice_and_ends_shortly_after_it():
+    """House check V7: the problem is heard from the first second, no silent title card, and the closing card holds
+    only a few seconds after the last line (the first cut opened with 3.7 s and closed with 7.9 s of silence)."""
+    filem = load("filem.json")
+    first, last = filem["suara"][0], filem["suara"][-1]
+    assert first["id"] == "buka" and first["mula"] <= 1.0
+    assert 0 < filem["tempoh"] - (last["mula"] + last["panjang"]) <= 3.0
+    tmpl = (VIDEO / "index.tmpl").read_text(encoding="utf-8")
+    assert "s-intro" not in tmpl and 'id="s-buka" class="clip scene shot" data-start="0.0"' in tmpl
 
 
 def test_closing_card_declares_the_cloned_voice():

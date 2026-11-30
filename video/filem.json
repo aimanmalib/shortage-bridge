@@ -1,6 +1,12 @@
 {
  "_nota": "Nilai filem (kaedah v2) yang boleh diubah tanpa sentuh kod: tempoh, masa mula setiap baris suara (saat), had sari kata, teks {{kunci}} templat. Lepas ubah: python3 -P -E ~/hackathon/pakej video bina <repo>",
- "tempoh": 144.5,
+ "rentak": {
+  "_nota": "Pacing in seconds, read by video/susun.py: voice starts this long after its scene; silence after each line; silence after the last line (closing card).",
+  "mula_suara": 0.3,
+  "selepas_baris": 2.9,
+  "akhir": 2.5
+ },
+ "tempoh": 135.7,
  "sari": {
   "maks_perkataan": 7,
   "tanpa": [
@@ -10,51 +16,63 @@
  "suara": [
   {
    "id": "buka",
-   "mula": 3.7
+   "mula": 0.3,
+   "panjang": 5.88
   },
   {
    "id": "masalah",
-   "mula": 12.78
+   "mula": 9.38,
+   "panjang": 7.81
   },
   {
    "id": "synapse",
-   "mula": 23.79
+   "mula": 20.39,
+   "panjang": 9.33
   },
   {
    "id": "selamat",
-   "mula": 36.31
+   "mula": 32.91,
+   "panjang": 6.19
   },
   {
    "id": "q1",
-   "mula": 45.7
+   "mula": 42.3,
+   "panjang": 7.39
   },
   {
    "id": "jawab",
-   "mula": 56.3
+   "mula": 52.9,
+   "panjang": 8.83
   },
   {
    "id": "q3",
-   "mula": 68.33
+   "mula": 64.93,
+   "panjang": 10.68
   },
   {
    "id": "kemaskini",
-   "mula": 82.21
+   "mula": 78.81,
+   "panjang": 9.25
   },
   {
    "id": "selepas",
-   "mula": 94.66
+   "mula": 91.26,
+   "panjang": 7.89
   },
   {
    "id": "angka",
-   "mula": 105.75
+   "mula": 102.35,
+   "panjang": 10.84
   },
   {
    "id": "ablasi",
-   "mula": 119.79
+   "mula": 116.39,
+   "panjang": 6.92
   },
   {
    "id": "tutup",
-   "mula": 129.91
+   "mula": 126.51,
+   "panjang": 6.69
   }
  ],
  "teks": {

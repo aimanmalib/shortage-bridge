@@ -325,3 +325,14 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
   loudness check therefore does not apply.
 - The MP4 is not committed (size); its hash, length and loudness are in `video/JANA.json` and `docs/MEASURED.md`. The
   file goes to the owner's drop folder for upload, and the YouTube link is added at submission.
+
+## D18: Demo video opens on the problem (P12 review)
+
+- The first cut opened with a 3.4 s silent title card and closed with 7.9 s of silence on the end card; review rejected
+  it against the house rule that frame 0 is the problem. The film now starts on the opening scene with the voice at
+  0.3 s, and the title sits over that scene as a small mark. The end card holds 2.5 s after the last line.
+- Pacing (voice offset, silence after each line, silence after the last line) moved from constants in `video/susun.py`
+  to `filem.json` `"rentak"`, so it changes without code. `susun.py` also records each line's voice length, which
+  `tests/test_video.py` uses to check the opening and the ending.
+- The number check now also matches "N of M" against the evidence as a pair, so a wrong count made of real numbers
+  ("39 of 40") is caught. Rollback: the previous cut is commit `06ad79f`'s `video/` files rebuilt with the house tool.
