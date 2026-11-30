@@ -5,11 +5,12 @@ system folder:
 
     synapse -y build --local --auto --smart-names --endpoints "<exposed endpoints>"
 
-Usage: build_servers.py [system_key ...] [--live-update] [--discover] [--dry-run]
+Usage: build_servers.py [system_key ...] [--live-update] [--discover] [--all-endpoints] [--root DIR] [--dry-run]
 
 --live-update adds the `live_update` endpoints of a system (used by the live-update demo); --discover asks Synapse to rescan
-the code instead of reusing its last scan. Telemetry is always off. The Anthropic key comes from the environment or `.env`
-and is never printed.
+the code instead of reusing its last scan. --all-endpoints passes Synapse's own --all-endpoints (every detected route becomes a
+tool: the "all endpoints" ablation; only ever run inside a temporary copy given with --root).
+Telemetry is always off. The Anthropic key comes from the environment or `.env` and is never printed.
 """
 from __future__ import annotations
 
@@ -24,19 +25,20 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "config"
+SERVER_FILE = "synapse_auto_server.py"
 
 
 def load(name: str) -> dict:
     return tomllib.loads((CONFIG / name).read_text(encoding="utf-8"))
 
 
-def systems() -> dict[str, dict]:
-    """System key -> {dir, exposed, live_update}; only systems present in both config files."""
+def systems(root: Path = ROOT) -> dict[str, dict]:
+    """System key -> {dir, exposed, live_update}; only systems present in both config files. Folders resolve under `root`."""
     ports, endpoints = load("ports.toml"), load("endpoints.toml")
     out = {}
     for key, ep in endpoints.items():
         if key in ports and "dir" in ports[key]:
-            out[key] = {"dir": ROOT / ports[key]["dir"], "exposed": list(ep.get("exposed", [])),
+            out[key] = {"dir": Path(root) / ports[key]["dir"], "exposed": list(ep.get("exposed", [])),
                         "live_update": list(ep.get("live_update", []))}
     return out
 
@@ -46,11 +48,35 @@ def endpoint_list(system: dict, live_update: bool) -> list[str]:
     return system["exposed"] + (system["live_update"] if live_update else [])
 
 
-def command(endpoints: list[str], discover: bool) -> list[str]:
-    cmd = ["synapse", "-y", "build", "--local", "--auto", "--smart-names", "--endpoints", ",".join(endpoints)]
+def command(endpoints: list[str] | None, discover: bool) -> list[str]:
+    """`endpoints=None` = every detected route (Synapse --all-endpoints; ablation copies only)."""
+    cmd = ["synapse", "-y", "build", "--local", "--auto", "--smart-names"]
+    cmd += ["--all-endpoints"] if endpoints is None else ["--endpoints", ",".join(endpoints)]
     if discover:
         cmd.append("--discover")
     return cmd
+
+
+def keep_server_path(folder: Path, before: set[str]) -> str | None:
+    """Synapse 0.1.9 writes a rebuild next to the old server as synapse_auto_server_<n>.py. Move it over the original so
+    the client keeps launching the same path (PRD K8). Returns the name that was moved, or None when nothing new appeared."""
+    stem = SERVER_FILE.removesuffix(".py")
+    new = sorted(p for p in folder.glob(f"{stem}_*.py") if p.name not in before and p.name.removeprefix(stem + "_")[:-3].isdigit())
+    if not new:
+        return None
+    newest = max(new, key=lambda p: int(p.name.removeprefix(stem + "_")[:-3]))
+    newest.replace(folder / SERVER_FILE)
+    for extra in new:
+        extra.unlink(missing_ok=True)
+    return newest.name
+
+
+def report(output: str, failed: bool, keep: int = 30) -> None:
+    """Print Synapse's result lines (all of the tail when it failed), with local folders shortened so logs hold no host paths."""
+    lines = [line.rstrip() for line in output.replace(str(ROOT), ".").replace(str(Path.home()), "~").splitlines()]
+    picked = lines[-keep:] if failed else [line for line in lines if any(m in line for m in ("✓", "✗", "!", "Output", "rror"))]
+    for line in picked:
+        print(line, flush=True)
 
 
 def read_env_file(path: Path) -> dict[str, str]:
@@ -82,10 +108,12 @@ def main(argv: list[str]) -> int:
     parser.add_argument("keys", nargs="*", help="system keys from config/endpoints.toml (default: all)")
     parser.add_argument("--live-update", action="store_true", help="also expose the live_update endpoints")
     parser.add_argument("--discover", action="store_true", help="rescan the code instead of reusing the last scan")
+    parser.add_argument("--all-endpoints", action="store_true", help="every discovered route (ablation copies only)")
+    parser.add_argument("--root", type=Path, default=ROOT, help="folder holding systems/ (default: the repo)")
     parser.add_argument("--dry-run", action="store_true", help="print the commands only")
     args = parser.parse_args(argv)
 
-    known = systems()
+    known = systems(args.root.resolve())
     unknown = [k for k in args.keys if k not in known]
     if unknown:
         print(f"unknown system(s): {', '.join(unknown)}; known: {', '.join(known)}", file=sys.stderr)
@@ -100,15 +128,21 @@ def main(argv: list[str]) -> int:
             return 2
     for key in args.keys or list(known):
         system = known[key]
-        cmd = command(endpoint_list(system, args.live_update), args.discover)
-        print(f"[{key}] (cd {system['dir'].relative_to(ROOT)} && {shlex.join(cmd)})", flush=True)
+        cmd = command(None if args.all_endpoints else endpoint_list(system, args.live_update), args.discover)
+        where = system["dir"].relative_to(ROOT) if system["dir"].is_relative_to(ROOT) else system["dir"]
+        print(f"[{key}] (cd {where} && {shlex.join(cmd)})", flush=True)
         if args.dry_run:
             continue
-        result = subprocess.run(cmd, cwd=system["dir"], env=env)
+        before = {p.name for p in system["dir"].glob("synapse_auto_server*.py")}
+        result = subprocess.run(cmd, cwd=system["dir"], env=env, capture_output=True, text=True)
+        report(result.stdout + result.stderr, failed=result.returncode != 0)
         if result.returncode != 0:
             print(f"[{key}] synapse build failed (exit {result.returncode})", file=sys.stderr)
             return result.returncode
-        if not (system["dir"] / "synapse_auto_server.py").is_file():
+        moved = keep_server_path(system["dir"], before)
+        if moved:
+            print(f"[{key}] {moved} -> {SERVER_FILE} (same path for the client)", flush=True)
+        if not (system["dir"] / SERVER_FILE).is_file():
             print(f"[{key}] synapse finished but wrote no synapse_auto_server.py", file=sys.stderr)
             return 1
     return 0

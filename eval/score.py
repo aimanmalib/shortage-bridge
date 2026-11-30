@@ -7,7 +7,7 @@
   output, or is one of the documented derivations: EA = box quantity x the free boxes of the answer's lots (lot boxes less
   their reservations), or ETA = a cited shipping cutoff + a cited lane transit time. An atom with no citation is untraced.
 - A run passes only when it is correct and provenance is 100 %.
-- Usage: python -m eval.score runs/ask-Q1-*.jsonl [--question Q1]
+- Usage: python -m eval.score runs/ask-Q1-*.jsonl [--question Q1] [--brief]
 """
 from __future__ import annotations
 
@@ -175,19 +175,27 @@ def score(answer: dict | None, expected: dict, outputs: dict[str, str]) -> dict:
     return {"correct": correct, "fields": fields, "provenance": prov, "passed": correct and prov["pct"] == 100.0}
 
 
+def brief_line(path: Path, result: dict) -> str:
+    prov = result.get("provenance") or {}
+    untraced = f" (untraced: {', '.join(prov['untraced'])})" if prov.get("untraced") else ""
+    return (f"{path.name}: {'PASS' if result['passed'] else 'not passed'} | correct {result['correct']}"
+            f" | provenance {prov.get('pct')}%{untraced}")
+
+
 def main(argv: list[str]) -> int:
     from eval.oracle import expected as oracle_expected
 
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("traces", nargs="+", type=Path)
     parser.add_argument("--question", help="question id (default: the one recorded in the trace)")
+    parser.add_argument("--brief", action="store_true", help="one human-readable line per trace")
     args = parser.parse_args(argv)
     failed = 0
     for path in args.traces:
         trace = load_trace(path)
         result = score(trace["answer"], oracle_expected(args.question or trace["question_id"]), trace["outputs"])
         failed += not result["passed"]
-        print(json.dumps({"trace": str(path), **result}))
+        print(brief_line(path, result) if args.brief else json.dumps({"trace": str(path), **result}))
     return 1 if failed else 0
 
 

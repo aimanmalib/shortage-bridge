@@ -17,3 +17,8 @@ port = 8711
 dir = "systems/plant-b-inventory"
 db = "state/plant-b.sqlite"
 db_env = "PLANT_B_DB"
+
+[apps]
+# scripts/apps.py: seconds to wait for an app's port to open after start, and to close after stop.
+startup_timeout_s = 20
+stop_timeout_s = 10

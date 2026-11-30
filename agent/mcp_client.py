@@ -87,10 +87,13 @@ def to_api_tool(label: str, tool) -> dict:
             "input_schema": schema}
 
 
-async def open_toolbox(stack: AsyncExitStack, keys: list[str] | None = None) -> Toolbox:
-    """Start every server over stdio, initialise and list its tools. Sessions close when `stack` closes."""
+async def open_toolbox(stack: AsyncExitStack, keys: list[str] | None = None, known: dict[str, dict] | None = None) -> Toolbox:
+    """Start every server over stdio, initialise and list its tools. Sessions close when `stack` closes.
+
+    `known` replaces config/ports.toml systems (the eval passes copies whose `dir` is an absolute temporary folder).
+    """
     box = Toolbox()
-    known = systems()
+    known = known or systems()
     for key in keys or list(known):
         system = known[key]
         read, write = await stack.enter_async_context(stdio_client(server_params(system)))

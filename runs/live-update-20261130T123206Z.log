@@ -1,0 +1,143 @@
+plant_a_erp: started on port 8710 (pid 3823966)
+plant_b_inventory: started on port 8711 (pid 3824453)
+Processing request of type ListToolsRequest
+Processing request of type ListToolsRequest
+== before: {"client_config_sha256": "d5ddaca9bed7dd4077710779ea90761430ea6a1ff1f1fadb664f2d188cb6895c", "servers": {"A": "systems/plant-a-erp/synapse_auto_server.py", "B": "systems/plant-b-inventory/synapse_auto_server.py"}, "tools": {"A": ["create_transfer_request", "get_cross_references", "get_part_with_stock", "get_revision_supersession_rules", "get_work_order_shortages", "list_transport_lanes", "list_work_orders"], "B": ["get_item_reservations", "get_item_stock", "get_shipping_cutoffs", "list_items"]}}
+== 1. apply patches/plant-b-quality-holds.patch
+== 2. restart plant B
+stopped 1 process(es)
+plant_b_inventory: started on port 8711 (pid 3826731)
+== 3. synapse build --discover (plant B)
+[plant_b_inventory] (cd systems/plant-b-inventory && synapse -y build --local --auto --smart-names --endpoints 'GET /api/items,GET /api/items/{code}/stock,GET /api/items/{code}/reservations,GET /api/shipping/cutoffs,GET /api/items/{code}/quality-holds' --discover)
+  ✓  Extracted 9 endpoint(s) and 0 function(s)  0s
+  ✓   Session  sess_b4eef81a_mx38zsxb_d1fcb9
+  ✓  Named 5/5 tool(s) from source  4s
+  ✓  MCP Server Ready
+  Output      synapse_auto_server_2.py
+    !  ENDPOINT_BASE_URL
+[plant_b_inventory] synapse_auto_server_2.py -> synapse_auto_server.py (same path for the client)
+Processing request of type ListToolsRequest
+runs/tools-B-after.json: 5 tools (get_item_quality_holds, get_item_reservations, get_item_stock, get_shipping_cutoffs, list_items)
+== 4. compare
+Processing request of type ListToolsRequest
+Processing request of type ListToolsRequest
+plant A: 7 -> 7 tools
+plant B: 4 -> 5 tools (new: get_item_quality_holds)
+server paths same: True; client config hash same: True
+== 5. ask Q4 (same agent, same config)
+Processing request of type ListToolsRequest
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Q4: ok | model claude-opus-5-5 | 12 tool calls | 40978 in / 4135 out tokens | $0.2466 | 43.7 s | trace runs/ask-Q4-20261130T123234952915Z.jsonl
+{
+  "plant_b_code": "KB-30588",
+  "usable_qty_ea": 180,
+  "lots": [
+    "L-2611-0588"
+  ],
+  "bins": [
+    "R04-B13"
+  ],
+  "eta": "2026-12-08T01:00:00+08:00",
+  "excluded": [
+    {
+      "lot": "L-2609-0177",
+      "reason": "REV-B; supersession rule says rev B may NOT be used where rev C is required"
+    },
+    {
+      "lot": "L-2611-0412",
+      "reason": "Active quality hold QH-2612-004 (piston bore finish out of tolerance)"
+    },
+    {
+      "lot": "L-2612-0031",
+      "reason": "ANNEX dock: today's 11:00 cutoff already passed; next shuttle 2026-12-08 11:00 + 540 min transit arrives 20:00, after WO-24117 due 06:00"
+    }
+  ],
+  "covered_work_orders": [],
+  "evidence": [
+    {
+      "field": "plant_b_code",
+      "tool_call_id": "toolu_0151K3MD9EbfPWV1mLnorRoj"
+    },
+    {
+      "field": "usable_qty_ea",
+      "tool_call_id": "toolu_01BJVGP993rs775BC44yYxDZ"
+    },
+    {
+      "field": "usable_qty_ea",
+      "tool_call_id": "toolu_0116KSa9hBUTVTz2psxjFJWi"
+    },
+    {
+      "field": "usable_qty_ea",
+      "tool_call_id": "toolu_0151K3MD9EbfPWV1mLnorRoj"
+    },
+    {
+      "field": "lots[0]",
+      "tool_call_id": "toolu_01BJVGP993rs775BC44yYxDZ"
+    },
+    {
+      "field": "bins[0]",
+      "tool_call_id": "toolu_01BJVGP993rs775BC44yYxDZ"
+    },
+    {
+      "field": "eta",
+      "tool_call_id": "toolu_01FNxvyibqFFpfwRcneZ1r9h"
+    },
+    {
+      "field": "eta",
+      "tool_call_id": "toolu_01QonN2ZSRfogcq9oj7uQ8eQ"
+    },
+    {
+      "field": "excluded[0].lot",
+      "tool_call_id": "toolu_01BJVGP993rs775BC44yYxDZ"
+    },
+    {
+      "field": "excluded[0].reason",
+      "tool_call_id": "toolu_01PxTdvbRSUD8MUjCfUfhBQ4"
+    },
+    {
+      "field": "excluded[1].lot",
+      "tool_call_id": "toolu_01BJVGP993rs775BC44yYxDZ"
+    },
+    {
+      "field": "excluded[1].reason",
+      "tool_call_id": "toolu_01FW9q9ebC6LbfEmqgwvtk4s"
+    },
+    {
+      "field": "excluded[2].lot",
+      "tool_call_id": "toolu_01BJVGP993rs775BC44yYxDZ"
+    },
+    {
+      "field": "excluded[2].reason",
+      "tool_call_id": "toolu_01FNxvyibqFFpfwRcneZ1r9h"
+    },
+    {
+      "field": "excluded[2].reason",
+      "tool_call_id": "toolu_01QonN2ZSRfogcq9oj7uQ8eQ"
+    },
+    {
+      "field": "excluded[2].reason",
+      "tool_call_id": "toolu_01DNj5ex5fPq28RFVpznhVVQ"
+    },
+    {
+      "field": "covered_work_orders",
+      "tool_call_id": "toolu_01DNj5ex5fPq28RFVpznhVVQ"
+    }
+  ],
+  "narrative": "Only partly. WO-24117 is short 360 EA of BRK-PIS-2210 rev C, which plant B stocks as KB-30588 in boxes of 12. One lot can be used: L-2611-0588 (REV-C) in bin R04-B13. It has 18 boxes, but 3 are reserved for SO-B-71520, leaving 15 boxes, or 180 EA. It would leave on today's 16:00 MAIN-dock truck and arrive at plant A at 01:00 on 8 Dec, before the 06:00 due time. That still leaves the work order 180 EA short. The other lots can't be used: L-2609-0177 is REV-B, which can't replace rev C. L-2611-0412 is on an active quality hold. L-2612-0031 is at the ANNEX dock and can't arrive before 20:00 on 8 Dec."
+}
+ask-Q4-20261130T123234952915Z.jsonl: PASS | correct True | provenance 100.0%
+trace: runs/ask-Q4-20261130T123234952915Z.jsonl
+log: runs/live-update-20261130T123206Z.log
+stopped 2 process(es)

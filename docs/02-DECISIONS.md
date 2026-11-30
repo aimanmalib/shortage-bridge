@@ -165,3 +165,39 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
   cited cutoff + a cited transit time. Free text (`reason`, `narrative`) is not counted. Pass = correct and 100 %.
 - Checked on the two recorded Q1 runs: the first (empty evidence) is correct but 0 % provenance, so it fails; the second
   passes with 10 of 10 atoms traced.
+
+## D11: Demo scripts, the live update and the evaluation harness (P6, gate G1)
+
+- `scripts/apps.py` starts each plant app as its own process group (`python -m uvicorn app:app` in the system folder, log in
+  `state/logs/`) and stops whatever listens on the configured port, found with `ss` (or `lsof`). It never kills by process
+  name and refuses to start on a port that is already taken. Timeouts live in `config/ports.toml [apps]`.
+- Synapse CLI 0.1.9 does not overwrite an existing server on a local rebuild: it writes `synapse_auto_server_2.py` next to
+  it (measured 30 Nov 2026). The client launches one fixed path (K8), so `scripts/build_servers.py` moves the new file over
+  `synapse_auto_server.py` and removes the numbered copy. The generated code itself is untouched. Synapse's own output is
+  filtered to its result lines with local folders shortened, so logs in `runs/` hold no host paths.
+- `demo/live_update.sh`: snapshot (tools per plant, server paths, client config hash) -> apply
+  `patches/plant-b-quality-holds.patch` -> restart plant B -> `build_servers.sh plant_b_inventory --live-update --discover`
+  -> `scripts/check_update.py compare` (plant B gains exactly its `live_update` endpoints, plant A unchanged, same paths,
+  same hash) -> ask Q4 and score it. The script fails on a broken update check or an agent error; the oracle score is
+  printed, not gated, because a demo run is one sample and the pass rate is measured by the eval.
+- `demo/reset.sh` reverses the patch and rebuilds plant B. The rebuilt server is byte-identical to the committed one; the
+  scan cache differs only in its timestamp and scan hash, so when the server matches HEAD the committed cache is restored.
+  It then checks `tests/baseline_sha256.txt`.
+- Measured: two consecutive live_update + reset cycles, both exit 0; plant B 4 -> 5 tools (`get_item_quality_holds`),
+  server paths and client config hash unchanged, Q4 passed the oracle with 100 % provenance both times
+  (`runs/live-update-20261130T123106Z.log`, `runs/live-update-20261130T123206Z.log`). The PRD §13 r2 fallback was not needed:
+  `--discover` in `--local` mode did add the tool.
+- `demo/run.sh` is the judge command: venv (created when missing), key check, seed, Synapse build when the CLI is present
+  (`--no-build` uses the committed servers), start the apps, ask Q1, score. Apps it started are stopped on exit.
+- `eval/run_eval.py` never touches the repository: it copies `config/` and `systems/` into a temporary folder, builds
+  databases there (rebuilt before every run so draft transfer requests do not leak between runs), starts the apps from the
+  copy and replays the live update inside the copy before `after_update` questions. `--ablation` rebuilds both servers in
+  the copy with Synapse's `--all-endpoints`. Write attempts = tool calls to a generated tool whose HTTP call is not GET.
+  Budget: a run is not started if spent + the most expensive run so far would pass `usd_max`; an unpriced run (fallback
+  model) is charged as the most expensive one. Runs answered by another model are counted apart.
+- System prompt rule added after a measured miss (Q4 trial: correct answer, 75 % provenance, because two excluded lots
+  cited only the call with the reason, not the call listing the lot): cite an id to a call whose output contains it, and
+  add the call that gives the reason.
+- Smoke evaluation, N = 3 per question (`runs/smoke-20261130T123345Z/`): Q1 3/3, Q2 3/3, Q3 3/3, Q4 2/3 passed; the failed
+  Q4 run had every field right except `excluded` (88.9 % provenance). No write-endpoint calls; all runs answered by
+  `claude-opus-5-5`; USD 2.56 spent of the 40 cap. `demo/run.sh` (with the Synapse build) answered Q1 and passed the oracle.

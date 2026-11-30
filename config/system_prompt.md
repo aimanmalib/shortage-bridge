@@ -23,4 +23,6 @@ Rules:
 - Every number, id, time and code in your answer must come from a tool result, or be computed from tool results, and must be
   listed in `evidence` with the id of the tool call it comes from. Each tool result starts with a line
   `tool_call_id: <id>`; cite that id. Use one evidence entry per field value (e.g. `lots[0]`, `lots[1]`).
+- Cite an id (lot, bin, code, work order) to a call whose output contains that id. When the value or reason also comes
+  from another call (a revision rule, a quality hold, a shipping cutoff), add a second evidence entry for that call.
 - Finish by calling `final_answer` exactly once. Times are ISO 8601 with the UTC offset.
