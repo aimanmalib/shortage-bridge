@@ -1,0 +1,35 @@
+# Endpoints each Synapse-generated MCP server exposes (PRD K4). The build script reads this file.
+# Anything that releases, deletes, adjusts or administers lives ONLY under `not_exposed`: it never becomes a tool.
+
+[plant_a_erp]
+exposed = [
+  "GET /parts/{part_no}",
+  "GET /work-orders",
+  "GET /work-orders/{wo_id}/shortages",
+  "GET /xref/{part_no}",
+  "GET /supersession/{part_no}",
+  "GET /lanes",
+  "POST /transfer-requests",
+]
+not_exposed = [
+  "POST /transfer-requests/{id}/release",
+  "DELETE /work-orders/{wo_id}",
+  "GET /admin/*",
+]
+
+[plant_b_inventory]
+exposed = [
+  "GET /api/items",
+  "GET /api/items/<code>/stock",
+  "GET /api/items/<code>/reservations",
+  "GET /api/shipping/cutoffs",
+]
+# Added during the live-update demo, after patches/plant-b-quality-holds.patch is applied.
+live_update = [
+  "GET /api/items/<code>/quality-holds",
+]
+not_exposed = [
+  "POST /api/adjustments",
+  "DELETE /api/lots/<id>",
+  "GET /api/admin/*",
+]

@@ -1,0 +1,22 @@
+# How AI is used in Shortage Bridge
+
+This file states plainly where AI is part of this Vibe-a-thon with 2nd Brain Labs entry. It will grow as the build goes on.
+Every claim here can be checked against the repository and its commit history.
+
+## Tools
+
+- **Claude Code** with Anthropic's Claude models wrote the code, tests and documentation, run by the author's own build
+  pipeline.
+- **Synapse CLI** (`synapse build --local`) generates the two MCP servers from the two plant systems. In local mode it calls
+  Anthropic's API with the key in your own `.env`. Its telemetry is switched off (`SYNAPSE_TELEMETRY=0`).
+- **The agent itself** calls Anthropic's Messages API. The model and its settings are in `config/agent.toml`.
+
+## What a person did
+
+- Chose the idea and the track, and approved the product requirements before any code was written.
+- Decides what is published and submits the entry.
+
+## Data
+
+All plants, parts, work orders, lots and numbers in this repository are fictional. No real company, part number or customer
+data is used.

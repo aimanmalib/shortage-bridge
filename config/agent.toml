@@ -1,0 +1,21 @@
+# Agent model settings (PRD K5). Change here, not in code.
+[model]
+name = "claude-opus-5-5"
+effort = "medium"
+# Adaptive thinking is left at the model default.
+thinking = "default"
+max_tokens = 16000
+
+[fallback]
+# Server-side fallback; every run records response.model and runs answered by another model are reported separately.
+enabled = true
+fallbacks = "default"
+beta = "server-side-fallback-2026-07-01"
+
+[tools]
+# Forced tool choice is rejected by this model; the final answer goes through the strict client tool below.
+tool_choice = "auto"
+final_answer_tool = "final_answer"
+strict = true
+# Upper bound on tool-use turns per question before the run is marked failed.
+max_turns = 24

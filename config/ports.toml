@@ -1,0 +1,9 @@
+# Local ports for the two fictional plant systems. Checked free with `ss -ltn` on the build host;
+# change here if they clash on your machine. Scripts read this file; nothing else hard-codes a port.
+[plant_a_erp]
+host = "127.0.0.1"
+port = 8710
+
+[plant_b_inventory]
+host = "127.0.0.1"
+port = 8711

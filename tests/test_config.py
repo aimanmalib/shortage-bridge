@@ -1,0 +1,75 @@
+"""Config files exist, parse, and never expose a dangerous write endpoint (PRD K4, §9)."""
+import tomllib
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+CONFIG = ROOT / "config"
+FORBIDDEN = ("/release", "DELETE", "/admin", "/adjustments", "/lots/")
+HIDDEN_KEYS = {"not_exposed"}
+
+
+def load(name: str) -> dict:
+    return tomllib.loads((CONFIG / name).read_text(encoding="utf-8"))
+
+
+def exposed_strings(node):
+    """Yield every string outside a `not_exposed` key."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key in HIDDEN_KEYS:
+                continue
+            yield from exposed_strings(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from exposed_strings(value)
+    elif isinstance(node, str):
+        yield node
+
+
+def forbidden_in(data: dict) -> list[str]:
+    return [s for s in exposed_strings(data) if any(t in s for t in FORBIDDEN)]
+
+
+def test_endpoints_expose_nothing_dangerous():
+    assert forbidden_in(load("endpoints.toml")) == []
+
+
+def test_endpoint_lists_have_expected_shape():
+    data = load("endpoints.toml")
+    for system in ("plant_a_erp", "plant_b_inventory"):
+        exposed = data[system]["exposed"]
+        assert exposed and all(e.split(" ", 1)[0] in {"GET", "POST"} for e in exposed)
+        assert data[system]["not_exposed"], "dangerous endpoints must be listed, not forgotten"
+    assert len(data["plant_a_erp"]["exposed"]) == 7
+    assert len(data["plant_b_inventory"]["exposed"]) == 4
+    assert len(data["plant_b_inventory"]["live_update"]) == 1
+
+
+@pytest.mark.parametrize("bad", ["POST /transfer-requests/{id}/release", "DELETE /work-orders/{wo_id}",
+                                 "GET /api/admin/users", "POST /api/adjustments", "DELETE /api/lots/<id>"])
+def test_guard_catches_sabotage(bad):
+    data = load("endpoints.toml")
+    data["plant_a_erp"]["exposed"].append(bad)
+    assert forbidden_in(data) == [bad]
+
+
+def test_ports_distinct_and_valid():
+    ports = load("ports.toml")
+    values = [ports[s]["port"] for s in ("plant_a_erp", "plant_b_inventory")]
+    assert len(set(values)) == 2 and all(1024 < p < 65536 for p in values)
+
+
+def test_agent_and_eval_shape():
+    agent = load("agent.toml")
+    assert agent["model"]["name"] and agent["tools"]["tool_choice"] == "auto"
+    assert agent["tools"]["strict"] is True
+    ev = load("eval.toml")["eval"]
+    assert ev["n_final"] >= 1 and ev["n_ablation"] >= 1 and ev["usd_max"] > 0
+
+
+def test_env_example_has_no_key_and_telemetry_off():
+    text = (ROOT / ".env.example").read_text(encoding="utf-8")
+    assert "SYNAPSE_TELEMETRY=0" in text.splitlines()
+    assert "ANTHROPIC_API_KEY=" in text.splitlines()

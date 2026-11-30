@@ -1,0 +1,10 @@
+# Evaluation settings (PRD §8, planner KP6). Reaching usd_max stops the run; the real N is reported.
+[eval]
+n_final = 10
+n_ablation = 5
+n_smoke = 3
+usd_max = 40.0
+
+[ablation]
+# Questions used for the "all endpoints" ablation (run against a temporary DB copy that is deleted afterwards).
+questions = ["Q1", "Q2", "Q3"]
