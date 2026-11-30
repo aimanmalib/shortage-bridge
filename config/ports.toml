@@ -11,3 +11,6 @@ db_env = "PLANT_A_DB"
 [plant_b_inventory]
 host = "127.0.0.1"
 port = 8711
+dir = "systems/plant-b-inventory"
+db = "state/plant-b.sqlite"
+db_env = "PLANT_B_DB"

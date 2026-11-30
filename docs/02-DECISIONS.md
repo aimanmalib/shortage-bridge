@@ -50,3 +50,26 @@ use temporary copies). All parts, codes and companies are invented.
   72 hours of it; one closed and one later order sit outside the window as filter traps.
 - `POST /transfer-requests` only ever writes `draft`. Release needs an `X-Planner` header and lives on a route that is not
   exposed to the agent, next to `DELETE /work-orders/{wo_id}` and `/admin/*`.
+
+## D7: Plant B inventory conventions, the data story and the live-update patch (P2)
+
+Plant B is a Flask + SQLite app in `systems/plant-b-inventory/` (single `app.py` + `seed.sql`; database path from
+`config/ports.toml`, overridden by `PLANT_B_DB`). It is written as if by another team, so the agent has to bridge it:
+
+- Item codes (`KB-*`) only; plant B has no plant A part numbers. The bridge is plant A's `xref` table (12 active codes plus
+  one obsolete code that plant B still lists as inactive).
+- Stock is whole boxes (`uom` `BX`, `boxQty` per item, 12 for every cross-referenced item), held as lots with a revision
+  spelled `REV-x`, a rack-bin, a dock (`MAIN` or `ANNEX`) and a receipt date. JSON keys are camelCase.
+- Reservations are per lot, for plant B's own orders. Shipping cutoffs are per dock in local time with a UTC offset; stock
+  leaves a dock only at that dock's daily cutoff.
+- Quality holds are in the data from the first seed. Only the endpoint that reads them is missing: it arrives with
+  `patches/plant-b-quality-holds.patch` (one route, `GET /api/items/<code>/quality-holds`, applied only by the live-update
+  demo). The stock endpoint never reveals holds, so before the update a held lot looks usable.
+- Adjustments, lot deletion and `/api/admin/*` exist for plant B staff and are listed only under `not_exposed`.
+
+Data story for the frozen questions (oracle answers come from SQL in P5, not from this note): the critical shortage of
+WO-24117 (piston, rev C) is covered by main-dock REV-C boxes net of one reservation until the QA hold on one of those lots
+becomes visible; after the update the main dock no longer covers it and the remaining REV-C boxes sit at the annex, whose
+cutoff has already passed at the scenario time. The caliper bracket has 25 boxes (300 EA) on the shelf, of which only the
+REV-B boxes satisfy a rev B requirement. `tests/test_plant_b.py` checks these relationships against both seeds, so a seed
+edit that breaks a question fails the suite.
