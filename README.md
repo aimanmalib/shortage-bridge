@@ -127,7 +127,7 @@ Each run writes its full trace, every tool call and result, to `runs/ask-<questi
 
 During the demo, "plant B's team" ships a new endpoint that lists quality holds on lots. Nothing in the agent changes. The system prompt never names the new endpoint; see [`config/system_prompt.md`](config/system_prompt.md).
 
-![Terminal recording: demo/live_update.sh applies the quality-holds patch, restarts plant B, runs synapse build --discover, reports plant B 4 to 5 tools with the same server path and client config hash, then the agent calls the new get_item_quality_holds tool and Q4 passes the oracle](docs/media/live.gif)
+![Terminal recording: demo/live_update.sh applies the quality-holds patch, restarts plant B, runs synapse build without --discover (no new tool), then with --discover, reports plant B 4 to 5 tools with the same server path and client config hash, then the agent calls the new get_item_quality_holds tool and Q4 passes the oracle](docs/media/live.gif)
 
 ```sh
 demo/live_update.sh   # patch plant B, restart it, rebuild without and then with --discover, compare tools, ask Q4

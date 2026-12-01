@@ -30,14 +30,15 @@ V = ROOT / "video"
 OUT = V / "assets"
 WORK = V / "work" / "term"
 
-# scene id → (viewer hash, CSS selector of the region to frame)
+# scene id → (viewer hash, CSS selector of the region to frame, evidence chip to click first or "")
+# Clicking a chip lights the tool call it cites, so the scene shows an answer number next to the call it came from.
 VIEWER = {
-    "buka": ("", ".hero"),
-    "q1": ("#run=Q1-1", ".timeline-col"),
-    "jawab": ("#run=Q1-1", ".answer-col"),
-    "q3": ("#run=Q3-1", ".answer-col"),
-    "selepas": ("", "#update"),
-    "angka": ("", "#numbers"),
+    "buka": ("", ".hero", ""),
+    "q1": ("#run=Q1-1", ".timeline-col", ""),  # the still behind the q1 scene's terminal recording (video/rakam.py)
+    "jawab": ("#run=Q1-1", "#trace", ".answer-col .cite"),
+    "q3": ("#run=Q3-1", "#trace", ".answer-col .cite"),
+    "selepas": ("", "#update", ""),
+    "angka": ("", "#numbers", ""),
 }
 FINAL_PREFIX = "final-"
 LIVE_LOG_GLOB = "live-update-2*.log"  # the default update only; others log to live-update-<name>-<time>.log
@@ -68,8 +69,20 @@ def trace_output(trace: Path, tool: str) -> tuple[dict, str]:
     raise SystemExit(f"{tool} not in {trace}")
 
 
+def marks() -> list[str]:
+    """Strings the terminal scenes highlight (video/filem.json "sorot"): the two part numbers and the two units."""
+    return json.loads((V / "filem.json").read_text(encoding="utf-8")).get("sorot", [])
+
+
+def lit(line: str) -> str:
+    out = html.escape(line)
+    for m in marks():
+        out = out.replace(html.escape(m), f"<mark>{html.escape(m)}</mark>")
+    return out
+
+
 def pane(title: str, lines: list[str], kind: str = "") -> str:
-    body = "\n".join(html.escape(x) for x in lines)
+    body = "\n".join(lit(x) for x in lines)
     return f'<section class="pane {kind}"><h2>{html.escape(title)}</h2><pre>{body}</pre></section>'
 
 
@@ -134,6 +147,7 @@ body {{ margin: 0; background: {tok['ink']}; color: #fafafa; font: 400 20px/1.5 
 .pane.a h2::before {{ background: {tok['a-fill']}; }} .pane.b h2::before {{ background: {tok['b-fill']}; }}
 .pane.cmd {{ flex-basis: 100%; }} .pane.cmd h2 {{ font-family: "Geist Mono", monospace; color: {tok['accent']}; }}
 .pane.bad pre {{ color: #ff9b85; text-decoration: line-through; text-decoration-thickness: 2px; }}
+mark {{ background: {tok['accent']}; color: #0b1010; border-radius: 4px; padding: 0 4px; font-weight: 700; }}
 .src {{ flex-basis: 100%; margin: 0; font-size: 16px; color: #a19d95; }}
 table {{ border-collapse: collapse; width: 100%; }} th, td {{ text-align: left; padding: 10px 14px; border-bottom: 1px solid #3a3e3e; }}
 th {{ color: #a19d95; font-weight: 500; }}
@@ -152,11 +166,13 @@ def main() -> int:
             b = p.chromium.launch()
             pg = b.new_page(viewport={"width": 1600, "height": 900}, device_scale_factor=2)
             pg.emulate_media(color_scheme="light", reduced_motion="reduce")
-            for scene, (hash_, sel) in VIEWER.items():
+            for scene, (hash_, sel, chip) in VIEWER.items():
                 pg.goto("about:blank")
                 pg.goto(url + hash_, wait_until="networkidle")
                 pg.wait_for_selector("#timeline .call", timeout=15000)
                 pg.add_style_tag(content=HIDE)
+                if chip:
+                    pg.locator(chip).first.click()
                 pg.wait_for_timeout(600)
                 el = pg.locator(sel).first
                 el.scroll_into_view_if_needed()

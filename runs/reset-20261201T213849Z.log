@@ -1,0 +1,15 @@
+nothing was listening
+reversed patches/plant-b-quality-holds.patch
+[plant_b_inventory] (cd systems/plant-b-inventory && synapse -y build --local --auto --smart-names --endpoints 'GET /api/items,GET /api/items/{code}/stock,GET /api/items/{code}/reservations,GET /api/shipping/cutoffs' --discover)
+  ✓  Extracted 8 endpoint(s) and 0 function(s)  0s
+  ✓   Session  sess_f0f0f79d_mx57yoyo_15e9c4
+  ✓  Named 4/4 tool(s) from source  4s
+  ✓  MCP Server Ready
+  Output      synapse_auto_server_2.py
+    !  ENDPOINT_BASE_URL
+[plant_b_inventory] synapse_auto_server_2.py -> synapse_auto_server.py (same path for the client)
+plant_b_inventory server is identical to the committed one
+plant sources match the baseline
+Processing request of type ListToolsRequest
+Processing request of type ListToolsRequest
+{"client_config_sha256": "18d1c37a499041d3ed28cc5c1c65ff807f4d78333f29b93e1729d34e1feaaf44", "servers": {"A": "systems/plant-a-erp/synapse_auto_server.py", "B": "systems/plant-b-inventory/synapse_auto_server.py"}, "tools": {"A": ["create_transfer_request", "get_cross_references", "get_part_with_stock", "get_revision_supersession_rules", "get_work_order_shortages", "list_transport_lanes", "list_work_orders"], "B": ["get_item_reservations", "get_item_stock", "get_shipping_cutoffs", "list_items"]}}

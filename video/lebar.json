@@ -1,0 +1,17 @@
+{
+ "_note": "Frame width / film width of each picture scene (video/susun.py); D25 asks at least 0.8.",
+ "lebar": {
+  "buka": 0.863,
+  "masalah": 0.863,
+  "synapse": 0.863,
+  "selamat": 0.863,
+  "q1": 0.863,
+  "jawab": 0.863,
+  "q3": 0.863,
+  "kemaskini": 0.863,
+  "selepas": 0.863,
+  "angka": 0.863,
+  "ablasi": 0.863
+ },
+ "min": 0.863
+}

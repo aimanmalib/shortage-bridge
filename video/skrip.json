@@ -47,8 +47,8 @@
   },
   {
    "id": "angka",
-   "sari": "Scored against an independent SQL oracle: 38 of 40 runs right, zero write calls, about $0.20 a question. Both misses are in the viewer.",
-   "baca": "Scored against an independent S Q L oracle: thirty eight of forty runs right, zero write calls, about twenty cents a question. Both misses are in the viewer."
+   "sari": "Scored against an independent SQL oracle: 40 of 40 runs right, zero write calls, about $0.21 a question. Every run is in the viewer.",
+   "baca": "Scored against an independent S Q L oracle: forty of forty runs right, zero write calls, about twenty one cents a question. Every run is in the viewer."
   },
   {
    "id": "ablasi",

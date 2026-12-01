@@ -458,3 +458,36 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
   and one Q3 run 12/12, both PASS. `tests/test_replay.py` uses a frozen fixture trace and a fake tool caller (no apps, no
   network); changing one result (14 boxes instead of 15) makes the replay fail.
 - Rollback: revert the J5 commit; `demo/run.sh` without `--replay` is unchanged.
+
+## D25: Demo video v2 with real terminal recordings (J6)
+
+- The Q1 and live-update scenes now play real terminal recordings instead of still pictures. `video/rakam.py rakam`
+  records `demo/run.sh --no-build` (Q1, a real model run) and `demo/live_update.sh` (followed by `demo/reset.sh`) with
+  asciinema into `docs/media/q1.cast` and `docs/media/live.cast`; `rakam.py gif` turns the whole recordings into the
+  README's `q1.gif` and `live.gif` with agg (pauses longer than 1 s cut). Nothing on screen is typed by hand.
+- `rakam.py klip` cuts each recording between two output lines named in `video/filem.json` "rakaman" (Q1: first tool
+  call to the oracle's PASS line; live update: the build without `--discover` to the line that reports the result with `--discover`), and
+  plays the cut faster only when it is longer than its scene, rounded up to 0.1. Each scene states what was done to time
+  ("pauses cut to 1 s", and the speed when it is not 1). The mp4 clips sit next to their scene, not inside it, because
+  Hyperframes refuses a timed `<video>` inside a timed element.
+- Panels: `video/susun.py` reads the widest picture and the largest enlargement from `filem.json` "susun"; every picture
+  scene's frame is measured into `video/lebar.json` (at least 80 % of the 1920 px width). The answer scenes show the
+  whole run (tool calls and answer) after one evidence chip is clicked, so a number sits next to the call it came from.
+  The two-systems scene highlights the two part numbers and the two units (`filem.json` "sorot").
+- Pacing: 0.9 s after each line and 2.2 s after the last (`filem.json` "rentak", was 2.9 and 2.5). `video/senyap.py`
+  measures the silences of the finished file with ffmpeg `silencedetect` into `video/senyap.json`. A first build with
+  1.2 s measured 1.6 s between lines (voice offset and the tail of each voice file add to it), so the value went down
+  to 0.9 s: longest pause 1.38 s, 15 % of the video silent (v1: 29 %). Length 112.4 s (v1: 135.7 s).
+- Voice: the owner's cloned voice from v1 is reused for every line except the numbers line, which now says 40 of 40
+  (results from D22); only that line was generated again by the house voice tool.
+- Subtitles: `video/srt.py` writes `video/demo.srt` from the caption cards in `video/index.html`, so the file and the
+  burned captions cannot differ.
+- The closing card adds the deck link. The video link does not exist until the owner uploads the video.
+- Cost: one Q1 run (USD 0.26) and one Q4 run (USD 0.18, `runs/live-update-20261201T213647Z.log`) plus Synapse's builds.
+- Words heard: the local transcript of v2 matched 0.849 of the caption words, under the 0.85 bar, and every
+  difference was a sound-alike ("plan" for "plant") or a number written the other way ("2" for "two"). The
+  comparison now reads zero to twelve as digits on both sides (`video/transkrip.py`): 0.868. The plain figure stays in
+  `video/transkrip.json` and on `docs/MEASURED.md`; the author still listens once.
+- Rendering: the house tool's render step stopped half way on this host; the same `hyperframes render` command was
+  run directly and the house tool's final step (loudness, `video/JANA.json`) ran on its output.
+- Rollback: the v1 video stays valid (planner KP15); revert the J6 commits and rebuild with the house video tool.

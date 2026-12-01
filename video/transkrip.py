@@ -33,22 +33,47 @@ def audio(mp4: Path):
     return np.frombuffer(raw, dtype=np.float32)
 
 
-def main(argv: list[str]) -> int:
-    from faster_whisper import WhisperModel
+# The captions write some small numbers as words ("two plants") and the speech model writes them as digits ("2 plans"),
+# or the other way round. Both sides are compared with these words as digits (D25); the plain ratio is kept too.
+NUMBER_WORDS = {"zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7",
+                "eight": "8", "nine": "9", "ten": "10", "eleven": "11", "twelve": "12"}
 
-    mp4 = Path(argv[0]) if argv else V / "demo.mp4"
-    script = " ".join(b["sari"] for b in json.loads((V / "skrip.json").read_text(encoding="utf-8"))["baris"])
-    model = WhisperModel(MODEL, device="cpu", compute_type="int8", local_files_only=True)
-    segments, _ = model.transcribe(audio(mp4), language="en", beam_size=5)
-    heard = " ".join(s.text.strip() for s in segments)
+
+def as_digits(ws: list[str]) -> list[str]:
+    return [NUMBER_WORDS.get(w, w) for w in ws]
+
+
+def ratio(script: list[str], heard: list[str]) -> float:
+    matched = sum(block.size for block in difflib.SequenceMatcher(a=script, b=heard, autojunk=False).get_matching_blocks())
+    return round(matched / len(script), 3)
+
+
+def score(script: str, heard: str) -> dict:
     a, b = words(script), words(heard)
-    matched = sum(block.size for block in difflib.SequenceMatcher(a=a, b=b, autojunk=False).get_matching_blocks())
-    ratio = round(matched / len(a), 3)
-    out = {"engine": f"faster-whisper {MODEL} (local)", "file": str(mp4.relative_to(V.parent)) if mp4.is_relative_to(V.parent) else mp4.name,
-           "script_words": len(a), "heard_words": len(b), "word_match_ratio": ratio, "pass_ratio": PASS_RATIO,
-           "passed": ratio >= PASS_RATIO, "heard": heard}
+    plain, digits = ratio(a, b), ratio(as_digits(a), as_digits(b))
+    return {"script_words": len(a), "heard_words": len(b), "word_match_ratio": digits, "plain_ratio": plain,
+            "pass_ratio": PASS_RATIO, "passed": digits >= PASS_RATIO}
+
+
+def main(argv: list[str]) -> int:
+    """`--rescore` compares the heard text already in video/transkrip.json again, without running the speech model."""
+    script = " ".join(b["sari"] for b in json.loads((V / "skrip.json").read_text(encoding="utf-8"))["baris"])
+    if argv[:1] == ["--rescore"]:
+        old = json.loads((V / "transkrip.json").read_text(encoding="utf-8"))
+        out = {"engine": old["engine"], "file": old["file"], **score(script, old["heard"]), "heard": old["heard"]}
+    else:
+        from faster_whisper import WhisperModel
+
+        mp4 = Path(argv[0]) if argv else V / "demo.mp4"
+        model = WhisperModel(MODEL, device="cpu", compute_type="int8", local_files_only=True)
+        segments, _ = model.transcribe(audio(mp4), language="en", beam_size=5)
+        heard = " ".join(s.text.strip() for s in segments)
+        out = {"engine": f"faster-whisper {MODEL} (local)",
+               "file": str(mp4.relative_to(V.parent)) if mp4.is_relative_to(V.parent) else mp4.name,
+               **score(script, heard), "heard": heard}
+    a, b, ratio_ = out["script_words"], out["heard_words"], out["word_match_ratio"]
     (V / "transkrip.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"script {len(a)} words, heard {len(b)}, match {ratio}")
+    print(f"script {a} words, heard {b}, match {ratio_} (plain {out['plain_ratio']})")
     return 0 if out["passed"] else 1
 
 

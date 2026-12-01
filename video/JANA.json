@@ -1,14 +1,14 @@
 {
  "enjin": "pakej-juri",
  "versi": "e30d642d4b43",
- "masa": "2026-11-30T20:07:16Z",
+ "masa": "2026-12-01T23:05:26Z",
  "mp4": "video/demo.mp4",
- "sha256_mp4": "4df05830d50707cb456dbf67886257fe848f2e1c2cf01e244559a627f6e3fe1e",
- "bait_mp4": 38247238,
+ "sha256_mp4": "a2b2e60be6382678d93fafe1cb1e2cfd4bd39c83cfdb8cae843ce0ac90f3b672",
+ "bait_mp4": 39222726,
  "ukur": {
   "fail": "video/demo.mp4",
-  "tempoh_video": 135.7,
-  "tempoh_audio": 135.68,
+  "tempoh_video": 112.367,
+  "tempoh_audio": 112.362,
   "lufs": -16.5,
   "puncak_dbtp": -3.1,
   "lebar": 1920,
@@ -22,7 +22,7 @@
  },
  "sebelum": {
   "lufs": -14.3,
-  "puncak_dbtp": -1.2
+  "puncak_dbtp": -1.0
  },
  "suara": {
   "penjana": "vp",
@@ -68,7 +68,7 @@
    },
    {
     "id": "angka",
-    "sha256": "f4da94c8ce83f4e077f203b055487f1c92f4a1e830d45e13416b853cfa772ac9"
+    "sha256": "b8a870d1c393ea3bf81eca883229a7f45dca1a6f9fefa9ed8fd27db29f91f631"
    },
    {
     "id": "ablasi",
@@ -83,7 +83,7 @@
  "hyperframes": "0.9.52",
  "filem": {
   "fail": "video/filem.json",
-  "sha256": "76b0433c2e24e2e363c447af4588d722166e8ad3acdd76caaf8b1c5ec883a2c1"
+  "sha256": "66b36ab45bc66088e7745a53c81dc3636cff529a917631b15785a7a3a461a791"
  },
  "tema": {
   "fail": [

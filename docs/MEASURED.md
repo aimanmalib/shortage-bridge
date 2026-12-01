@@ -6,24 +6,29 @@ not in the repository; the numbers below are read from `video/JANA.json` and `vi
 
 | Check | Measured | Rule | Result |
 |---|---|---|---|
-| File | SHA-256 `4df05830d50707cb456dbf67886257fe848f2e1c2cf01e244559a627f6e3fe1e`, 38247238 bytes | same hash as `video/JANA.json` | pass |
+| File | SHA-256 `a2b2e60be6382678d93fafe1cb1e2cfd4bd39c83cfdb8cae843ce0ac90f3b672`, 39222726 bytes | same hash as `video/JANA.json` | pass |
 | Frame size | 1920 × 1080 | 1080p | pass |
-| Length (V1) | video 135.7 s | at most 180 s, aim 150 s | pass |
-| Audio covers the video (V3) | audio 135.68 s against video 135.7 s | within 0.5 s | pass |
+| Length (V1) | video 112.367 s | at most 180 s, aim 125 s (v2 board) | pass |
+| Audio covers the video (V3) | audio 112.362 s against video 112.367 s | within 0.5 s | pass |
 | Loudness (V4) | -16.5 LUFS integrated | -16.5 ± 0.5 LUFS | pass |
 | Peak (V5) | -3.1 dBTP | at most -1.5 dBTP | pass |
-| Opens on the problem (V7) | first scene and voice from 0.3 s; no silence of 1.5 s or more before 6.1 s (ffmpeg `silencedetect`, -40 dB) | problem heard in the first seconds, no silent title card | pass |
-| Closing card | 2.53 s of silence after the last line (ffmpeg `silencedetect`, -40 dB) | about 2 to 3 s | pass |
-| Words heard (V6, machine) | 0.86 of 258 caption words heard in order | at least 0.85 | pass |
+| Opens on the problem (V7) | first scene and voice from 0.3 s; first silence of 0.5 s or more starts at 6.12 s (ffmpeg `silencedetect`, -40 dB) | problem heard in the first seconds, no silent title card | pass |
+| Closing card | 2.25 s of silence after the last line (ffmpeg `silencedetect`, -40 dB) | about 2 to 3 s | pass |
+| Pauses between lines | longest 1.38 s; all silence 16.61 s, 15 % of the video (`video/senyap.py`, -40 dB, at least 0.5 s) | at most 1.5 s after a line (v1: 3.3 s, 29 %) | pass |
+| Panel width | narrowest picture frame 86 % of the 1920 px width (`video/lebar.json`) | at least 80 % (v1: 35 to 50 %) | pass |
+| Terminal scenes | Q1: `docs/media/q1.cast`, pauses cut to 1 s; live update: `docs/media/live.cast`, pauses cut to 1 s, then ×1.5 (`video/klip.json`) | real recordings, speed stated on screen | pass |
+| Subtitles | `video/demo.srt`, the burned caption cards (`video/srt.py`) | a .srt next to the video | pass |
+| Words heard (V6, machine) | 0.868 of 258 caption words heard in order, small numbers compared as digits (0.849 word for word) | at least 0.85 | pass |
 | Words heard (V6, person) | not yet | the author listens once | waiting |
 | Voice | the author's cloned voice, every line from the house voice tool | declared on the closing card | pass |
 | Music (V8) | none | music at least 10 dB under the voice | does not apply |
 
 Captions are burned into the picture (47 caption cards). Pictures are real viewer screenshots and real terminal output
-(`video/tangkap.py`).
+(`video/tangkap.py`); the Q1 and live-update scenes play real asciinema recordings (`video/rakam.py`, decision D25).
 
 ## Where the machine transcript differs
 
 The transcript (`video/transkrip.json`, faster-whisper `small.en` run locally) hears "plan" for "plant", "cloud" for
-"Claude", "whole" for "hold" and "Shortish" for "Shortage", and garbles the closing web address. The captions on screen
+"Claude", "whole" for "hold", "trap" for "truck", "sides" for "cites" and "write" for "right", and garbles the closing
+web address. The captions on screen
 show the right words. When the author listens, these are the lines to check by ear.

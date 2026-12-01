@@ -1,0 +1,187 @@
+1
+00:00:00,250 --> 00:00:02,880
+Line 2 stops at 06:00 tomorrow.
+
+2
+00:00:02,890 --> 00:00:05,040
+Plant A is 360 units short of
+
+3
+00:00:05,050 --> 00:00:06,390
+one brake part.
+
+4
+00:00:07,330 --> 00:00:08,240
+The part may be on a shelf
+
+5
+00:00:08,250 --> 00:00:08,850
+at plant B.
+
+6
+00:00:08,770 --> 00:00:10,870
+But the two plants run different systems,
+
+7
+00:00:10,880 --> 00:00:13,930
+with different part numbers and units,
+
+8
+00:00:13,940 --> 00:00:15,390
+never built to talk.
+
+9
+00:00:16,340 --> 00:00:19,250
+We left both codebases untouched.
+
+10
+00:00:19,260 --> 00:00:21,650
+Synapse CLI read each one and built
+
+11
+00:00:21,660 --> 00:00:24,470
+two MCP servers: 7 tools for plant
+
+12
+00:00:24,480 --> 00:00:25,920
+A, 4 for plant B.
+
+13
+00:00:26,860 --> 00:00:30,680
+Release, delete, adjust and admin endpoints never
+
+14
+00:00:30,690 --> 00:00:31,300
+became tools.
+
+15
+00:00:31,310 --> 00:00:32,470
+The agent cannot call what is not
+
+16
+00:00:32,480 --> 00:00:33,320
+there.
+
+17
+00:00:34,250 --> 00:00:36,530
+A Claude agent asks both servers,
+
+18
+00:00:36,540 --> 00:00:38,760
+matches plant A's part number to plant
+
+19
+00:00:38,770 --> 00:00:40,370
+B's code, and turns boxes of 12
+
+20
+00:00:40,380 --> 00:00:41,910
+into units.
+
+21
+00:00:42,850 --> 00:00:45,140
+Answer: 360 units from two lots,
+
+22
+00:00:45,150 --> 00:00:46,320
+on the 16:00 truck,
+
+23
+00:00:46,330 --> 00:00:47,990
+at plant A by 01:00.
+
+24
+00:00:48,000 --> 00:00:50,890
+Every number cites the tool call it
+
+25
+00:00:50,900 --> 00:00:51,950
+came from.
+
+26
+00:00:52,880 --> 00:00:53,480
+A trap.
+
+27
+00:00:53,060 --> 00:00:55,950
+Plant B shows 300 brackets,
+
+28
+00:00:55,960 --> 00:00:57,630
+but 180 are revision A,
+
+29
+00:00:57,640 --> 00:01:00,620
+and plant A's rule rejects rev A.
+
+30
+00:01:00,630 --> 00:01:03,820
+The agent uses 120 and says why.
+
+31
+00:01:04,760 --> 00:01:07,430
+Now plant B adds a quality-hold endpoint.
+
+32
+00:01:07,440 --> 00:01:09,760
+One synapse build --discover,
+
+33
+00:01:09,770 --> 00:01:11,470
+and plant B goes from 4 tools
+
+34
+00:01:11,480 --> 00:01:12,080
+to 5.
+
+35
+00:01:11,720 --> 00:01:14,260
+Same server, same agent.
+
+36
+00:01:15,210 --> 00:01:15,980
+Ask again.
+
+37
+00:01:15,990 --> 00:01:18,100
+The agent drops the lot on hold,
+
+38
+00:01:18,110 --> 00:01:21,020
+and the answer changes: 180 units,
+
+39
+00:01:21,030 --> 00:01:23,350
+and 180 still short.
+
+40
+00:01:24,300 --> 00:01:27,650
+Scored against an independent SQL oracle: 40
+
+41
+00:01:27,660 --> 00:01:29,220
+of 40 runs right,
+
+42
+00:01:29,230 --> 00:01:30,500
+zero write calls,
+
+43
+00:01:30,510 --> 00:01:32,280
+about $0.21 a question.
+
+44
+00:01:32,290 --> 00:01:34,360
+Every run is in the viewer.
+
+45
+00:01:35,290 --> 00:01:37,790
+Exposing every endpoint also passed,
+
+46
+00:01:37,800 --> 00:01:39,340
+but with 19 tools instead of 11
+
+47
+00:01:39,350 --> 00:01:42,470
+and more input tokens on every question.
