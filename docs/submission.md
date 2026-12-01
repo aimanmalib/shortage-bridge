@@ -78,7 +78,7 @@ and try the same pattern with a third system.
 
 ## Limitations
 - Both plants are small sample apps with fictional data. The point is the shape of the problem, not the scale.
-- Q4, asked after the live update, passed 8 of 10; the two misses got the excluded lots wrong.
+- Q4, asked after the live update, passed 8 of 10. In both misses every number, lot, bin and time matched the oracle. The agent added a fourth "left out" entry for the 3 reserved boxes of a lot it was already using, and the oracle does not accept that entry. Both traces are in the viewer.
 - The generator does not turn query parameters into tool arguments, so list tools return everything and the agent filters.
 - Asking new questions needs your own Anthropic API key; the hosted viewer replays recorded runs and calls no model.
 - The sample apps have no authentication and listen on `127.0.0.1` only.

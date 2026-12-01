@@ -25,9 +25,14 @@ against the repository and its commit history.
 
 ## What a person did
 
-- Chose the idea and the track, and approved the product requirements.
+- Decided to enter this hackathon, and set the standing rules the build pipeline works under.
 - Listens to the demo video before it is submitted.
 - Decides what is published and submits the entry.
+
+## What the pipeline did without a person
+
+- Read the participant guide, proposed the idea and the track, and wrote the product requirements.
+- Started the build, wrote every commit, and ran the evaluation.
 
 ## Data
 

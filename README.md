@@ -22,9 +22,25 @@ Every answer is computed from live tool calls, and every number in it points to 
 independent oracle, written in plain SQL against both databases, checks each answer.
 
 Built for the **Vibe-a-thon with 2nd Brain Labs** (Geek Room), Track 3, *A copilot that works across two systems*. The
-scenario is inspired by 2nd Brain Labs' post "The Part Was on a Shelf the Whole Time" on
-[2ndbrainlabs.ai](https://2ndbrainlabs.ai). This is an independent entry, not affiliated with 2nd Brain Labs, and all
+scenario is inspired by 2nd Brain Labs' post
+["The Part Was on a Shelf the Whole Time"](https://2ndbrainlabs.ai/blog/the-part-was-on-a-shelf). This is an independent entry, not affiliated with 2nd Brain Labs, and all
 data in it is fictional.
+
+## From the post to the build
+
+The scenario comes from Praveen Yalavarty's post [The Part Was on a Shelf the Whole Time](https://2ndbrainlabs.ai/blog/the-part-was-on-a-shelf). This table maps what the post says to what this repository does.
+
+| The post says | Shortage Bridge |
+|---|---|
+| "A plant runs short of a critical part" while another facility "has that same part sitting on a shelf" | Q1: work order WO-24117 is 360 units short of a brake piston. Plant B holds it under another item code. |
+| "regional ERPs" and "homegrown inventory apps" with "different data models and definitions" | Plant A is a regional ERP. Plant B is a home-grown inventory app with its own item codes, boxes of 12 and its own revision spelling. |
+| "whether it's already been committed to someone else" | 3 boxes of one lot are reserved for plant B's own order. The agent leaves them out and says why. |
+| "where it is right now", not "where inventory was at the last sync" | The agent keeps no copy of either system. Every answer comes from live tool calls. Q1 took a median of 32.9 s. |
+| "each system publishes what it can do" and "within permissions you define" | 7 tools for plant A and 4 for plant B, listed in `config/endpoints.toml`. Release, delete, adjust and admin endpoints never become tools. |
+| "recommend a transfer from the plant with surplus" | The agent can create a draft transfer request and a person releases it. The recorded questions never asked for a draft, so that tool was never called. |
+| "nothing gets ripped out" | Both apps run unchanged. A test fails if their source hashes change. |
+
+Not built: replenishment with the supplier and the logistics handoff, which the post also names.
 
 ## Judges in 2 minutes
 
@@ -191,6 +207,7 @@ More in [`SECURITY.md`](SECURITY.md).
 
 ## Limits
 
+- Q4, asked after the live update, passed 8 of 10. In both misses every number, lot, bin and time matched the oracle. The agent added a fourth "left out" entry for the 3 reserved boxes of a lot it was already using, and the oracle does not accept that entry. Both traces are in the viewer.
 - Both plants are small sample apps with fictional data: 40 parts at plant A and 25 items at plant B. The point is
   the shape of the problem, not the scale.
 - Plant B was meant to be Flask. Synapse CLI 0.1.9 found its routes but left Flask's `<code>` path segments in the URL as
@@ -204,10 +221,7 @@ More in [`SECURITY.md`](SECURITY.md).
 
 ## Use of AI tools
 
-This project was built with Claude Code, using Anthropic's Claude models, run by the author's own build pipeline. Synapse
-CLI used Claude to name and describe the generated tools, and the agent calls Claude at run time. The oracle that judges
-the answers is plain SQL with no model in it. The author chose the idea and the track and approved the requirements
-before any code was written. Full statement: [`AI_USAGE.md`](AI_USAGE.md).
+I am a solo founder and I did not write this code by hand. I decided to enter this hackathon. Claude sessions in my own build pipeline read the participant guide, proposed the idea and the track, and wrote the requirements. The build then started under a standing rule I set for hackathons I enter. Claude Code wrote the code, tests, scripts and documents. Synapse CLI used Claude to name and describe the generated tools, and the agent calls Claude at run time. The oracle that judges the answers is plain SQL with no model in it. I listen to the demo video, decide what is published and submit the entry myself. Full statement: [`AI_USAGE.md`](AI_USAGE.md).
 
 ## Built during Vibe-a-thon
 
@@ -221,6 +235,7 @@ kept as it happened, with no squashing.
 |---|---|
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | The pieces, one question step by step, scoring, the live update |
 | [`docs/ENDPOINTS.md`](docs/ENDPOINTS.md) | Every exposed endpoint and why; what is not exposed |
+| [`docs/SYNAPSE-FIELD-NOTES.md`](docs/SYNAPSE-FIELD-NOTES.md) | What we measured about Synapse CLI 0.1.9, each with a command to repeat it |
 | [`docs/deck.pdf`](docs/deck.pdf) | The pitch deck, 8 slides; built from [`deck/kandungan.json`](deck/kandungan.json) |
 | [`docs/02-DECISIONS.md`](docs/02-DECISIONS.md) | Decisions and measurements, in order |
 | [`NOTES.md`](NOTES.md) | What is real, what is made up, what surprised us |

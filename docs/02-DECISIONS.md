@@ -367,3 +367,23 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
   changes visibility.
 - Rollback: `gh api -X PUT repos/aimanmalib/shortage-bridge/topics` with an empty list, clear the description, and delete
   `pyproject.toml`.
+
+## D21: True statement of who did what, the Q4 limit, the post mapping and Synapse field notes (J2)
+
+- The README and `AI_USAGE.md` said the author chose the idea and the track and approved the requirements. The build
+  records show otherwise: the author decided to enter, and Claude sessions in the house build pipeline read the guide,
+  proposed the idea and the track, and wrote the requirements; the build started under a standing rule. Both files now
+  say that (prepared text, version A, used as written). The other version adds a sentence that the author read the
+  requirements before submitting; it is only true if that happens, so it is not used.
+- The Q4 limit in the README, slide 7 and `docs/submission.md` now says what the two failed runs did: every number, lot,
+  bin and time matched the oracle, and the agent added a fourth "left out" entry for the 3 reserved boxes of lot
+  L-2611-0588, which it was already using. Checked against `runs/final-20261130T143455Z/` (runs 4 and 7) and the viewer's
+  `Q4-4` and `Q4-7` traces. The oracle, scorer and questions are unchanged.
+- README section "From the post to the build" maps the sponsor's post to this repository, placed before "Judges in 2
+  minutes"; the "Built for" paragraph links the post itself. The post URL answered HTTP 200 on 1 Dec 2026.
+- `docs/SYNAPSE-FIELD-NOTES.md` lists seven measured behaviours of Synapse CLI 0.1.9, each with a command to repeat it.
+  The Flask `<code>` finding (D8) was re-run on 1 Dec 2026 from commit `10072ba` in a temporary folder with the same
+  result. The file ends with a draft report for that finding; it is not filed, and filing it is the author's choice.
+- The deck PDF, the submission kit and the house submission sheet were rebuilt from their sources after the change.
+- `tests/test_honest_text.py` fails if the old sentences come back or the field notes or post section go missing.
+- Rollback: revert the commit; the generators rebuild the deck and kit from the reverted sources.
