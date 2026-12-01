@@ -40,7 +40,7 @@ VIEWER = {
     "angka": ("", "#numbers"),
 }
 FINAL_PREFIX = "final-"
-LIVE_LOG_GLOB = "live-update-*.log"
+LIVE_LOG_GLOB = "live-update-2*.log"  # the default update only; others log to live-update-<name>-<time>.log
 PANE_LINES = 22
 TERM_W = 1160  # CSS width of a terminal page: narrower than the film frame, so its text is shown larger
 # The sticky header would sit over every region screenshot; it is hidden for the captures only.

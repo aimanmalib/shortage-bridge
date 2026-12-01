@@ -1,17 +1,17 @@
 """Before/after check for the live update (PRD K8).
 
-Usage: check_update.py snapshot            prints one JSON line: tools per plant, server paths, client config hash
-       check_update.py compare '<json>'    takes a new snapshot and checks it against an earlier one
+Usage: check_update.py snapshot                   prints one JSON line: tools per plant, server paths, client config hash
+       check_update.py compare '<json>' [NAME]    takes a new snapshot and checks it against an earlier one
 
-compare passes when plant B gained exactly its `live_update` endpoints from config/endpoints.toml as tools, plant A is
-unchanged, every server is launched from the same path and the agent's client configuration hash is the same.
+compare passes when the system of live update NAME (config/endpoints.toml) gained exactly that update's endpoints as tools
+(one tool per endpoint), every other system is unchanged, every server is launched from the same path and the agent's
+client configuration hash is the same. Without NAME no system may gain or lose a tool.
 """
 from __future__ import annotations
 
 import asyncio
 import json
 import sys
-import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +22,7 @@ for extra in (ROOT, ROOT / "scripts"):
 from agent.config import client_config_sha256, systems  # noqa: E402
 from agent.mcp_client import SERVER_FILE  # noqa: E402
 from list_tools import list_tools  # noqa: E402
+from live_updates import load as live_updates  # noqa: E402
 
 
 def snapshot() -> dict:
@@ -46,16 +47,17 @@ def compare(before: dict, after: dict, added_per_label: dict[str, int]) -> list[
     return problems
 
 
-def added_per_label() -> dict[str, int]:
-    endpoints = tomllib.loads((ROOT / "config" / "endpoints.toml").read_text(encoding="utf-8"))
-    return {v["label"]: len(endpoints.get(k, {}).get("live_update", [])) for k, v in systems().items()}
+def added_per_label(update: str | None) -> dict[str, int]:
+    """Tools each plant must gain: the update's endpoint count for its system, 0 for every other one (and for no update)."""
+    chosen = live_updates()[update] if update else None
+    return {v["label"]: len(chosen["endpoints"]) if chosen and chosen["system"] == k else 0 for k, v in systems().items()}
 
 
 def main(argv: list[str]) -> int:
     if argv[:1] == ["snapshot"]:
         print(json.dumps(snapshot()))
         return 0
-    if argv[:1] == ["compare"] and len(argv) == 2:
+    if argv[:1] == ["compare"] and len(argv) in (2, 3):
         before, after = json.loads(argv[1]), snapshot()
         for label in before["tools"]:
             new = sorted(set(after["tools"].get(label, [])) - set(before["tools"][label]))
@@ -63,7 +65,7 @@ def main(argv: list[str]) -> int:
                   + (f" (new: {', '.join(new)})" if new else ""))
         print(f"server paths same: {before['servers'] == after['servers']}; client config hash same: "
               f"{before['client_config_sha256'] == after['client_config_sha256']}")
-        problems = compare(before, after, added_per_label())
+        problems = compare(before, after, added_per_label(argv[2] if len(argv) == 3 else None))
         for line in problems:
             print(f"PROBLEM: {line}", file=sys.stderr)
         return 1 if problems else 0

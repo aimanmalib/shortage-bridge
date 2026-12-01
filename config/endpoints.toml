@@ -24,12 +24,27 @@ exposed = [
   "GET /api/items/{code}/reservations",
   "GET /api/shipping/cutoffs",
 ]
-# Added during the live-update demo, after patches/plant-b-quality-holds.patch is applied.
-live_update = [
-  "GET /api/items/{code}/quality-holds",
-]
 not_exposed = [
   "POST /api/adjustments",
   "DELETE /api/lots/{id}",
   "GET /api/admin/*",
 ]
+
+# Live updates: `demo/live_update.sh [name]` applies `patch`, rebuilds the database when `reseed` is true (the patch brings
+# new seed data), restarts the app, rebuilds the server with `synapse build --discover` and checks that exactly `endpoints`
+# arrived as new tools. `ask` is then asked: a question id from eval/questions.toml is scored by the oracle; free text is
+# answered but not scored (it is not one of the frozen questions). The first update listed is the default.
+# `demo/reset.sh` undoes whichever update is applied. Add your own the same way (README, "Add an endpoint of your own").
+[plant_b_inventory.live_update.quality-holds]
+patch = "patches/plant-b-quality-holds.patch"
+endpoints = ["GET /api/items/{code}/quality-holds"]
+reseed = false
+ask = "Q4"
+
+[plant_b_inventory.live_update.inbound]
+patch = "patches/plant-b-inbound.patch"
+endpoints = ["GET /api/items/{code}/inbound"]
+reseed = true
+ask = """It is 2026-12-07 14:00 (+08:00) at plant A. WO-24118 is short of the front caliper bracket. How much of it can \
+plant B send from the shelf, is more of it on its way to plant B, and can any of that inbound stock reach plant A before \
+WO-24118 is due? Give units in EA, with lots or shipment numbers."""

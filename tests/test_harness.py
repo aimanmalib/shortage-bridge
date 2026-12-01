@@ -133,8 +133,88 @@ def test_update_check_fails_on_each_broken_promise(change):
     assert check_update.compare(SNAP, {**SNAP, **change}, {"A": 0, "B": 1})
 
 
-def test_live_update_adds_one_endpoint_per_config():
-    assert check_update.added_per_label() == {"A": 0, "B": 1}
+@pytest.mark.parametrize("update", ["quality-holds", "inbound"])
+def test_each_live_update_adds_one_tool_to_plant_b_only(update):
+    assert check_update.added_per_label(update) == {"A": 0, "B": 1}
+
+
+def test_no_update_means_no_tool_may_appear():
+    assert check_update.added_per_label(None) == {"A": 0, "B": 0}
+    assert check_update.compare(SNAP, SNAP, check_update.added_per_label(None)) == []
+    gained = {**SNAP, "tools": {"A": ["x"], "B": ["p", "q", "r"]}}
+    assert check_update.compare(SNAP, gained, {"A": 0, "B": 0}), "a build without --discover must not pass with a new tool"
+
+
+def test_update_check_wants_exactly_one_tool_per_endpoint():
+    two = {**SNAP, "tools": {"A": ["x"], "B": ["p", "q", "r", "s"]}}
+    assert check_update.compare(SNAP, two, {"A": 0, "B": 1})
+
+
+def test_endpoint_list_adds_only_the_named_update_to_its_own_system():
+    known = build_servers.systems()
+    b, a = known["plant_b_inventory"], known["plant_a_erp"]
+    assert build_servers.endpoint_list(b, None) == b["exposed"]
+    assert build_servers.endpoint_list(b, "inbound") == b["exposed"] + ["GET /api/items/{code}/inbound"]
+    assert build_servers.endpoint_list(b, "quality-holds")[-1] == "GET /api/items/{code}/quality-holds"
+    assert build_servers.endpoint_list(a, "inbound") == a["exposed"]
+
+
+def test_live_update_flag_defaults_to_the_first_update_and_rejects_unknown_ones(capsys):
+    assert build_servers.main(["plant_b_inventory", "--live-update", "--dry-run"]) == 0
+    assert "quality-holds" in capsys.readouterr().out
+    assert build_servers.main(["plant_b_inventory", "--live-update", "nope", "--dry-run"]) == 2
+
+
+FAKE_SYNAPSE = """#!/bin/sh
+# Stand-in for Synapse CLI 0.1.9 in a folder whose scan cache predates the patch (docs/SYNAPSE-FIELD-NOTES.md, note 8).
+case " $* " in
+  *" --discover "*) echo "  Output      synapse_auto_server_2.py"; echo rebuilt > synapse_auto_server_2.py ;;
+  *) echo "  No detected endpoint matches: GET /api/items/{code}/inbound"; exit 1 ;;
+esac
+"""
+
+
+def fake_synapse_root(tmp_path, monkeypatch):
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    (bin_dir / "synapse").write_text(FAKE_SYNAPSE)
+    (bin_dir / "synapse").chmod(0o755)
+    monkeypatch.setenv("PATH", f"{bin_dir}:/usr/bin:/bin")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-not-used")
+    root = tmp_path / "ws"
+    folder = root / "systems" / "plant-b-inventory"
+    folder.mkdir(parents=True)
+    (folder / SERVER).write_text("committed")
+    return root, folder
+
+
+def test_build_without_discover_keeps_the_server_and_fails(tmp_path, monkeypatch, capsys):
+    root, folder = fake_synapse_root(tmp_path, monkeypatch)
+    assert build_servers.main(["plant_b_inventory", "--live-update", "inbound", "--root", str(root)]) == 1
+    assert "No detected endpoint matches" in capsys.readouterr().out
+    assert (folder / SERVER).read_text() == "committed"
+
+
+def test_build_with_discover_replaces_the_server_at_the_same_path(tmp_path, monkeypatch):
+    root, folder = fake_synapse_root(tmp_path, monkeypatch)
+    assert build_servers.main(["plant_b_inventory", "--live-update", "inbound", "--discover", "--root", str(root)]) == 0
+    assert (folder / SERVER).read_text() == "rebuilt\n"
+    assert sorted(p.name for p in folder.iterdir()) == [SERVER]
+
+
+def test_live_update_script_builds_without_discover_before_with_it():
+    text = (ROOT / "demo" / "live_update.sh").read_text()
+    without = text.index('bash scripts/build_servers.sh "$SYSTEM" --live-update "$NAME"; then')
+    with_discover = text.index('bash scripts/build_servers.sh "$SYSTEM" --live-update "$NAME" --discover')
+    strict = text.index('check_update.py compare "$before" "$NAME"')
+    assert without < with_discover < strict
+    assert "WITHOUT --discover" in text and "live_updates.py applied" in text
+
+
+def test_reset_undoes_every_applied_update_and_reseeds_when_asked():
+    text = (ROOT / "demo" / "reset.sh").read_text()
+    assert "live_updates.py applied" in text and 'git apply -R "$PATCH"' in text
+    assert "scripts/seed.sh" in text and "baseline_sha256.txt" in text
 
 
 @pytest.mark.parametrize("script", ["run.sh", "live_update.sh", "reset.sh", "common.sh"])

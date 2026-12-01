@@ -11,9 +11,12 @@ import pytest
 from fastapi.testclient import TestClient
 
 import plant_a_fixture
-from plant_b_fixture import APP_DIR, PATCH, ROOT, build_db, load_app
+from plant_b_fixture import APP_DIR, PATCH, ROOT, build_db, load_app, seed
 
 ENDPOINTS = tomllib.loads((ROOT / "config" / "endpoints.toml").read_text(encoding="utf-8"))["plant_b_inventory"]
+UPDATES = ENDPOINTS["live_update"]
+UPDATE_ENDPOINTS = [e for u in UPDATES.values() for e in u["endpoints"]]
+INBOUND = ROOT / UPDATES["inbound"]["patch"]
 
 
 @pytest.fixture()
@@ -51,7 +54,7 @@ def test_every_configured_endpoint_exists_and_holds_route_waits_for_patch(db):
     have = routes(load_app())
     for entry in ENDPOINTS["exposed"] + ENDPOINTS["not_exposed"]:
         assert has_route(have, entry), entry
-    for entry in ENDPOINTS["live_update"]:
+    for entry in UPDATE_ENDPOINTS:
         assert not has_route(have, entry), f"{entry} must only arrive with the patch"
 
 
@@ -146,7 +149,7 @@ def test_patch_applies_and_adds_quality_holds(tmp_path, db, monkeypatch):
         subprocess.run(["git", "apply", *args, str(PATCH)], cwd=work, env=clean_git_env(), check=True)
     patched = load_app(work / "systems" / "plant-b-inventory" / "app.py", "plant_b_app_patched")
     have = routes(patched)
-    for entry in ENDPOINTS["exposed"] + ENDPOINTS["live_update"] + ENDPOINTS["not_exposed"]:
+    for entry in ENDPOINTS["exposed"] + UPDATES["quality-holds"]["endpoints"] + ENDPOINTS["not_exposed"]:
         assert has_route(have, entry), entry
     client = TestClient(patched)
     for (item,) in sql(db, "SELECT DISTINCT item_code FROM lots"):
@@ -196,3 +199,51 @@ def test_scenario_story_changes_after_the_holds_endpoint(tmp_path, db):
     assert usable_boxes(db, "KB-30588", "REV-C", "ANNEX", True) > 0
     bracket = sql(db, "SELECT rev, SUM(qty_boxes) FROM lots WHERE item_code = 'KB-30417' GROUP BY rev")
     assert sum(q for _, q in bracket) * ea["KB-30417"] > short[("WO-24118", "BRK-CAL-1042")] > dict(bracket)["REV-B"] * 12
+
+
+def patched_copy(tmp_path, *patches):
+    """Plant B folder plus config, with the given patches applied by git (as demo/live_update.sh does)."""
+    work = tmp_path / "copy"
+    shutil.copytree(APP_DIR, work / "systems" / "plant-b-inventory", ignore=shutil.ignore_patterns("__pycache__", ".synapse"))
+    shutil.copytree(ROOT / "config", work / "config")
+    for patch in patches:
+        for args in (["--check"], []):
+            subprocess.run(["git", "apply", *args, str(patch)], cwd=work, env=clean_git_env(), check=True)
+    return work / "systems" / "plant-b-inventory"
+
+
+def test_inbound_patch_brings_its_route_and_its_data(tmp_path, monkeypatch):
+    folder = patched_copy(tmp_path, INBOUND)
+    db = seed.build(folder / "seed.sql", tmp_path / "patched.sqlite")
+    monkeypatch.setenv("PLANT_B_DB", str(db))
+    patched = load_app(folder / "app.py", "plant_b_app_inbound")
+    have = routes(patched)
+    for entry in ENDPOINTS["exposed"] + UPDATES["inbound"]["endpoints"] + ENDPOINTS["not_exposed"]:
+        assert has_route(have, entry), entry
+    client = TestClient(patched)
+    rows = sql(db, "SELECT item_code, asn_no, qty_boxes, eta, status FROM inbound_shipments")
+    assert rows, "the patch must bring inbound shipments with it"
+    for item in {r[0] for r in rows}:
+        body = client.get(f"/api/items/{item}/inbound").json()
+        assert body["uom"] == "BX"
+        got = [(s["asnNo"], s["qtyBoxes"], s["eta"], s["status"]) for s in body["shipments"]]
+        assert sorted(got) == sorted(r[1:] for r in rows if r[0] == item)
+        assert [s["eta"] for s in body["shipments"]] == sorted(s["eta"] for s in body["shipments"])
+    items_without = sql(db, "SELECT item_code FROM items WHERE item_code NOT IN (SELECT item_code FROM inbound_shipments)")
+    assert client.get(f"/api/items/{items_without[0][0]}/inbound").json()["shipments"] == []
+    assert client.get("/api/items/NOPE/inbound").status_code == 404
+
+
+def test_inbound_patch_leaves_the_committed_plant_alone(tmp_path):
+    folder = patched_copy(tmp_path, INBOUND)
+    for name in ("app.py", "seed.sql"):
+        assert (folder / name).read_text() != (APP_DIR / name).read_text()
+    assert "inbound_shipments" not in (APP_DIR / "seed.sql").read_text()
+    assert "/inbound" not in (APP_DIR / "app.py").read_text()
+
+
+def test_both_update_patches_apply_together(tmp_path):
+    folder = patched_copy(tmp_path, PATCH, INBOUND)
+    have = routes(load_app(folder / "app.py", "plant_b_app_both"))
+    for entry in UPDATE_ENDPOINTS:
+        assert has_route(have, entry), entry

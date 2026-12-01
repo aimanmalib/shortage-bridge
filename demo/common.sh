@@ -46,3 +46,8 @@ ask_and_score() {
   "$PY" -m eval.score --brief "$trace" || true
   echo "trace: $trace"
 }
+
+# A heading a judge can find in the scrolling output and in the log.
+banner() {
+  printf '\n==== %s ====\n' "$*"
+}

@@ -44,7 +44,13 @@ def test_endpoint_lists_have_expected_shape():
         assert data[system]["not_exposed"], "dangerous endpoints must be listed, not forgotten"
     assert len(data["plant_a_erp"]["exposed"]) == 7
     assert len(data["plant_b_inventory"]["exposed"]) == 4
-    assert len(data["plant_b_inventory"]["live_update"]) == 1
+    updates = data["plant_b_inventory"]["live_update"]
+    assert list(updates)[0] == "quality-holds", "the first update is the default one Q4 is asked after"
+    assert len(updates) >= 2
+    for name, update in updates.items():
+        assert len(update["endpoints"]) == 1, name
+        assert (ROOT / update["patch"]).is_file(), name
+        assert update["endpoints"][0] not in data["plant_b_inventory"]["exposed"], name
 
 
 @pytest.mark.parametrize("bad", ["POST /transfer-requests/{id}/release", "DELETE /work-orders/{wo_id}",

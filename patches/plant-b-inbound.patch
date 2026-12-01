@@ -1,0 +1,51 @@
+diff --git a/systems/plant-b-inventory/app.py b/systems/plant-b-inventory/app.py
+index 1de82c1..2027d26 100644
+--- a/systems/plant-b-inventory/app.py
++++ b/systems/plant-b-inventory/app.py
+@@ -106,6 +106,19 @@ def item_reservations(code: str):
+          "needDate": r["need_date"]} for r in rows]}
+ 
+ 
++@router.get("/api/items/{code}/inbound")
++def item_inbound(code: str):
++    """Supplier shipments on their way to plant B for one item (advance shipping notices), in whole boxes, with the dock
++    they arrive at and the expected arrival time. Inbound boxes are not stock yet: they can leave plant B only from the
++    dock they arrive at, at that dock's first cutoff after arrival. Cancelled notices are listed with status "cancelled"."""
++    with db() as conn:
++        item = item_or_404(conn, code)
++        rows = conn.execute("SELECT * FROM inbound_shipments WHERE item_code = ? ORDER BY eta, asn_no", (code,)).fetchall()
++    return {"itemCode": code, "uom": "BX", "boxQty": item["box_qty"], "shipments": [
++        {"asnNo": r["asn_no"], "rev": r["rev"], "qtyBoxes": r["qty_boxes"], "dock": r["dock"], "eta": r["eta"],
++         "status": r["status"], "supplier": r["supplier"]} for r in rows]}
++
++
+ @router.get("/api/shipping/cutoffs")
+ def shipping_cutoffs():
+     """Daily outbound cutoff per dock, in plant B local time. Stock leaves a dock only at that dock's cutoff."""
+diff --git a/systems/plant-b-inventory/seed.sql b/systems/plant-b-inventory/seed.sql
+index eca18c8..f5914d1 100644
+--- a/systems/plant-b-inventory/seed.sql
++++ b/systems/plant-b-inventory/seed.sql
+@@ -125,3 +125,22 @@ INSERT INTO quality_holds VALUES
+ 
+ INSERT INTO audit (at, who, what) VALUES
+  ('2026-12-07T06:00:00+08:00', 'cycle-count', 'Daily cycle count posted for rack R04');
++
++-- Supplier shipments on their way to plant B (advance shipping notices). Added by patches/plant-b-inbound.patch together
++-- with GET /api/items/{code}/inbound; rebuild the database with scripts/seed.sh plant_b_inventory after applying it.
++CREATE TABLE inbound_shipments (
++  asn_no      TEXT PRIMARY KEY,
++  item_code   TEXT NOT NULL REFERENCES items(item_code),
++  rev         TEXT NOT NULL,
++  qty_boxes   INTEGER NOT NULL CHECK (qty_boxes > 0),
++  dock        TEXT NOT NULL REFERENCES shipping_cutoffs(dock),
++  eta         TEXT NOT NULL,              -- expected arrival at plant B, ISO 8601 with offset
++  status      TEXT NOT NULL CHECK (status IN ('in_transit', 'cancelled')),
++  supplier    TEXT NOT NULL
++);
++
++INSERT INTO inbound_shipments VALUES
++ ('ASN-B-7738', 'KB-30417', 'REV-B', 6,  'MAIN',  '2026-12-07T10:00:00+08:00', 'cancelled',  'Supplier 14 (castings)'),
++ ('ASN-B-7741', 'KB-30417', 'REV-B', 12, 'MAIN',  '2026-12-07T15:00:00+08:00', 'in_transit', 'Supplier 14 (castings)'),
++ ('ASN-B-7752', 'KB-30417', 'REV-A', 20, 'MAIN',  '2026-12-08T09:00:00+08:00', 'in_transit', 'Supplier 14 (castings)'),
++ ('ASN-B-7760', 'KB-30588', 'REV-C', 8,  'ANNEX', '2026-12-09T10:00:00+08:00', 'in_transit', 'Supplier 22 (pistons)');

@@ -5,9 +5,10 @@ system folder:
 
     synapse -y build --local --auto --smart-names --endpoints "<exposed endpoints>"
 
-Usage: build_servers.py [system_key ...] [--live-update] [--discover] [--all-endpoints] [--root DIR] [--dry-run]
+Usage: build_servers.py [system_key ...] [--live-update [NAME]] [--discover] [--all-endpoints] [--root DIR] [--dry-run]
 
---live-update adds the `live_update` endpoints of a system (used by the live-update demo); --discover asks Synapse to rescan
+--live-update adds the endpoints of one live update (`[<system>.live_update.<NAME>]`, default the first one listed; used by
+the live-update demo) to the system it belongs to; --discover asks Synapse to rescan
 the code instead of reusing its last scan. --all-endpoints passes Synapse's own --all-endpoints (every detected route becomes a
 tool: the "all endpoints" ablation; only ever run inside a temporary copy given with --root).
 Telemetry is always off. The Anthropic key comes from the environment or `.env` and is never printed.
@@ -33,19 +34,21 @@ def load(name: str) -> dict:
 
 
 def systems(root: Path = ROOT) -> dict[str, dict]:
-    """System key -> {dir, exposed, live_update}; only systems present in both config files. Folders resolve under `root`."""
+    """System key -> {dir, exposed, live_update: {name: endpoints}}; only systems present in both config files. Folders
+    resolve under `root`."""
     ports, endpoints = load("ports.toml"), load("endpoints.toml")
     out = {}
     for key, ep in endpoints.items():
         if key in ports and "dir" in ports[key]:
             out[key] = {"dir": Path(root) / ports[key]["dir"], "exposed": list(ep.get("exposed", [])),
-                        "live_update": list(ep.get("live_update", []))}
+                        "live_update": {name: list(u.get("endpoints", [])) for name, u in ep.get("live_update", {}).items()}}
     return out
 
 
-def endpoint_list(system: dict, live_update: bool) -> list[str]:
-    """Endpoints handed to Synapse. Never reads `not_exposed`: those routes cannot become tools."""
-    return system["exposed"] + (system["live_update"] if live_update else [])
+def endpoint_list(system: dict, live_update: str | None) -> list[str]:
+    """Endpoints handed to Synapse: the exposed ones plus those of the named live update when it belongs to this system.
+    Never reads `not_exposed`: those routes cannot become tools."""
+    return system["exposed"] + (system["live_update"].get(live_update, []) if live_update else [])
 
 
 def command(endpoints: list[str] | None, discover: bool) -> list[str]:
@@ -106,7 +109,8 @@ def build_env(base: dict[str, str], dotenv: dict[str, str]) -> dict[str, str]:
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("keys", nargs="*", help="system keys from config/endpoints.toml (default: all)")
-    parser.add_argument("--live-update", action="store_true", help="also expose the live_update endpoints")
+    parser.add_argument("--live-update", nargs="?", const="", default=None, metavar="NAME",
+                        help="also expose the endpoints of this live update (no NAME = the first one in endpoints.toml)")
     parser.add_argument("--discover", action="store_true", help="rescan the code instead of reusing the last scan")
     parser.add_argument("--all-endpoints", action="store_true", help="every discovered route (ablation copies only)")
     parser.add_argument("--root", type=Path, default=ROOT, help="folder holding systems/ (default: the repo)")
@@ -114,6 +118,12 @@ def main(argv: list[str]) -> int:
     args = parser.parse_args(argv)
 
     known = systems(args.root.resolve())
+    names = [n for v in known.values() for n in v["live_update"]]
+    if args.live_update == "":
+        args.live_update = names[0] if names else None
+    if args.live_update is not None and args.live_update not in names:
+        print(f"unknown live update {args.live_update!r}; known: {', '.join(names)}", file=sys.stderr)
+        return 2
     unknown = [k for k in args.keys if k not in known]
     if unknown:
         print(f"unknown system(s): {', '.join(unknown)}; known: {', '.join(known)}", file=sys.stderr)
