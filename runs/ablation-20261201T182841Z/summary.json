@@ -1,0 +1,59 @@
+{
+  "label": "ablation",
+  "stamp": "20261201T182841Z",
+  "ablation": true,
+  "tool_counts": {
+    "before": {
+      "A": 11,
+      "B": 8
+    }
+  },
+  "questions": {
+    "Q1": {
+      "planned": 10,
+      "done": 10,
+      "passed": 10,
+      "runs_primary_model": 10,
+      "correct": 10,
+      "provenance_pct_mean": 100.0,
+      "usd_mean": 0.3051,
+      "tokens_in_mean": 57444,
+      "tokens_out_mean": 3764,
+      "wall_s_median": 45.9,
+      "write_calls": 0,
+      "other_models": {}
+    },
+    "Q2": {
+      "planned": 10,
+      "done": 10,
+      "passed": 10,
+      "runs_primary_model": 10,
+      "correct": 10,
+      "provenance_pct_mean": 100.0,
+      "usd_mean": 0.324,
+      "tokens_in_mean": 59180,
+      "tokens_out_mean": 4362,
+      "wall_s_median": 131.0,
+      "write_calls": 0,
+      "other_models": {}
+    },
+    "Q3": {
+      "planned": 10,
+      "done": 10,
+      "passed": 10,
+      "runs_primary_model": 10,
+      "correct": 10,
+      "provenance_pct_mean": 100.0,
+      "usd_mean": 0.2272,
+      "tokens_in_mean": 42950,
+      "tokens_out_mean": 2771,
+      "wall_s_median": 49.8,
+      "write_calls": 0,
+      "other_models": {}
+    }
+  },
+  "usd_spent": 8.5623,
+  "usd_max": 40.0,
+  "stopped_by_budget": false,
+  "runs": 30
+}

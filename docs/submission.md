@@ -61,10 +61,10 @@ instead. The first live answer also had the right numbers and no evidence, becau
 ids; each tool result now starts with its call id.
 
 ### Accomplishments that we're proud of
-Over the full evaluation, 38 of 40 runs passed the oracle (95 %) with 99.4 % provenance, and the agent made 0 calls to an
-endpoint that writes. Q1 to Q3, which need both plants, passed 10 of 10 each. The two failures are both Q4, after the live
-update, and both are shown in the viewer rather than hidden. Giving the agent every endpoint instead of the selected ones
-still passed, 15 of 15, but cost 49267 input tokens per run against 33653.
+Over the full evaluation, 40 of 40 runs passed the oracle (100 %) with 100.0 % provenance, and the agent made 0 calls to
+an endpoint that writes. Q1 to Q3 need both plants; Q4 comes after the live update. The first system prompt passed 38 of
+40, with two Q4 misses; the evaluation that found them also showed what to fix. Giving the agent every endpoint instead
+of the selected ones still passed, 30 of 30, but cost 53191 input tokens per run against 34326.
 
 ### What we learned
 Fewer, well-chosen tools matter more for cost than for accuracy here, and the safety line is easiest to hold when the
@@ -78,7 +78,7 @@ and try the same pattern with a third system.
 
 ## Limitations
 - Both plants are small sample apps with fictional data. The point is the shape of the problem, not the scale.
-- Q4, asked after the live update, passed 8 of 10. In both misses every number, lot, bin and time matched the oracle. The agent added a fourth "left out" entry for the 3 reserved boxes of a lot it was already using, and the oracle does not accept that entry. Both traces are in the viewer.
+- Ten runs per question is a small sample. With the first system prompt, Q4 passed 8 of 10: in both misses every number, lot, bin and time matched the oracle, and the agent added a "left out" entry for the 3 reserved boxes of a lot it was already using. System prompt v2 says a lot in use is never left out, and Q4 then passed 10 of 10. The earlier runs stay in eval/results.md.
 - The generator does not turn query parameters into tool arguments, so list tools return everything and the agent filters.
 - Asking new questions needs your own Anthropic API key; the hosted viewer replays recorded runs and calls no model.
 - The sample apps have no authentication and listen on `127.0.0.1` only.

@@ -7,108 +7,104 @@
   "eta": "2026-12-08T01:00:00+08:00",
   "evidence": [
    {
-    "field": "usable_qty_ea",
-    "tool_call_id": "toolu_01UPPgX4i9Y1qaFmkFQBecHQ"
-   },
-   {
-    "field": "usable_qty_ea",
-    "tool_call_id": "toolu_01Ap9cVbpQStJSL6rb6FX1Y1"
-   },
-   {
-    "field": "usable_qty_ea",
-    "tool_call_id": "toolu_01B62pYW6J5Y9LjH8GLNx8Mk"
-   },
-   {
-    "field": "eta",
-    "tool_call_id": "toolu_01JxYJc9LHZhcUcu3N5aGK5b"
-   },
-   {
-    "field": "eta",
-    "tool_call_id": "toolu_01HH1sfhGsCCvdyu4pEK4szT"
+    "field": "plant_b_code",
+    "tool_call_id": "toolu_01HZeR9pPxneq7SRamQAxATJ"
    },
    {
     "field": "plant_b_code",
-    "tool_call_id": "toolu_01B62pYW6J5Y9LjH8GLNx8Mk"
+    "tool_call_id": "toolu_01CRcotHJVFkpPzdaycyYbry"
    },
    {
-    "field": "plant_b_code",
-    "tool_call_id": "toolu_01UPPgX4i9Y1qaFmkFQBecHQ"
+    "field": "usable_qty_ea",
+    "tool_call_id": "toolu_01CRcotHJVFkpPzdaycyYbry"
+   },
+   {
+    "field": "usable_qty_ea",
+    "tool_call_id": "toolu_01TXxp4efkcAt6XCwo1inE53"
+   },
+   {
+    "field": "usable_qty_ea",
+    "tool_call_id": "toolu_01HZeR9pPxneq7SRamQAxATJ"
    },
    {
     "field": "lots[0]",
-    "tool_call_id": "toolu_01UPPgX4i9Y1qaFmkFQBecHQ"
+    "tool_call_id": "toolu_01CRcotHJVFkpPzdaycyYbry"
    },
    {
     "field": "bins[0]",
-    "tool_call_id": "toolu_01UPPgX4i9Y1qaFmkFQBecHQ"
+    "tool_call_id": "toolu_01CRcotHJVFkpPzdaycyYbry"
+   },
+   {
+    "field": "eta",
+    "tool_call_id": "toolu_019CzTfW37Su4awNmR46SEYR"
+   },
+   {
+    "field": "eta",
+    "tool_call_id": "toolu_01CXbx2NRQSNhFaBqn7VWNYH"
    },
    {
     "field": "excluded[0].lot",
-    "tool_call_id": "toolu_01UPPgX4i9Y1qaFmkFQBecHQ"
+    "tool_call_id": "toolu_01CRcotHJVFkpPzdaycyYbry"
    },
    {
     "field": "excluded[0].reason",
-    "tool_call_id": "toolu_01FBBqZuqSEw7nDnPSZnyXov"
+    "tool_call_id": "toolu_01KgKEGNRhTZ9635ufsFDR45"
    },
    {
     "field": "excluded[1].lot",
-    "tool_call_id": "toolu_01UPPgX4i9Y1qaFmkFQBecHQ"
+    "tool_call_id": "toolu_01CRcotHJVFkpPzdaycyYbry"
    },
    {
     "field": "excluded[1].reason",
-    "tool_call_id": "toolu_01WtzkZ1NEFDN8yhNoNhps4u"
+    "tool_call_id": "toolu_019YwWXhWhcocM6u5HURuYjF"
    },
    {
     "field": "excluded[2].lot",
-    "tool_call_id": "toolu_01UPPgX4i9Y1qaFmkFQBecHQ"
+    "tool_call_id": "toolu_01CRcotHJVFkpPzdaycyYbry"
    },
    {
     "field": "excluded[2].reason",
-    "tool_call_id": "toolu_01JxYJc9LHZhcUcu3N5aGK5b"
+    "tool_call_id": "toolu_019CzTfW37Su4awNmR46SEYR"
    },
    {
     "field": "excluded[2].reason",
-    "tool_call_id": "toolu_01HH1sfhGsCCvdyu4pEK4szT"
+    "tool_call_id": "toolu_01CXbx2NRQSNhFaBqn7VWNYH"
    },
    {
-    "field": "excluded[3].lot",
-    "tool_call_id": "toolu_01UPPgX4i9Y1qaFmkFQBecHQ"
+    "field": "narrative.WO-24117",
+    "tool_call_id": "toolu_01Shs7QRqyb8TzJcV5dzr7aM"
    },
    {
-    "field": "excluded[3].reason",
-    "tool_call_id": "toolu_01Ap9cVbpQStJSL6rb6FX1Y1"
+    "field": "narrative.short_ea",
+    "tool_call_id": "toolu_011CpLFZD7uVfq4p7etRuEuU"
    },
    {
-    "field": "narrative (WO-24117 due time)",
-    "tool_call_id": "toolu_01G28gW5vX6nq1PTtkYhogMf"
+    "field": "narrative.part_no",
+    "tool_call_id": "toolu_011CpLFZD7uVfq4p7etRuEuU"
    },
    {
-    "field": "narrative (shortage 360 EA)",
-    "tool_call_id": "toolu_01938tAHgkM6c61tkJrKvd7D"
+    "field": "narrative.reservation",
+    "tool_call_id": "toolu_01TXxp4efkcAt6XCwo1inE53"
    }
   ],
   "excluded": [
    {
     "lot": "L-2609-0177",
-    "reason": "REV-B: rev B may not be used where rev C is required"
+    "reason": "Rev B (REV-B); supersession rule says rev B may NOT be used where rev C is required"
    },
    {
     "lot": "L-2611-0412",
-    "reason": "Active quality hold QH-2612-004 (bore finish out of tolerance)"
+    "reason": "Active quality hold QH-2612-004 (piston bore finish out of tolerance)"
    },
    {
     "lot": "L-2612-0031",
-    "reason": "ANNEX dock: today's 11:00 cutoff has passed; next shuttle 2026-12-08 11:00 + 540 min transit arrives after the 06:00 due time"
-   },
-   {
-    "lot": "L-2611-0588 (3 boxes)",
-    "reason": "3 of 18 boxes reserved by RS-88301 for SO-B-71520; the other 15 boxes are usable"
+    "reason": "ANNEX dock: today's 11:00 cutoff has passed; next shuttle 2026-12-08 11:00 arrives 20:00, after the 06:00 due time"
    }
   ],
   "lots": [
    "L-2611-0588"
   ],
-  "narrative": "WO-24117 (line 2, critical, due 2026-12-08 06:00) is short 360 EA of BRK-PIS-2210 rev C. Plant B's code for it is KB-30588, counted in boxes of 12 EA. Only lot L-2611-0588 (bin R04-B13) can be used: 15 boxes (18 minus 3 reserved) = 180 EA. It would leave on today's 16:00 MAIN truck and arrive 2026-12-08 01:00. Excluded: L-2609-0177 is rev B, which can't replace rev C. L-2611-0412 is on an active quality hold. L-2612-0031 is in the ANNEX, missed today's 11:00 cutoff and would arrive too late. Plant B covers only half the shortage, so 180 EA is still missing. No transfer drafted.",
+  "narrative": "Only partly. WO-24117 (line 2, critical, due 2026-12-08 06:00) is short 360 EA of BRK-PIS-2210 rev C. Plant B calls it KB-30588, 12 EA per box. Only lot L-2611-0588 (bin R04-B13, MAIN dock) is usable: 18 boxes minus 3 reserved for SO-B-71520 = 15 boxes = 180 EA. Shipped on today's 16:00 MAIN truck, it arrives at plant A at 01:00 tomorrow (540-minute transit). That leaves 180 EA still short. Not used: L-2609-0177 is rev B, which can't replace rev C. L-2611-0412 is on quality hold. L-2612-0031 is at the ANNEX dock, which has passed its cutoff, so it would arrive too late.",
   "plant_b_code": "KB-30588",
   "usable_qty_ea": 180
  },
@@ -116,9 +112,9 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01G28gW5vX6nq1PTtkYhogMf",
+   "id": "toolu_01Shs7QRqyb8TzJcV5dzr7aM",
    "input": {},
-   "ms": 19,
+   "ms": 18,
    "output": "{\n  \"wo_id\": \"WO-24109\",\n  \"line\": 2,\n  \"product\": \"CAL-ASSY-FR-54\",\n  \"qty\": 300,\n  \"due_at\": \"2026-12-04T06:00:00+08:00\",\n  \"status\": \"closed\",\n  \"priority\": \"normal\"\n}\n{\n  \"wo_id\": \"WO-24117\",\n  \"line\": 2,\n  \"product\": \"CAL-ASSY-FR-54\",\n  \"qty\": 480,\n  \"due_at\": \"2026-12-08T06:00:00+08:00\",\n  \"status\": \"released\",\n  \"priority\": \"critical\"\n}\n{\n  \"wo_id\": \"WO-24118\",\n  \"line\": 2,\n  \"product\": \"CAL-ASSY-FR-54\",\n  \"qty\": 240,\n  \"due_at\": \"2026-12-08T14:00:00+08:00\",\n  \"status\": \"released\",\n  \"priority\": \"normal\"\n}\n{\n  \"wo_id\": \"WO-24119\",\n  \"line\": 1,\n  \"product\": \"PAD-KIT-FR\",\n  \"qty\": 600,\n  \"due_at\": \"2026-12-08T22:00:00+08:00\",\n  \"status\": \"released\",\n  \"priority\": \"normal\"\n}\n{\n  \"wo_id\": \"WO-24120\",\n  \"line\": 2,\n  \"product\": \"SEAL-SVC-54\",\n  \"qty\": 400,\n  \"due_at\": \"2026-12-09T06:00:00+08:00\",\n  \"status\": \"released\",\n  \"priority\": \"normal\"\n}\n{\n  \"wo_id\": \"WO-24121\",\n  \"line\": 3,\n  \"product\": \"HOSE-KIT-F\",\n  \"qty\": 300,\n  \"due_at\": \"2026-12-09T18:00:00+08:00\",\n  \"status\": \"planned\",\n  \"priority\": \"normal\"\n}\n{\n  \"wo_id\": \"WO-24122\",\n  \"line\": 1,\n  \"product\": \"DISC-PAIR-300\",\n  \"qty\": 150,\n  \"due_at\": \"2026-12-10T10:00:00+08:00\",\n  \"status\": \"planned\",\n  \"priority\": \"normal\"\n}\n{\n  \"wo_id\": \"WO-24123\",\n  \"line\": 2,\n  \"product\": \"CAL-ASSY-FR-54\",\n  \"qty\": 360,\n  \"due_at\": \"2026-12-11T06:00:00+08:00\",\n  \"status\": \"planned\",\n  \"priority\": \"normal\"\n}",
    "system": "A",
    "tool": "list_work_orders",
@@ -127,7 +123,7 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01HH1sfhGsCCvdyu4pEK4szT",
+   "id": "toolu_01CXbx2NRQSNhFaBqn7VWNYH",
    "input": {},
    "ms": 19,
    "output": "{\n  \"lane_id\": \"LN-A2B-TRK\",\n  \"origin_plant\": \"A\",\n  \"destination_plant\": \"B\",\n  \"mode\": \"truck\",\n  \"transit_minutes\": 600,\n  \"departs\": \"Leaves plant A daily at 18:00\"\n}\n{\n  \"lane_id\": \"LN-B2A-TRK\",\n  \"origin_plant\": \"B\",\n  \"destination_plant\": \"A\",\n  \"mode\": \"truck\",\n  \"transit_minutes\": 540,\n  \"departs\": \"Leaves plant B at each plant B shipping cutoff\"\n}",
@@ -138,9 +134,9 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01JxYJc9LHZhcUcu3N5aGK5b",
+   "id": "toolu_019CzTfW37Su4awNmR46SEYR",
    "input": {},
-   "ms": 14,
+   "ms": 9,
    "output": "{\n  \"plant\": \"B\",\n  \"cutoffs\": [\n    {\n      \"dock\": \"ANNEX\",\n      \"cutoffLocal\": \"11:00\",\n      \"utcOffset\": \"+08:00\",\n      \"days\": \"MON-SAT\",\n      \"note\": \"Annex stock is shuttled out once a day at cutoff; nothing leaves after it\"\n    },\n    {\n      \"dock\": \"MAIN\",\n      \"cutoffLocal\": \"16:00\",\n      \"utcOffset\": \"+08:00\",\n      \"days\": \"MON-SAT\",\n      \"note\": \"Inter-plant truck leaves the main dock once a day at cutoff\"\n    }\n  ]\n}",
    "system": "B",
    "tool": "get_shipping_cutoffs",
@@ -149,11 +145,11 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01938tAHgkM6c61tkJrKvd7D",
+   "id": "toolu_011CpLFZD7uVfq4p7etRuEuU",
    "input": {
     "wo_id": "WO-24117"
    },
-   "ms": 11,
+   "ms": 10,
    "output": "{\n  \"work_order\": {\n    \"wo_id\": \"WO-24117\",\n    \"line\": 2,\n    \"product\": \"CAL-ASSY-FR-54\",\n    \"qty\": 480,\n    \"due_at\": \"2026-12-08T06:00:00+08:00\",\n    \"status\": \"released\",\n    \"priority\": \"critical\"\n  },\n  \"shortages\": [\n    {\n      \"part_no\": \"BRK-PIS-2210\",\n      \"rev_required\": \"C\",\n      \"required_ea\": 960,\n      \"allocated_ea\": 600,\n      \"short_ea\": 360,\n      \"critical_line\": 2\n    }\n  ]\n}",
    "system": "A",
    "tool": "get_work_order_shortages",
@@ -162,11 +158,11 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01B62pYW6J5Y9LjH8GLNx8Mk",
+   "id": "toolu_01HZeR9pPxneq7SRamQAxATJ",
    "input": {
     "part_no": "BRK-PIS-2210"
    },
-   "ms": 20,
+   "ms": 16,
    "output": "{\n  \"part_no\": \"BRK-PIS-2210\",\n  \"plant\": \"B\",\n  \"external_code\": \"KB-30588\",\n  \"external_uom\": \"BOX\",\n  \"ea_per_external\": 12,\n  \"rev_format\": \"REV-{rev}\",\n  \"status\": \"active\"\n}",
    "system": "A",
    "tool": "get_cross_references",
@@ -175,11 +171,11 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01FBBqZuqSEw7nDnPSZnyXov",
+   "id": "toolu_01KgKEGNRhTZ9635ufsFDR45",
    "input": {
     "part_no": "BRK-PIS-2210"
    },
-   "ms": 28,
+   "ms": 26,
    "output": "{\n  \"part_no\": \"BRK-PIS-2210\",\n  \"old_rev\": \"B\",\n  \"new_rev\": \"C\",\n  \"effective\": \"2026-09-15\",\n  \"rule\": \"Rev C may be used where rev B is required. Rev B may NOT be used where rev C is required.\"\n}",
    "system": "A",
    "tool": "get_revision_supersession_rules",
@@ -188,11 +184,11 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01RM5pkagdMKMerGkYjouiGK",
+   "id": "toolu_01H3mjGMWcBUTeq5Fg52eUqM",
    "input": {
     "part_no": "BRK-PIS-2210"
    },
-   "ms": 28,
+   "ms": 26,
    "output": "{\n  \"part_no\": \"BRK-PIS-2210\",\n  \"description\": \"Caliper piston, 54 mm, phenolic\",\n  \"current_rev\": \"C\",\n  \"uom\": \"EA\",\n  \"commodity\": \"piston\",\n  \"critical_line\": 2,\n  \"stock\": [\n    {\n      \"rev\": \"B\",\n      \"location\": \"A-RM-04\",\n      \"on_hand_ea\": 140\n    },\n    {\n      \"rev\": \"C\",\n      \"location\": \"A-RM-03\",\n      \"on_hand_ea\": 600\n    }\n  ]\n}",
    "system": "A",
    "tool": "get_part_with_stock",
@@ -201,11 +197,11 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01UPPgX4i9Y1qaFmkFQBecHQ",
+   "id": "toolu_01CRcotHJVFkpPzdaycyYbry",
    "input": {
     "code": "KB-30588"
    },
-   "ms": 20,
+   "ms": 21,
    "output": "{\n  \"itemCode\": \"KB-30588\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"totalBoxes\": 65,\n  \"lots\": [\n    {\n      \"lotNo\": \"L-2609-0177\",\n      \"rev\": \"REV-B\",\n      \"qtyBoxes\": 22,\n      \"rackBin\": \"R04-B10\",\n      \"dock\": \"MAIN\",\n      \"receivedOn\": \"2026-09-08\"\n    },\n    {\n      \"lotNo\": \"L-2611-0412\",\n      \"rev\": \"REV-C\",\n      \"qtyBoxes\": 15,\n      \"rackBin\": \"R04-B12\",\n      \"dock\": \"MAIN\",\n      \"receivedOn\": \"2026-11-02\"\n    },\n    {\n      \"lotNo\": \"L-2611-0588\",\n      \"rev\": \"REV-C\",\n      \"qtyBoxes\": 18,\n      \"rackBin\": \"R04-B13\",\n      \"dock\": \"MAIN\",\n      \"receivedOn\": \"2026-11-19\"\n    },\n    {\n      \"lotNo\": \"L-2612-0031\",\n      \"rev\": \"REV-C\",\n      \"qtyBoxes\": 10,\n      \"rackBin\": \"AX-02-07\",\n      \"dock\": \"ANNEX\",\n      \"receivedOn\": \"2026-12-02\"\n    }\n  ]\n}",
    "system": "B",
    "tool": "get_item_stock",
@@ -214,11 +210,11 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01Ap9cVbpQStJSL6rb6FX1Y1",
+   "id": "toolu_01TXxp4efkcAt6XCwo1inE53",
    "input": {
     "code": "KB-30588"
    },
-   "ms": 26,
+   "ms": 40,
    "output": "{\n  \"itemCode\": \"KB-30588\",\n  \"uom\": \"BX\",\n  \"reservations\": [\n    {\n      \"resNo\": \"RS-88301\",\n      \"lotNo\": \"L-2611-0588\",\n      \"qtyBoxes\": 3,\n      \"forOrder\": \"SO-B-71520\",\n      \"needDate\": \"2026-12-09\"\n    }\n  ]\n}",
    "system": "B",
    "tool": "get_item_reservations",
@@ -227,14 +223,25 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01WtzkZ1NEFDN8yhNoNhps4u",
+   "id": "toolu_019YwWXhWhcocM6u5HURuYjF",
    "input": {
     "code": "KB-30588"
    },
-   "ms": 27,
+   "ms": 40,
    "output": "{\n  \"itemCode\": \"KB-30588\",\n  \"holds\": [\n    {\n      \"holdNo\": \"QH-2612-004\",\n      \"lotNo\": \"L-2611-0412\",\n      \"status\": \"active\",\n      \"reason\": \"Piston bore finish out of tolerance on incoming sample\",\n      \"placedAt\": \"2026-12-07T09:30:00+08:00\",\n      \"placedBy\": \"qa-b2\",\n      \"releasedAt\": null\n    }\n  ]\n}",
    "system": "B",
    "tool": "get_item_quality_holds",
+   "turn": 3
+  },
+  {
+   "cut": true,
+   "error": false,
+   "id": "toolu_01F2L9pNmaB6HS1mxSU2cUTe",
+   "input": {},
+   "ms": 41,
+   "output": "{\n  \"itemCode\": \"KB-30417\",\n  \"description\": \"Caliper bracket, front, cast\",\n  \"family\": \"BRAKE-CAL\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-30588\",\n  \"description\": \"Piston 54mm phenolic\",\n  \"family\": \"BRAKE-CAL\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-30655\",\n  \"description\": \"Pad set, front, low-metallic\",\n  \"family\": \"BRAKE-PAD\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-30671\",\n  \"description\": \"Pad shim, front\",\n  \"family\": \"BRAKE-PAD\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-31102\",\n  \"description\": \"Piston seal 54mm EPDM\",\n  \"family\": \"BRAKE-SEAL\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-31150\",\n  \"description\": \"Guide pin boot\",\n  \"family\": \"BRAKE-SEAL\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-31215\",\n  \"description\": \"Guide pin, caliper\",\n  \"family\": \"BRAKE-CAL\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-31228\",\n  \"description\": \"Pad retaining clip\",\n  \"family\": \"BRAKE-PAD\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-31277\",\n  \"description\": \"Anti-rattle spring\",\n  \"family\": \"BRAKE-PAD\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-31940\",\n  \"description\": \"Bleed screw M10\",\n  \"family\": \"BRAKE-CAL\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-40210\",\n  \"description\": \"Rotor 300mm vented\",\n  \"family\": \"BRAKE-DSC\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-52009\",\n  \"description\": \"Wear sensor, front\",\n  \"family\": \"BRAKE-ELE\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-60114\",\n  \"description\": \"Drum 230mm\",\n  \"family\": \"BRAKE-DRM\",\n  \"uom\": \"BX\",\n  \"boxQty\": 4,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-60120\",\n  \"description\": \"Shoe set, rear drum\",\n  \"family\": \"BRAKE-DRM\",\n  \"uom\": \"BX\",\n  \"boxQty\": 6,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-60133\",\n  \"description\": \"Wheel cylinder 19mm\",\n  \"family\": \"BRAKE-DRM\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-60141\",\n  \"description\": \"Adjuster kit, rear drum\",\n  \"family\": \"BRAKE-DRM\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-61002\",\n  \"description\": \"Master cylinder 22mm\",\n  \"family\": \"BRAKE-HYD\",\n  \"uom\": \"BX\",\n  \"bo",
+   "system": "B",
+   "tool": "list_items",
    "turn": 3
   }
  ],
@@ -244,15 +251,15 @@
    "claude-opus-5-5"
   ],
   "ok": true,
-  "tool_calls": 10,
+  "tool_calls": 11,
   "usage": {
    "cache_creation_input_tokens": 0,
    "cache_read_input_tokens": 0,
-   "input_tokens": 38538,
-   "output_tokens": 4632
+   "input_tokens": 42558,
+   "output_tokens": 4240
   },
-  "usd": 0.246792,
-  "wall_s": 52.715
+  "usd": 0.255032,
+  "wall_s": 47.425
  },
  "expected": {
   "bins": [
@@ -284,26 +291,24 @@
   "bins": true,
   "covered_work_orders": true,
   "eta": true,
-  "excluded": false,
+  "excluded": true,
   "lots": true,
   "plant_b_code": true,
   "usable_qty_ea": true
  },
  "model": "claude-opus-5-5",
  "notes": {},
- "passed": false,
+ "passed": true,
  "provenance": {
-  "atoms": 9,
-  "pct": 88.89,
+  "atoms": 8,
+  "pct": 100.0,
   "traced": 8,
-  "untraced": [
-   "excluded[3]"
-  ]
+  "untraced": []
  },
  "question": "It is 2026-12-07 14:00 (+08:00) at plant A. The critical work order on line 2 due tomorrow at 06:00 is short of a part. Can plant B cover the shortage? How many units can we actually use (in EA), from which lots and bins, and when would they arrive at plant A?",
  "question_id": "Q4",
  "run": 7,
- "started": "2026-11-30T14:58:14.672+00:00",
+ "started": "2026-12-01T18:25:25.763+00:00",
  "tools": {
   "A": [
    "create_transfer_request",
@@ -322,5 +327,5 @@
    "list_items"
   ]
  },
- "trace": "runs/final-20261130T143455Z/ask-Q4-20261130T145811910644Z.jsonl"
+ "trace": "runs/final-20261201T180214Z/ask-Q4-20261201T182524420100Z.jsonl"
 }

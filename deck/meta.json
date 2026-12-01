@@ -28,11 +28,11 @@
   "links": []
  },
  {
-  "text": "Vibe-a-thon with 2nd Brain Labs · Track 3\nCombine both systems correctly\nMeasured against an independent oracle\n38 of 40\nruns pass: every field equals the oracle and every number is traced\n99.4 %\nmean provenance across Q1 to Q4\n0\nwrite calls in every run, final and ablation\n11 vs 19\ntools: selected endpoints against all endpoints, 33653 against 49267 input tokens per run\n\nSource: eval/results.md, generated from the run folders. Model claude-opus-5-5, USD 0.20 per question on average.",
+  "text": "Vibe-a-thon with 2nd Brain Labs · Track 3\nCombine both systems correctly\nMeasured against an independent oracle\n40 of 40\nruns pass: every field equals the oracle and every number is traced\n100.0 %\nmean provenance across Q1 to Q4\n0\nwrite calls in every run, final and ablation\n11 vs 19\ntools: selected endpoints against all endpoints, 34326 against 53191 input tokens per run\n\nSource: eval/results.md, generated from the run folders. Model claude-opus-5-5, USD 0.21 per question on average.",
   "links": []
  },
  {
-  "text": "Vibe-a-thon with 2nd Brain Labs · Track 3\nWhat it does not do\nHonest limits\nQ4, asked after the live update, passed 8 of 10. In both misses every number, lot, bin and time matched the oracle. The agent added a fourth \"left out\" entry for the 3 reserved boxes of a lot it was already using, and the oracle does not accept that entry. Both traces are in the viewer.\nBoth plants are small sample apps with fictional data: 40 parts at plant A and 25 items at plant B.\nPlant B was meant to be Flask; Synapse CLI 0.1.9 left Flask path segments as text, so plant B runs on FastAPI with its own conventions.\nAsking new questions needs your own Anthropic API key.",
+  "text": "Vibe-a-thon with 2nd Brain Labs · Track 3\nWhat it does not do\nHonest limits\nTen runs per question is a small sample. With the first system prompt, Q4 passed 8 of 10: in both misses every number, lot, bin and time matched the oracle, and the agent added a \"left out\" entry for the 3 reserved boxes of a lot it was already using. System prompt v2 says a lot in use is never left out, and Q4 then passed 10 of 10. The earlier runs stay in eval/results.md.\nBoth plants are small sample apps with fictional data: 40 parts at plant A and 25 items at plant B.\nPlant B was meant to be Flask; Synapse CLI 0.1.9 left Flask path segments as text, so plant B runs on FastAPI with its own conventions.\nAsking new questions needs your own Anthropic API key.",
   "links": []
  },
  {

@@ -96,6 +96,12 @@ def figures(final: Path, ablation: Path | None) -> dict:
            "final_failed": failed(f_rows),
            "texts": {q: " ".join(questions[q]["text"].split())
                      + (" (asked after the live update)" if questions[q].get("after_update") else "") for q in order}}
+    earlier = tomllib.loads((ROOT / "config" / "eval.toml").read_text(encoding="utf-8")).get("report", {})
+    if earlier.get("earlier") and (ROOT / earlier["earlier"]).resolve() != final.resolve():
+        e_sum, e_rows = load(ROOT / earlier["earlier"])
+        out["earlier"] = {"dir": Path(earlier["earlier"]).name, "title": earlier["earlier_title"],
+                          "note": earlier["earlier_note"], "rows": by_question(e_rows, order, model),
+                          "total": stats(e_rows, model), "failed": failed(e_rows)}
     if ablation:
         a_sum, a_rows = load(ablation)
         a_order = [q for q in order if any(r["question_id"] == q for r in a_rows)]
@@ -152,6 +158,15 @@ def results_md(fg: dict) -> str:
         for q, s in fg["ablation"].items():
             lines.append(f"| {q} | {s['main']} | {s['passed']} | {pct(s['passed'], s['main'])} | {s['tin']} "
                          f"| {s['writes']} |")
+    if "earlier" in fg:
+        e = fg["earlier"]
+        lines += ["", f"## {e['title']}", "", f"{e['note']} Folder: `runs/{e['dir']}/`.", "",
+                  "| Question | Runs | Passed | Pass rate | Provenance (mean) | Tool calls (mean) | Input tokens (mean) "
+                  "| Output tokens (mean) | USD (mean) | Wall time (median, s) | Write calls | Other models |",
+                  "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+        lines += [_row(q, s) for q, s in e["rows"].items()] + [_row("All", e["total"])]
+        if e["failed"]:
+            lines += ["", "Failed runs:", ""] + [f"- {x}" for x in e["failed"]]
     spent = f["usd_spent"] + (fg["ablation_summary"]["usd_spent"] if "ablation" in fg else 0)
     lines += ["", "## Cost and stops", "",
               (f"USD spent by these runs: {spent:.2f} (cap per evaluation: {f['usd_max']:.0f}). "

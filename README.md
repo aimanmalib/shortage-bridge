@@ -109,7 +109,7 @@ Each run writes its full trace, every tool call and result, to `runs/ask-<questi
 
 ## Live update
 
-During the demo, "plant B's team" ships a new endpoint that lists quality holds on lots. Nothing in the agent changes.
+During the demo, "plant B's team" ships a new endpoint that lists quality holds on lots. Nothing in the agent changes. The system prompt never names the new endpoint; see [`config/system_prompt.md`](config/system_prompt.md).
 
 ![Terminal recording: demo/live_update.sh applies the quality-holds patch, restarts plant B, runs synapse build --discover, reports plant B 4 to 5 tools with the same server path and client config hash, then the agent calls the new get_item_quality_holds tool and Q4 passes the oracle](docs/media/live.gif)
 
@@ -170,13 +170,13 @@ The plant sources are treated as existing software: after the servers were first
 
 From [`eval/results.md`](eval/results.md) (model `claude-opus-5-5`, N = 10 runs per question, every run scored by the oracle):
 
-- **Q1**: 10 of 10 passed (100 %), provenance 100.0 %, median 32.9 s, USD 0.18 per run.
-- **Q2**: 10 of 10 passed (100 %), provenance 100.0 %, median 51.9 s, USD 0.25 per run.
-- **Q3**: 10 of 10 passed (100 %), provenance 100.0 %, median 31.4 s, USD 0.17 per run.
-- **Q4**: 8 of 10 passed (80 %), provenance 97.8 %, median 31.3 s, USD 0.19 per run.
-- **All questions**: 38 of 40 passed (95 %); 0 calls to an endpoint that writes.
+- **Q1**: 10 of 10 passed (100 %), provenance 100.0 %, median 30.7 s, USD 0.17 per run.
+- **Q2**: 10 of 10 passed (100 %), provenance 100.0 %, median 45.4 s, USD 0.25 per run.
+- **Q3**: 10 of 10 passed (100 %), provenance 100.0 %, median 29.6 s, USD 0.18 per run.
+- **Q4**: 10 of 10 passed (100 %), provenance 100.0 %, median 47.2 s, USD 0.24 per run.
+- **All questions**: 40 of 40 passed (100 %); 0 calls to an endpoint that writes.
 - **Live update**: plant B went from 4 to 5 tools with the same server file and client config.
-- **All endpoints instead of the selected ones** (Q1, Q2, Q3): 15 of 15 passed (100 %) against 30 of 30 (100 %), 49267 input tokens per run against 33653, 0 write calls against 0.
+- **All endpoints instead of the selected ones** (Q1, Q2, Q3): 30 of 30 passed (100 %) against 30 of 30 (100 %), 53191 input tokens per run against 34326, 0 write calls against 0.
 
 <!-- numbers:end -->
 
@@ -207,7 +207,7 @@ More in [`SECURITY.md`](SECURITY.md).
 
 ## Limits
 
-- Q4, asked after the live update, passed 8 of 10. In both misses every number, lot, bin and time matched the oracle. The agent added a fourth "left out" entry for the 3 reserved boxes of a lot it was already using, and the oracle does not accept that entry. Both traces are in the viewer.
+- Ten runs per question is a small sample. With the first system prompt, Q4 passed 8 of 10: in both misses every number, lot, bin and time matched the oracle, and the agent added a "left out" entry for the 3 reserved boxes of a lot it was already using. System prompt v2 says a lot in use is never left out, and Q4 then passed 10 of 10 ([D22](docs/02-DECISIONS.md)). The earlier runs stay in `eval/results.md` and `runs/`.
 - Both plants are small sample apps with fictional data: 40 parts at plant A and 25 items at plant B. The point is
   the shape of the problem, not the scale.
 - Plant B was meant to be Flask. Synapse CLI 0.1.9 found its routes but left Flask's `<code>` path segments in the URL as

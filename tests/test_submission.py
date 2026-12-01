@@ -35,9 +35,12 @@ def test_every_number_in_the_submission_is_measured():
 
 
 def test_a_wrong_count_in_the_submission_is_caught():
-    bad = SUBMISSION.read_text(encoding="utf-8").replace("38 of 40", "39 of 40")
+    text = SUBMISSION.read_text(encoding="utf-8")
+    part, whole = re.search(r"(\d+) of (\d+)", text).groups()
+    wrong = f"{int(part) - 1} of {whole}"
+    bad = text.replace(f"{part} of {whole}", wrong, 1)
     results = (ROOT / "eval" / "results.md").read_text(encoding="utf-8")
-    assert ("39 of 40" in bad) and unmatched_counts(lines(bad), results)
+    assert wrong in bad and wrong not in results and unmatched_counts(lines(bad), results)
 
 
 def test_fields_follow_the_house_template_and_only_known_slots_remain():

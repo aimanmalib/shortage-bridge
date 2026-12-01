@@ -1,0 +1,77 @@
+{
+  "label": "final",
+  "stamp": "20261201T180214Z",
+  "ablation": false,
+  "tool_counts": {
+    "before": {
+      "A": 7,
+      "B": 4
+    },
+    "after": {
+      "A": 7,
+      "B": 5
+    }
+  },
+  "questions": {
+    "Q1": {
+      "planned": 10,
+      "done": 10,
+      "passed": 10,
+      "runs_primary_model": 10,
+      "correct": 10,
+      "provenance_pct_mean": 100.0,
+      "usd_mean": 0.171,
+      "tokens_in_mean": 29807,
+      "tokens_out_mean": 2591,
+      "wall_s_median": 30.7,
+      "write_calls": 0,
+      "other_models": {}
+    },
+    "Q2": {
+      "planned": 10,
+      "done": 10,
+      "passed": 10,
+      "runs_primary_model": 10,
+      "correct": 10,
+      "provenance_pct_mean": 100.0,
+      "usd_mean": 0.2549,
+      "tokens_in_mean": 40410,
+      "tokens_out_mean": 4663,
+      "wall_s_median": 45.4,
+      "write_calls": 0,
+      "other_models": {}
+    },
+    "Q3": {
+      "planned": 10,
+      "done": 10,
+      "passed": 10,
+      "runs_primary_model": 10,
+      "correct": 10,
+      "provenance_pct_mean": 100.0,
+      "usd_mean": 0.1847,
+      "tokens_in_mean": 32762,
+      "tokens_out_mean": 2683,
+      "wall_s_median": 29.6,
+      "write_calls": 0,
+      "other_models": {}
+    },
+    "Q4": {
+      "planned": 10,
+      "done": 10,
+      "passed": 10,
+      "runs_primary_model": 10,
+      "correct": 10,
+      "provenance_pct_mean": 100.0,
+      "usd_mean": 0.238,
+      "tokens_in_mean": 40696,
+      "tokens_out_mean": 3760,
+      "wall_s_median": 47.2,
+      "write_calls": 0,
+      "other_models": {}
+    }
+  },
+  "usd_spent": 8.4864,
+  "usd_max": 40.0,
+  "stopped_by_budget": false,
+  "runs": 40
+}

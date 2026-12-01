@@ -89,3 +89,11 @@ def test_repository_readme_quotes_only_results_md():
 
 def test_committed_results_match_the_recorded_runs():
     assert report.main(["--check"]) == 0
+
+
+def test_earlier_configuration_is_shown_apart_from_the_final_one():
+    """D22: the v1 evaluation stays visible, generated from its own folder, after the final figures."""
+    text = (ROOT / "eval" / "results.md").read_text(encoding="utf-8")
+    final_at, earlier_at = text.index("## Final configuration"), text.index("## Earlier configuration")
+    assert final_at < earlier_at
+    assert "runs/final-20261130T143455Z/" in text[earlier_at:]

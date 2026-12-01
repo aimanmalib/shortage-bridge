@@ -387,3 +387,27 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
 - The deck PDF, the submission kit and the house submission sheet were rebuilt from their sources after the change.
 - `tests/test_honest_text.py` fails if the old sentences come back or the field notes or post section go missing.
 - Rollback: revert the commit; the generators rebuild the deck and kit from the reverted sources.
+
+## D22: System prompt v2 (J3)
+
+- The two failed Q4 runs of the first evaluation (`runs/final-20261130T143455Z/`, runs 4 and 7) listed the 3 reserved
+  boxes of lot L-2611-0588 under `excluded` while using that lot. The prompt also named quality holds twice, which is
+  the endpoint the live update adds, so it knew about a tool before Synapse discovered it.
+- System prompt v2 changes only `config/system_prompt.md` and the `excluded` description in `agent/schema.py`: usable
+  stock is stock "not reported as unavailable by any tool" (no mention of holds), and `excluded` lists only whole lots
+  that contribute nothing; a lot in use is never listed there. `eval/oracle.py`, `eval/score.py` and
+  `eval/questions.toml` are unchanged (questions version 1).
+- Rule set before the run: install v2 only if it passes at least 38 of 40 and Q4 at least 9 of 10, measured at the
+  commit that holds v2 (`8ee22da`). Otherwise try a schema-only variant once, and keep v1 if that fails too.
+- Measured, N = 10 per question, same model and budget cap: v1 passed 38 of 40 (Q4 8 of 10); v2 passed 40 of 40
+  (Q4 10 of 10) for USD 8.49. v2 is installed; the schema-only variant was not needed. The ablation was run again with
+  v2 so every figure comes from the same prompt, at N = 10 per question instead of 5 (the harness default; 30 of 30,
+  USD 8.56). Both evaluations together cost USD 17.05, under the cap of 40 each.
+- The hand-written texts that quote figures (README "Limits", `docs/submission.md`, deck slides 6 and 7) were updated
+  to the new `eval/results.md`; the limit now states the v1 result and that ten runs per question is a small sample.
+- The v2 folder was written as `runs/v2trial-*` (so a failed trial could not become the newest `final-*`) and renamed
+  to `runs/final-20261201T180214Z/` with its paths rewritten after it met the rule. `eval/results.md` keeps the v1
+  table in a generated "Earlier configuration" section from `config/eval.toml [report]`.
+- The demo video v1 still says the v1 figures; video v2 (J6) is recorded from the new `eval/results.md`.
+- Rollback: revert the J3 commits; set `[report] earlier = ""` and point the report at the v1 folders with
+  `python -m eval.report --final runs/final-20261130T143455Z --ablation runs/ablation-20261130T150044Z`.

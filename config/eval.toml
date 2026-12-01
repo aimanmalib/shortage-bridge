@@ -8,3 +8,9 @@ usd_max = 40.0
 [ablation]
 # Questions used for the "all endpoints" ablation (run against a temporary DB copy that is deleted afterwards).
 questions = ["Q1", "Q2", "Q3"]
+
+[report]
+# An earlier evaluation shown apart in eval/results.md for comparison (docs/02-DECISIONS.md D22). "" = none.
+earlier = "runs/final-20261130T143455Z"
+earlier_title = "Earlier configuration: system prompt v1"
+earlier_note = "The same questions and oracle before system prompt v2 (D22). The figures above replace these; the traces stay in the folder."

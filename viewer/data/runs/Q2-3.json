@@ -11,128 +11,100 @@
   "evidence": [
    {
     "field": "plant_b_code",
-    "tool_call_id": "toolu_01GVwwTFMPUc5DGXNHhaWWeJ"
+    "tool_call_id": "toolu_01LJFZbtwHuL1mrDeuq7GTW7"
    },
    {
     "field": "plant_b_code",
-    "tool_call_id": "toolu_01LyQGqZ8ap5HNxFuQmnaGoM"
+    "tool_call_id": "toolu_018tDoZuEbssWE917mnjSQZ1"
    },
    {
     "field": "usable_qty_ea",
-    "tool_call_id": "toolu_01LyQGqZ8ap5HNxFuQmnaGoM"
+    "tool_call_id": "toolu_018tDoZuEbssWE917mnjSQZ1"
    },
    {
     "field": "usable_qty_ea",
-    "tool_call_id": "toolu_01FpeZRRxJeVxHa1RMhJoeT1"
+    "tool_call_id": "toolu_01P5FTZQLk7ADWkc8q5tbSWq"
    },
    {
     "field": "usable_qty_ea",
-    "tool_call_id": "toolu_01GVwwTFMPUc5DGXNHhaWWeJ"
+    "tool_call_id": "toolu_01XGEXix5giBJFTMP4uHbjCk"
    },
    {
     "field": "lots[0]",
-    "tool_call_id": "toolu_01LyQGqZ8ap5HNxFuQmnaGoM"
+    "tool_call_id": "toolu_018tDoZuEbssWE917mnjSQZ1"
    },
    {
     "field": "lots[1]",
-    "tool_call_id": "toolu_01LyQGqZ8ap5HNxFuQmnaGoM"
+    "tool_call_id": "toolu_018tDoZuEbssWE917mnjSQZ1"
    },
    {
     "field": "lots[1]",
-    "tool_call_id": "toolu_01FpeZRRxJeVxHa1RMhJoeT1"
+    "tool_call_id": "toolu_01P5FTZQLk7ADWkc8q5tbSWq"
    },
    {
     "field": "bins[0]",
-    "tool_call_id": "toolu_01LyQGqZ8ap5HNxFuQmnaGoM"
+    "tool_call_id": "toolu_018tDoZuEbssWE917mnjSQZ1"
    },
    {
     "field": "bins[1]",
-    "tool_call_id": "toolu_01LyQGqZ8ap5HNxFuQmnaGoM"
+    "tool_call_id": "toolu_018tDoZuEbssWE917mnjSQZ1"
    },
    {
     "field": "eta",
-    "tool_call_id": "toolu_01K7NfAKPiBrmeagVbT5KwqU"
+    "tool_call_id": "toolu_01WpjV5XQaYULxYyaXTZ9VKB"
    },
    {
     "field": "eta",
-    "tool_call_id": "toolu_01VXCu78VXaACocsq1yS1GyY"
+    "tool_call_id": "toolu_01Ke4NiYQznsp9v2BAvtZx14"
    },
    {
     "field": "excluded[0].lot",
-    "tool_call_id": "toolu_01LyQGqZ8ap5HNxFuQmnaGoM"
+    "tool_call_id": "toolu_018tDoZuEbssWE917mnjSQZ1"
    },
    {
     "field": "excluded[0].reason",
-    "tool_call_id": "toolu_01H6ZDdausWE7LPosbb5Dat9"
+    "tool_call_id": "toolu_01XGEXix5giBJFTMP4uHbjCk"
    },
    {
     "field": "excluded[1].lot",
-    "tool_call_id": "toolu_01LyQGqZ8ap5HNxFuQmnaGoM"
+    "tool_call_id": "toolu_018tDoZuEbssWE917mnjSQZ1"
    },
    {
     "field": "excluded[1].reason",
-    "tool_call_id": "toolu_01K7NfAKPiBrmeagVbT5KwqU"
+    "tool_call_id": "toolu_01WpjV5XQaYULxYyaXTZ9VKB"
    },
    {
     "field": "excluded[1].reason",
-    "tool_call_id": "toolu_01VXCu78VXaACocsq1yS1GyY"
+    "tool_call_id": "toolu_01Ke4NiYQznsp9v2BAvtZx14"
+   },
+   {
+    "field": "excluded[1].reason",
+    "tool_call_id": "toolu_01TfcwUAf2gtmhpkTg3FBmVN"
    },
    {
     "field": "covered_work_orders[0]",
-    "tool_call_id": "toolu_01DQsbpuATrTFet7wPCjhKsv"
+    "tool_call_id": "toolu_01TfcwUAf2gtmhpkTg3FBmVN"
    },
    {
-    "field": "narrative.WO-24118 shortage",
-    "tool_call_id": "toolu_01QdiT9e7CF3RTp6QuovSTBK"
-   },
-   {
-    "field": "narrative.KB-30417 stock",
-    "tool_call_id": "toolu_019mufVVjiQ1jHNwB1piSxcv"
-   },
-   {
-    "field": "narrative.BRK-CAL-1042 rule",
-    "tool_call_id": "toolu_01LaNs2oMs5Dwip52DHYqSzL"
-   },
-   {
-    "field": "narrative.KB-29871 stock",
-    "tool_call_id": "toolu_01N96K7F2BtZtocVSZyR81yg"
-   },
-   {
-    "field": "narrative.WO-24120 shortage",
-    "tool_call_id": "toolu_01EowWU9xyh9UZLUjUPrxuY9"
-   },
-   {
-    "field": "narrative.KB-31102 stock",
-    "tool_call_id": "toolu_01Qn13veMbR1XwVJUL6YzF5H"
-   },
-   {
-    "field": "narrative.KB-31102 reservation",
-    "tool_call_id": "toolu_01SecQte64EcYMbqKh3g3LqY"
-   },
-   {
-    "field": "narrative.WO-24121 shortage",
-    "tool_call_id": "toolu_01FpgtRv6MPEAyBbmKFrxnTR"
-   },
-   {
-    "field": "narrative.BRK-HOS-6620 no cross-ref",
-    "tool_call_id": "toolu_01V2kLaYyTwQYkk8CZiSsJMM"
+    "field": "covered_work_orders[0]",
+    "tool_call_id": "toolu_01Pf36J3rUfJ1a4hWdDk6DLp"
    }
   ],
   "excluded": [
    {
     "lot": "L-2609-0177",
-    "reason": "REV-B; rule says rev B may NOT be used where rev C is required (WO-24117 needs rev C)"
+    "reason": "REV-B; rev B may not be used where rev C is required"
    },
    {
     "lot": "L-2612-0031",
-    "reason": "On ANNEX dock: today's 11:00 cutoff has passed, next shuttle 2026-12-08 11:00 + 540 min arrives 2026-12-08 20:00, after WO-24117 due 06:00"
+    "reason": "ANNEX dock: today's 11:00 cutoff has passed, so the next shuttle leaves 2026-12-08 11:00 and arrives 2026-12-08T20:00+08:00, after WO-24117 is due at 06:00"
    }
   ],
   "lots": [
    "L-2611-0412",
    "L-2611-0588"
   ],
-  "narrative": "Short within 72h: WO-24117 (BRK-PIS-2210 rev C, 360 EA), WO-24118 (BRK-CAL-1042 rev B, 240 EA), WO-24120 (BRK-SEA-3305 rev A, 200 EA), WO-24121 (BRK-HOS-6620, 180 EA). Only WO-24117 is fully covered: KB-30588 REV-C lots L-2611-0412 (15 box) + L-2611-0588 (18 less 3 reserved) = 30 boxes × 12 = 360 EA, shipping on today's 16:00 MAIN truck, arriving 2026-12-08 01:00 (+08:00). WO-24118: only 10 REV-B boxes (120 EA) of KB-30417; REV-A not allowed. WO-24120: KB-31102 REV-B 16 unreserved boxes = 192 EA, falls short of 200. WO-24121: no plant B cross-reference exists.",
+  "narrative": "Four orders due by 2026-12-10 14:00 are short. WO-24117 needs 360 EA of BRK-PIS-2210 rev C. Plant B has 360 EA: KB-30588 lot L-2611-0412 (15 boxes) plus L-2611-0588 (15 of its 18 boxes; 3 are reserved), at 12 EA per box. It can leave on today's 16:00 MAIN truck and arrive 2026-12-08 01:00, before the 06:00 due time. That covers WO-24117 in full. WO-24118 needs 240 EA of BRK-CAL-1042 rev B, but KB-30417 rev B has only 120 EA. WO-24120 needs 200 EA of BRK-SEA-3305, but KB-31102 has only 192 EA after reservations. WO-24121 (BRK-HOS-6620, 180 EA) has no plant B cross-reference, so it can't be checked.",
   "plant_b_code": "KB-30588",
   "usable_qty_ea": 360
  },
@@ -140,9 +112,9 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01MZYxfdzF6bc5enk668K25g",
+   "id": "toolu_01Pf36J3rUfJ1a4hWdDk6DLp",
    "input": {},
-   "ms": 25,
+   "ms": 20,
    "output": "{\n  \"wo_id\": \"WO-24109\",\n  \"line\": 2,\n  \"product\": \"CAL-ASSY-FR-54\",\n  \"qty\": 300,\n  \"due_at\": \"2026-12-04T06:00:00+08:00\",\n  \"status\": \"closed\",\n  \"priority\": \"normal\"\n}\n{\n  \"wo_id\": \"WO-24117\",\n  \"line\": 2,\n  \"product\": \"CAL-ASSY-FR-54\",\n  \"qty\": 480,\n  \"due_at\": \"2026-12-08T06:00:00+08:00\",\n  \"status\": \"released\",\n  \"priority\": \"critical\"\n}\n{\n  \"wo_id\": \"WO-24118\",\n  \"line\": 2,\n  \"product\": \"CAL-ASSY-FR-54\",\n  \"qty\": 240,\n  \"due_at\": \"2026-12-08T14:00:00+08:00\",\n  \"status\": \"released\",\n  \"priority\": \"normal\"\n}\n{\n  \"wo_id\": \"WO-24119\",\n  \"line\": 1,\n  \"product\": \"PAD-KIT-FR\",\n  \"qty\": 600,\n  \"due_at\": \"2026-12-08T22:00:00+08:00\",\n  \"status\": \"released\",\n  \"priority\": \"normal\"\n}\n{\n  \"wo_id\": \"WO-24120\",\n  \"line\": 2,\n  \"product\": \"SEAL-SVC-54\",\n  \"qty\": 400,\n  \"due_at\": \"2026-12-09T06:00:00+08:00\",\n  \"status\": \"released\",\n  \"priority\": \"normal\"\n}\n{\n  \"wo_id\": \"WO-24121\",\n  \"line\": 3,\n  \"product\": \"HOSE-KIT-F\",\n  \"qty\": 300,\n  \"due_at\": \"2026-12-09T18:00:00+08:00\",\n  \"status\": \"planned\",\n  \"priority\": \"normal\"\n}\n{\n  \"wo_id\": \"WO-24122\",\n  \"line\": 1,\n  \"product\": \"DISC-PAIR-300\",\n  \"qty\": 150,\n  \"due_at\": \"2026-12-10T10:00:00+08:00\",\n  \"status\": \"planned\",\n  \"priority\": \"normal\"\n}\n{\n  \"wo_id\": \"WO-24123\",\n  \"line\": 2,\n  \"product\": \"CAL-ASSY-FR-54\",\n  \"qty\": 360,\n  \"due_at\": \"2026-12-11T06:00:00+08:00\",\n  \"status\": \"planned\",\n  \"priority\": \"normal\"\n}",
    "system": "A",
    "tool": "list_work_orders",
@@ -151,9 +123,9 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01VXCu78VXaACocsq1yS1GyY",
+   "id": "toolu_01Ke4NiYQznsp9v2BAvtZx14",
    "input": {},
-   "ms": 25,
+   "ms": 21,
    "output": "{\n  \"lane_id\": \"LN-A2B-TRK\",\n  \"origin_plant\": \"A\",\n  \"destination_plant\": \"B\",\n  \"mode\": \"truck\",\n  \"transit_minutes\": 600,\n  \"departs\": \"Leaves plant A daily at 18:00\"\n}\n{\n  \"lane_id\": \"LN-B2A-TRK\",\n  \"origin_plant\": \"B\",\n  \"destination_plant\": \"A\",\n  \"mode\": \"truck\",\n  \"transit_minutes\": 540,\n  \"departs\": \"Leaves plant B at each plant B shipping cutoff\"\n}",
    "system": "A",
    "tool": "list_transport_lanes",
@@ -162,9 +134,9 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01K7NfAKPiBrmeagVbT5KwqU",
+   "id": "toolu_01WpjV5XQaYULxYyaXTZ9VKB",
    "input": {},
-   "ms": 13,
+   "ms": 14,
    "output": "{\n  \"plant\": \"B\",\n  \"cutoffs\": [\n    {\n      \"dock\": \"ANNEX\",\n      \"cutoffLocal\": \"11:00\",\n      \"utcOffset\": \"+08:00\",\n      \"days\": \"MON-SAT\",\n      \"note\": \"Annex stock is shuttled out once a day at cutoff; nothing leaves after it\"\n    },\n    {\n      \"dock\": \"MAIN\",\n      \"cutoffLocal\": \"16:00\",\n      \"utcOffset\": \"+08:00\",\n      \"days\": \"MON-SAT\",\n      \"note\": \"Inter-plant truck leaves the main dock once a day at cutoff\"\n    }\n  ]\n}",
    "system": "B",
    "tool": "get_shipping_cutoffs",
@@ -173,11 +145,11 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01DQsbpuATrTFet7wPCjhKsv",
+   "id": "toolu_01TfcwUAf2gtmhpkTg3FBmVN",
    "input": {
     "wo_id": "WO-24117"
    },
-   "ms": 19,
+   "ms": 95,
    "output": "{\n  \"work_order\": {\n    \"wo_id\": \"WO-24117\",\n    \"line\": 2,\n    \"product\": \"CAL-ASSY-FR-54\",\n    \"qty\": 480,\n    \"due_at\": \"2026-12-08T06:00:00+08:00\",\n    \"status\": \"released\",\n    \"priority\": \"critical\"\n  },\n  \"shortages\": [\n    {\n      \"part_no\": \"BRK-PIS-2210\",\n      \"rev_required\": \"C\",\n      \"required_ea\": 960,\n      \"allocated_ea\": 600,\n      \"short_ea\": 360,\n      \"critical_line\": 2\n    }\n  ]\n}",
    "system": "A",
    "tool": "get_work_order_shortages",
@@ -186,11 +158,11 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01QdiT9e7CF3RTp6QuovSTBK",
+   "id": "toolu_014QJpg8tA5xyNe6TPkDaPHB",
    "input": {
     "wo_id": "WO-24118"
    },
-   "ms": 35,
+   "ms": 129,
    "output": "{\n  \"work_order\": {\n    \"wo_id\": \"WO-24118\",\n    \"line\": 2,\n    \"product\": \"CAL-ASSY-FR-54\",\n    \"qty\": 240,\n    \"due_at\": \"2026-12-08T14:00:00+08:00\",\n    \"status\": \"released\",\n    \"priority\": \"normal\"\n  },\n  \"shortages\": [\n    {\n      \"part_no\": \"BRK-CAL-1042\",\n      \"rev_required\": \"B\",\n      \"required_ea\": 240,\n      \"allocated_ea\": 0,\n      \"short_ea\": 240,\n      \"critical_line\": 2\n    }\n  ]\n}",
    "system": "A",
    "tool": "get_work_order_shortages",
@@ -199,11 +171,11 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01AGg9t7MHznnHCkriA5PMLo",
+   "id": "toolu_01F6FGci3TGMwBZ4ZuwqddEG",
    "input": {
     "wo_id": "WO-24119"
    },
-   "ms": 48,
+   "ms": 305,
    "output": "{\n  \"work_order\": {\n    \"wo_id\": \"WO-24119\",\n    \"line\": 1,\n    \"product\": \"PAD-KIT-FR\",\n    \"qty\": 600,\n    \"due_at\": \"2026-12-08T22:00:00+08:00\",\n    \"status\": \"released\",\n    \"priority\": \"normal\"\n  },\n  \"shortages\": []\n}",
    "system": "A",
    "tool": "get_work_order_shortages",
@@ -212,11 +184,11 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01EowWU9xyh9UZLUjUPrxuY9",
+   "id": "toolu_01QjyxMzruyffjHvK5cvtZnR",
    "input": {
     "wo_id": "WO-24120"
    },
-   "ms": 48,
+   "ms": 306,
    "output": "{\n  \"work_order\": {\n    \"wo_id\": \"WO-24120\",\n    \"line\": 2,\n    \"product\": \"SEAL-SVC-54\",\n    \"qty\": 400,\n    \"due_at\": \"2026-12-09T06:00:00+08:00\",\n    \"status\": \"released\",\n    \"priority\": \"normal\"\n  },\n  \"shortages\": [\n    {\n      \"part_no\": \"BRK-SEA-3305\",\n      \"rev_required\": \"A\",\n      \"required_ea\": 400,\n      \"allocated_ea\": 200,\n      \"short_ea\": 200,\n      \"critical_line\": 2\n    }\n  ]\n}",
    "system": "A",
    "tool": "get_work_order_shortages",
@@ -225,11 +197,11 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01FpgtRv6MPEAyBbmKFrxnTR",
+   "id": "toolu_01HhBjTqoegrFbnhWHjs88K8",
    "input": {
     "wo_id": "WO-24121"
    },
-   "ms": 50,
+   "ms": 308,
    "output": "{\n  \"work_order\": {\n    \"wo_id\": \"WO-24121\",\n    \"line\": 3,\n    \"product\": \"HOSE-KIT-F\",\n    \"qty\": 300,\n    \"due_at\": \"2026-12-09T18:00:00+08:00\",\n    \"status\": \"planned\",\n    \"priority\": \"normal\"\n  },\n  \"shortages\": [\n    {\n      \"part_no\": \"BRK-HOS-6620\",\n      \"rev_required\": \"A\",\n      \"required_ea\": 600,\n      \"allocated_ea\": 420,\n      \"short_ea\": 180,\n      \"critical_line\": null\n    }\n  ]\n}",
    "system": "A",
    "tool": "get_work_order_shortages",
@@ -238,11 +210,11 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01Q5G6LVqcD1hQjA3oCLeJ5q",
+   "id": "toolu_018SW9bHeCgu3ERh39Pq9pVh",
    "input": {
     "wo_id": "WO-24122"
    },
-   "ms": 50,
+   "ms": 311,
    "output": "{\n  \"work_order\": {\n    \"wo_id\": \"WO-24122\",\n    \"line\": 1,\n    \"product\": \"DISC-PAIR-300\",\n    \"qty\": 150,\n    \"due_at\": \"2026-12-10T10:00:00+08:00\",\n    \"status\": \"planned\",\n    \"priority\": \"normal\"\n  },\n  \"shortages\": []\n}",
    "system": "A",
    "tool": "get_work_order_shortages",
@@ -251,11 +223,11 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01GVwwTFMPUc5DGXNHhaWWeJ",
+   "id": "toolu_01LJFZbtwHuL1mrDeuq7GTW7",
    "input": {
     "part_no": "BRK-PIS-2210"
    },
-   "ms": 28,
+   "ms": 122,
    "output": "{\n  \"part_no\": \"BRK-PIS-2210\",\n  \"plant\": \"B\",\n  \"external_code\": \"KB-30588\",\n  \"external_uom\": \"BOX\",\n  \"ea_per_external\": 12,\n  \"rev_format\": \"REV-{rev}\",\n  \"status\": \"active\"\n}",
    "system": "A",
    "tool": "get_cross_references",
@@ -264,11 +236,11 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_018mFQtMABYnfYhLCn8eZMHi",
+   "id": "toolu_01RJMN4YUTnFoM6xM7vmsxNA",
    "input": {
     "part_no": "BRK-CAL-1042"
    },
-   "ms": 100,
+   "ms": 190,
    "output": "{\n  \"part_no\": \"BRK-CAL-1042\",\n  \"plant\": \"B\",\n  \"external_code\": \"KB-30417\",\n  \"external_uom\": \"BOX\",\n  \"ea_per_external\": 12,\n  \"rev_format\": \"REV-{rev}\",\n  \"status\": \"active\"\n}\n{\n  \"part_no\": \"BRK-CAL-1042\",\n  \"plant\": \"B\",\n  \"external_code\": \"KB-29871\",\n  \"external_uom\": \"BOX\",\n  \"ea_per_external\": 12,\n  \"rev_format\": \"REV-{rev}\",\n  \"status\": \"obsolete\"\n}",
    "system": "A",
    "tool": "get_cross_references",
@@ -277,11 +249,11 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01HdNrfKDJQbM2Qg1cNPgY8S",
+   "id": "toolu_012G4hN9SfbtBtPHPLchxt65",
    "input": {
     "part_no": "BRK-SEA-3305"
    },
-   "ms": 194,
+   "ms": 222,
    "output": "{\n  \"part_no\": \"BRK-SEA-3305\",\n  \"plant\": \"B\",\n  \"external_code\": \"KB-31102\",\n  \"external_uom\": \"BOX\",\n  \"ea_per_external\": 12,\n  \"rev_format\": \"REV-{rev}\",\n  \"status\": \"active\"\n}",
    "system": "A",
    "tool": "get_cross_references",
@@ -290,11 +262,11 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01V2kLaYyTwQYkk8CZiSsJMM",
+   "id": "toolu_01PrihaatZ1wxxAArwCFmzt2",
    "input": {
     "part_no": "BRK-HOS-6620"
    },
-   "ms": 218,
+   "ms": 293,
    "output": "",
    "system": "A",
    "tool": "get_cross_references",
@@ -303,11 +275,11 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01H6ZDdausWE7LPosbb5Dat9",
+   "id": "toolu_01XGEXix5giBJFTMP4uHbjCk",
    "input": {
     "part_no": "BRK-PIS-2210"
    },
-   "ms": 220,
+   "ms": 294,
    "output": "{\n  \"part_no\": \"BRK-PIS-2210\",\n  \"old_rev\": \"B\",\n  \"new_rev\": \"C\",\n  \"effective\": \"2026-09-15\",\n  \"rule\": \"Rev C may be used where rev B is required. Rev B may NOT be used where rev C is required.\"\n}",
    "system": "A",
    "tool": "get_revision_supersession_rules",
@@ -316,11 +288,11 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01LaNs2oMs5Dwip52DHYqSzL",
+   "id": "toolu_01UvHj5GQVJpcVc9LoPn8pXF",
    "input": {
     "part_no": "BRK-CAL-1042"
    },
-   "ms": 221,
+   "ms": 294,
    "output": "{\n  \"part_no\": \"BRK-CAL-1042\",\n  \"old_rev\": \"A\",\n  \"new_rev\": \"B\",\n  \"effective\": \"2026-06-01\",\n  \"rule\": \"Rev B may be used where rev A is required. Rev A may NOT be used where rev B is required.\"\n}",
    "system": "A",
    "tool": "get_revision_supersession_rules",
@@ -329,11 +301,11 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01K3qWChKuCCz4ifZDr9ynwv",
+   "id": "toolu_0156e98Y75fZKAqqtK5BttZg",
    "input": {
     "part_no": "BRK-SEA-3305"
    },
-   "ms": 221,
+   "ms": 296,
    "output": "{\n  \"part_no\": \"BRK-SEA-3305\",\n  \"old_rev\": \"A\",\n  \"new_rev\": \"B\",\n  \"effective\": \"2026-03-01\",\n  \"rule\": \"Rev B may be used where rev A is required. Rev A may NOT be used where rev B is required.\"\n}",
    "system": "A",
    "tool": "get_revision_supersession_rules",
@@ -342,11 +314,11 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01THkq9SNMmUHNNLRUU6p81m",
+   "id": "toolu_01EgF1TbGoZuYbrHhayr8sCX",
    "input": {
     "part_no": "BRK-HOS-6620"
    },
-   "ms": 222,
+   "ms": 296,
    "output": "",
    "system": "A",
    "tool": "get_revision_supersession_rules",
@@ -355,11 +327,11 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01LyQGqZ8ap5HNxFuQmnaGoM",
+   "id": "toolu_018tDoZuEbssWE917mnjSQZ1",
    "input": {
     "code": "KB-30588"
    },
-   "ms": 31,
+   "ms": 17,
    "output": "{\n  \"itemCode\": \"KB-30588\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"totalBoxes\": 65,\n  \"lots\": [\n    {\n      \"lotNo\": \"L-2609-0177\",\n      \"rev\": \"REV-B\",\n      \"qtyBoxes\": 22,\n      \"rackBin\": \"R04-B10\",\n      \"dock\": \"MAIN\",\n      \"receivedOn\": \"2026-09-08\"\n    },\n    {\n      \"lotNo\": \"L-2611-0412\",\n      \"rev\": \"REV-C\",\n      \"qtyBoxes\": 15,\n      \"rackBin\": \"R04-B12\",\n      \"dock\": \"MAIN\",\n      \"receivedOn\": \"2026-11-02\"\n    },\n    {\n      \"lotNo\": \"L-2611-0588\",\n      \"rev\": \"REV-C\",\n      \"qtyBoxes\": 18,\n      \"rackBin\": \"R04-B13\",\n      \"dock\": \"MAIN\",\n      \"receivedOn\": \"2026-11-19\"\n    },\n    {\n      \"lotNo\": \"L-2612-0031\",\n      \"rev\": \"REV-C\",\n      \"qtyBoxes\": 10,\n      \"rackBin\": \"AX-02-07\",\n      \"dock\": \"ANNEX\",\n      \"receivedOn\": \"2026-12-02\"\n    }\n  ]\n}",
    "system": "B",
    "tool": "get_item_stock",
@@ -368,11 +340,11 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_019mufVVjiQ1jHNwB1piSxcv",
+   "id": "toolu_01FMLsBJYX6YkVVf8vmDURk2",
    "input": {
     "code": "KB-30417"
    },
-   "ms": 46,
+   "ms": 30,
    "output": "{\n  \"itemCode\": \"KB-30417\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"totalBoxes\": 25,\n  \"lots\": [\n    {\n      \"lotNo\": \"L-2605-0920\",\n      \"rev\": \"REV-A\",\n      \"qtyBoxes\": 15,\n      \"rackBin\": \"R02-B03\",\n      \"dock\": \"MAIN\",\n      \"receivedOn\": \"2026-05-14\"\n    },\n    {\n      \"lotNo\": \"L-2611-0233\",\n      \"rev\": \"REV-B\",\n      \"qtyBoxes\": 10,\n      \"rackBin\": \"R02-B04\",\n      \"dock\": \"MAIN\",\n      \"receivedOn\": \"2026-11-11\"\n    }\n  ]\n}",
    "system": "B",
    "tool": "get_item_stock",
@@ -381,11 +353,11 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01N96K7F2BtZtocVSZyR81yg",
+   "id": "toolu_01H5yGYGgrryhHeofRmhKLsA",
    "input": {
     "code": "KB-29871"
    },
-   "ms": 63,
+   "ms": 42,
    "output": "{\n  \"itemCode\": \"KB-29871\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"totalBoxes\": 0,\n  \"lots\": []\n}",
    "system": "B",
    "tool": "get_item_stock",
@@ -394,11 +366,11 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01Qn13veMbR1XwVJUL6YzF5H",
+   "id": "toolu_012GywtgFWTy5dLAjjALLriZ",
    "input": {
     "code": "KB-31102"
    },
-   "ms": 78,
+   "ms": 53,
    "output": "{\n  \"itemCode\": \"KB-31102\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"totalBoxes\": 20,\n  \"lots\": [\n    {\n      \"lotNo\": \"L-2610-0702\",\n      \"rev\": \"REV-B\",\n      \"qtyBoxes\": 20,\n      \"rackBin\": \"R05-B01\",\n      \"dock\": \"MAIN\",\n      \"receivedOn\": \"2026-10-21\"\n    }\n  ]\n}",
    "system": "B",
    "tool": "get_item_stock",
@@ -407,11 +379,11 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01FpeZRRxJeVxHa1RMhJoeT1",
+   "id": "toolu_01P5FTZQLk7ADWkc8q5tbSWq",
    "input": {
     "code": "KB-30588"
    },
-   "ms": 78,
+   "ms": 54,
    "output": "{\n  \"itemCode\": \"KB-30588\",\n  \"uom\": \"BX\",\n  \"reservations\": [\n    {\n      \"resNo\": \"RS-88301\",\n      \"lotNo\": \"L-2611-0588\",\n      \"qtyBoxes\": 3,\n      \"forOrder\": \"SO-B-71520\",\n      \"needDate\": \"2026-12-09\"\n    }\n  ]\n}",
    "system": "B",
    "tool": "get_item_reservations",
@@ -420,11 +392,11 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01RW7FxnRLGLbkQEjoYjeFht",
+   "id": "toolu_01DKoYGSv1HEjYnfWjn9bsAo",
    "input": {
     "code": "KB-30417"
    },
-   "ms": 81,
+   "ms": 54,
    "output": "{\n  \"itemCode\": \"KB-30417\",\n  \"uom\": \"BX\",\n  \"reservations\": []\n}",
    "system": "B",
    "tool": "get_item_reservations",
@@ -433,11 +405,11 @@
   {
    "cut": false,
    "error": false,
-   "id": "toolu_01SecQte64EcYMbqKh3g3LqY",
+   "id": "toolu_017sYtvpgeWr3Axw8S6h7ckH",
    "input": {
     "code": "KB-31102"
    },
-   "ms": 81,
+   "ms": 54,
    "output": "{\n  \"itemCode\": \"KB-31102\",\n  \"uom\": \"BX\",\n  \"reservations\": [\n    {\n      \"resNo\": \"RS-88302\",\n      \"lotNo\": \"L-2610-0702\",\n      \"qtyBoxes\": 4,\n      \"forOrder\": \"SO-B-71533\",\n      \"needDate\": \"2026-12-10\"\n    }\n  ]\n}",
    "system": "B",
    "tool": "get_item_reservations",
@@ -446,9 +418,9 @@
   {
    "cut": true,
    "error": false,
-   "id": "toolu_018ZRakE81Xvz39r7shYKLfT",
+   "id": "toolu_01LtbkXTNq1FjEqE1jErM8NU",
    "input": {},
-   "ms": 82,
+   "ms": 55,
    "output": "{\n  \"itemCode\": \"KB-30417\",\n  \"description\": \"Caliper bracket, front, cast\",\n  \"family\": \"BRAKE-CAL\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-30588\",\n  \"description\": \"Piston 54mm phenolic\",\n  \"family\": \"BRAKE-CAL\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-30655\",\n  \"description\": \"Pad set, front, low-metallic\",\n  \"family\": \"BRAKE-PAD\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-30671\",\n  \"description\": \"Pad shim, front\",\n  \"family\": \"BRAKE-PAD\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-31102\",\n  \"description\": \"Piston seal 54mm EPDM\",\n  \"family\": \"BRAKE-SEAL\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-31150\",\n  \"description\": \"Guide pin boot\",\n  \"family\": \"BRAKE-SEAL\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-31215\",\n  \"description\": \"Guide pin, caliper\",\n  \"family\": \"BRAKE-CAL\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-31228\",\n  \"description\": \"Pad retaining clip\",\n  \"family\": \"BRAKE-PAD\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-31277\",\n  \"description\": \"Anti-rattle spring\",\n  \"family\": \"BRAKE-PAD\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-31940\",\n  \"description\": \"Bleed screw M10\",\n  \"family\": \"BRAKE-CAL\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-40210\",\n  \"description\": \"Rotor 300mm vented\",\n  \"family\": \"BRAKE-DSC\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-52009\",\n  \"description\": \"Wear sensor, front\",\n  \"family\": \"BRAKE-ELE\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-60114\",\n  \"description\": \"Drum 230mm\",\n  \"family\": \"BRAKE-DRM\",\n  \"uom\": \"BX\",\n  \"boxQty\": 4,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-60120\",\n  \"description\": \"Shoe set, rear drum\",\n  \"family\": \"BRAKE-DRM\",\n  \"uom\": \"BX\",\n  \"boxQty\": 6,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-60133\",\n  \"description\": \"Wheel cylinder 19mm\",\n  \"family\": \"BRAKE-DRM\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-60141\",\n  \"description\": \"Adjuster kit, rear drum\",\n  \"family\": \"BRAKE-DRM\",\n  \"uom\": \"BX\",\n  \"boxQty\": 12,\n  \"active\": true\n}\n{\n  \"itemCode\": \"KB-61002\",\n  \"description\": \"Master cylinder 22mm\",\n  \"family\": \"BRAKE-HYD\",\n  \"uom\": \"BX\",\n  \"bo",
    "system": "B",
    "tool": "list_items",
@@ -465,11 +437,11 @@
   "usage": {
    "cache_creation_input_tokens": 0,
    "cache_read_input_tokens": 0,
-   "input_tokens": 37464,
-   "output_tokens": 4499
+   "input_tokens": 37566,
+   "output_tokens": 4117
   },
-  "usd": 0.239836,
-  "wall_s": 46.357
+  "usd": 0.232604,
+  "wall_s": 44.054
  },
  "expected": {
   "covered_work_orders": [
@@ -480,7 +452,9 @@
   "covered_work_orders": true
  },
  "model": "claude-opus-5-5",
- "notes": {},
+ "notes": {
+  "2": "Short parts: BRK-PIS-2210, BRK-CAL-1042, BRK-SEA-3305, BRK-HOS-6620. Next I'll look up the cross-references and supersession rules for each."
+ },
  "passed": true,
  "provenance": {
   "atoms": 10,
@@ -491,7 +465,7 @@
  "question": "It is 2026-12-07 14:00 (+08:00) at plant A. Which plant A work orders due in the next 72 hours are short of parts, and which of them can plant B stock cover in full, arriving before each order is due?",
  "question_id": "Q2",
  "run": 3,
- "started": "2026-11-30T14:42:16.290+00:00",
+ "started": "2026-12-01T18:09:32.674+00:00",
  "tools": {
   "A": [
    "create_transfer_request",
@@ -509,5 +483,5 @@
    "list_items"
   ]
  },
- "trace": "runs/final-20261130T143455Z/ask-Q2-20261130T144214455051Z.jsonl"
+ "trace": "runs/final-20261201T180214Z/ask-Q2-20261201T180928050133Z.jsonl"
 }
