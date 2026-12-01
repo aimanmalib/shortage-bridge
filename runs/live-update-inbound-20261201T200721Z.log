@@ -1,0 +1,181 @@
+plant_a_erp: started on port 8710 (pid 745593)
+plant_b_inventory: started on port 8711 (pid 746985)
+
+==== live update 'inbound': patches/plant-b-inbound.patch on plant_b_inventory ====
+Processing request of type ListToolsRequest
+Processing request of type ListToolsRequest
+== before: {"client_config_sha256": "18d1c37a499041d3ed28cc5c1c65ff807f4d78333f29b93e1729d34e1feaaf44", "servers": {"A": "systems/plant-a-erp/synapse_auto_server.py", "B": "systems/plant-b-inventory/synapse_auto_server.py"}, "tools": {"A": ["create_transfer_request", "get_cross_references", "get_part_with_stock", "get_revision_supersession_rules", "get_work_order_shortages", "list_transport_lanes", "list_work_orders"], "B": ["get_item_reservations", "get_item_stock", "get_shipping_cutoffs", "list_items"]}}
+== 1. apply patches/plant-b-inbound.patch
+== 2. restart plant_b_inventory
+stopped 1 process(es)
+   the patch brings new seed data: rebuilding the plant_b_inventory database
+plant_b_inventory: state/plant-b.sqlite
+plant_b_inventory: started on port 8711 (pid 751448)
+
+==== 3. synapse build WITHOUT --discover ====
+[plant_b_inventory] (cd systems/plant-b-inventory && synapse -y build --local --auto --smart-names --endpoints 'GET /api/items,GET /api/items/{code}/stock,GET /api/items/{code}/reservations,GET /api/shipping/cutoffs,GET /api/items/{code}/inbound')
+  i    Local codegen on Anthropic — claude-sonnet-4-5-20250929 (generate), claude-haiku-4-5-20251001 (triage)
+
+  Build MCP Server (v2)
+  ────────────────────────
+
+  i    Mode  local — auto flow
+  ✓   Session  sess_f40cf6a4_mx54pai9_86e4c3
+  i    Discover  Using the endpoints discovered on Nov 30, 2026, 11:37 AM (8 endpoint(s)). Run synapse build --discover to rescan.
+  i    Language  python / fastapi
+  i    Detected  8 endpoints (fastapi)
+  ╭───────────────────────────────────────────────────────────────╮
+  │  ✖  Endpoints Not Found                                      │
+  │                                                               │
+  │  No detected endpoint matches: GET /api/items/{code}/inbound  │
+  │                                                               │
+  │  Use "METHOD /path", "/path" or a tool name. Detected:        │
+  │    GET    /api/items                     list_items           │
+  │    GET    /api/items/{code}/stock        item_stock           │
+  │    GET    /api/items/{code}/reservations item_reservations    │
+  │    GET    /api/shipping/cutoffs          shipping_cutoffs     │
+  │    POST   /api/adjustments               post_adjustment      │
+  │    DELETE /api/lots/{id}                 delete_lot           │
+  │    GET    /api/admin/audit               admin_audit          │
+  │    GET    /api/admin/stats               admin_stats          │
+  ╰───────────────────────────────────────────────────────────────╯
+[plant_b_inventory] synapse build failed (exit 1)
+   (Synapse stopped with an error; the server file was not replaced)
+Processing request of type ListToolsRequest
+Processing request of type ListToolsRequest
+plant A: 7 -> 7 tools
+plant B: 4 -> 4 tools
+server paths same: True; client config hash same: True
+== RESULT without --discover: no new tool. Synapse reused the scan from before the patch.
+
+==== 4. synapse build --discover ====
+[plant_b_inventory] (cd systems/plant-b-inventory && synapse -y build --local --auto --smart-names --endpoints 'GET /api/items,GET /api/items/{code}/stock,GET /api/items/{code}/reservations,GET /api/shipping/cutoffs,GET /api/items/{code}/inbound' --discover)
+  ✓  Extracted 9 endpoint(s) and 0 function(s)  0s
+  ✓   Session  sess_f40cf6a4_mx54pgfz_0c502e
+  ✓  Named 5/5 tool(s) from source  4s
+  ✓  MCP Server Ready
+  Output      synapse_auto_server_2.py
+    !  ENDPOINT_BASE_URL
+[plant_b_inventory] synapse_auto_server_2.py -> synapse_auto_server.py (same path for the client)
+Processing request of type ListToolsRequest
+runs/tools-B-after-inbound.json: 5 tools (get_item_inbound, get_item_reservations, get_item_stock, get_shipping_cutoffs, list_items)
+
+==== 5. compare with the state before the patch ====
+Processing request of type ListToolsRequest
+Processing request of type ListToolsRequest
+plant A: 7 -> 7 tools
+plant B: 4 -> 5 tools (new: get_item_inbound)
+server paths same: True; client config hash same: True
+== RESULT with --discover: one new tool per new endpoint; same server path; same client configuration.
+
+==== 6. ask (same agent, same config) ====
+Q: It is 2026-12-07 14:00 (+08:00) at plant A. WO-24118 is short of the front caliper bracket. How much of it can plant B send from the shelf, is more of it on its way to plant B, and can any of that inbound stock reach plant A before WO-24118 is due? Give units in EA, with lots or shipment numbers.
+  plant A  get_work_order_shortages(wo_id=WO-24118)  184 ms
+  plant A  list_work_orders()  191 ms
+  plant A  list_transport_lanes()  192 ms
+  plant B  get_shipping_cutoffs()  102 ms
+  plant A  get_cross_references(part_no=BRK-CAL-1042)  23 ms
+  plant A  get_revision_supersession_rules(part_no=BRK-CAL-1042)  102 ms
+  plant A  get_part_with_stock(part_no=BRK-CAL-1042)  102 ms
+  plant B  get_item_stock(code=KB-30417)  102 ms
+  plant B  get_item_reservations(code=KB-30417)  201 ms
+  plant B  get_item_inbound(code=KB-30417)  210 ms
+  plant B  get_item_stock(code=KB-29871)  214 ms
+  plant B  list_items()  216 ms
+adhoc: ok | model claude-opus-5-5 | 12 tool calls | 38208 in / 4632 out tokens | $0.2455 | 58.0 s | trace runs/ask-adhoc-20261201T200818963237Z.jsonl
+{
+  "plant_b_code": "KB-30417",
+  "usable_qty_ea": 120,
+  "lots": [
+    "L-2611-0233"
+  ],
+  "bins": [
+    "R02-B04"
+  ],
+  "eta": "2026-12-08T01:00:00+08:00",
+  "excluded": [
+    {
+      "lot": "L-2605-0920",
+      "reason": "REV-A (15 boxes = 180 EA). WO-24118 requires rev B, and rev A may NOT replace rev B."
+    }
+  ],
+  "covered_work_orders": [],
+  "evidence": [
+    {
+      "field": "plant_b_code",
+      "tool_call_id": "toolu_013GZF6PpA1ENdCmNNJHbU4W"
+    },
+    {
+      "field": "plant_b_code",
+      "tool_call_id": "toolu_0141mQoaCg8EstFBp5eJkUzz"
+    },
+    {
+      "field": "usable_qty_ea",
+      "tool_call_id": "toolu_0141mQoaCg8EstFBp5eJkUzz"
+    },
+    {
+      "field": "usable_qty_ea",
+      "tool_call_id": "toolu_013GZF6PpA1ENdCmNNJHbU4W"
+    },
+    {
+      "field": "usable_qty_ea",
+      "tool_call_id": "toolu_01ADbR7fkpvTArmDVwcGkyLt"
+    },
+    {
+      "field": "lots[0]",
+      "tool_call_id": "toolu_0141mQoaCg8EstFBp5eJkUzz"
+    },
+    {
+      "field": "bins[0]",
+      "tool_call_id": "toolu_0141mQoaCg8EstFBp5eJkUzz"
+    },
+    {
+      "field": "eta",
+      "tool_call_id": "toolu_01PT1ddYaUnFuwjmxa4cB9qY"
+    },
+    {
+      "field": "eta",
+      "tool_call_id": "toolu_015epwEn5V3RZ5FyvcSUDSVN"
+    },
+    {
+      "field": "excluded[0].lot",
+      "tool_call_id": "toolu_0141mQoaCg8EstFBp5eJkUzz"
+    },
+    {
+      "field": "excluded[0].reason",
+      "tool_call_id": "toolu_014mcLKriN5jMCfX96AdPSxo"
+    },
+    {
+      "field": "covered_work_orders",
+      "tool_call_id": "toolu_01BSLPSkQaV7SakN6gwbwFAH"
+    },
+    {
+      "field": "narrative: WO-24118 short 240 EA rev B, due 2026-12-08T14:00+08:00",
+      "tool_call_id": "toolu_01BSLPSkQaV7SakN6gwbwFAH"
+    },
+    {
+      "field": "narrative: ASN-B-7741 12 boxes REV-B eta 2026-12-07T15:00+08:00",
+      "tool_call_id": "toolu_01TxqhSgqA2FUQERDmSKxSHa"
+    },
+    {
+      "field": "narrative: ASN-B-7738 cancelled",
+      "tool_call_id": "toolu_01TxqhSgqA2FUQERDmSKxSHa"
+    },
+    {
+      "field": "narrative: ASN-B-7752 REV-A",
+      "tool_call_id": "toolu_01TxqhSgqA2FUQERDmSKxSHa"
+    },
+    {
+      "field": "narrative: ASN-B-7752 rev A not allowed",
+      "tool_call_id": "toolu_014mcLKriN5jMCfX96AdPSxo"
+    },
+    {
+      "field": "narrative: MAIN cutoff 16:00",
+      "tool_call_id": "toolu_01PT1ddYaUnFuwjmxa4cB9qY"
+    }
+  ],
+  "narrative": "WO-24118 is short 240 EA of rev B and is due 2026-12-08 14:00 (+08:00). Plant B's code is KB-30417, in boxes of 12. From the shelf, plant B can send lot L-2611-0233 (REV-B, bin R02-B04): 10 boxes = 120 EA, with nothing reserved. It leaves MAIN at 16:00 today and arrives at plant A 2026-12-08 01:00. That doesn't cover the shortage. Lot L-2605-0920 is rev A, which can't replace rev B. Inbound: ASN-B-7741 (REV-B, 12 boxes = 144 EA) is due at MAIN at 15:00 today. It makes WO-24118 only if received before the 16:00 truck, which is unconfirmed. If it does, the total is 264 EA. ASN-B-7738 is cancelled, and ASN-B-7752 is rev A."
+}
+trace: runs/ask-adhoc-20261201T200818963237Z.jsonl  (not scored: this question is not one of the frozen ones)
+log: runs/live-update-inbound-20261201T200721Z.log
+stopped 2 process(es)

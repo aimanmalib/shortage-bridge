@@ -48,8 +48,9 @@ Not built: replenishment with the supplier and the logistics handoff, which the 
    and plant B, and click any value in the answer to see the call it came from.
 2. Run it yourself with your own Anthropic API key: `cp .env.example .env`, add the key, then `demo/run.sh --no-build`.
    It asks Q1 and scores the answer against the oracle.
-3. Watch the live update: `demo/live_update.sh` adds plant B's quality-holds endpoint and asks again; `demo/reset.sh`
-   undoes it.
+3. Watch the live update: `demo/live_update.sh` adds plant B's quality-holds endpoint, rebuilds without and then with
+   `--discover`, and asks again; `demo/reset.sh` undoes it. `demo/live_update.sh inbound` does the same with a second
+   endpoint the system prompt never mentions.
 4. Check the numbers in [`eval/results.md`](eval/results.md), failures included, and the safety line in
    [`docs/ENDPOINTS.md`](docs/ENDPOINTS.md).
 
@@ -60,7 +61,7 @@ Not built: replenishment with the supplier and the logistics handoff, which the 
 | Two separate codebases turned into two MCP servers with Synapse | [`systems/plant-a-erp`](systems/plant-a-erp) and [`systems/plant-b-inventory`](systems/plant-b-inventory), built by [`scripts/build_servers.sh`](scripts/build_servers.sh) |
 | An agent that answers questions needing both | [`agent/`](agent); four frozen questions in [`eval/questions.toml`](eval/questions.toml), Q1 to Q3 need both plants |
 | At least two such questions in the demo | Q1 (cover one critical shortage), Q2 (every short order in the next 72 hours), Q3 (the revision trap) |
-| Add an endpoint, rebuild with `synapse build --discover`, use it straight away | [`demo/live_update.sh`](demo/live_update.sh): plant B goes from 4 tools to 5, then Q4 asks Q1 again |
+| Add an endpoint, rebuild with `synapse build --discover`, use it straight away | [`demo/live_update.sh`](demo/live_update.sh): without `--discover` Synapse does not find the new endpoint (4 tools); with it plant B goes to 5, then Q4 asks Q1 again. [Add an endpoint of your own](#add-an-endpoint-of-your-own) |
 | Expose only what the agent needs | [`docs/ENDPOINTS.md`](docs/ENDPOINTS.md): 7 tools for plant A, 4 for plant B, nothing that writes stock |
 
 ## What it does
@@ -114,15 +115,59 @@ During the demo, "plant B's team" ships a new endpoint that lists quality holds 
 ![Terminal recording: demo/live_update.sh applies the quality-holds patch, restarts plant B, runs synapse build --discover, reports plant B 4 to 5 tools with the same server path and client config hash, then the agent calls the new get_item_quality_holds tool and Q4 passes the oracle](docs/media/live.gif)
 
 ```sh
-demo/live_update.sh   # patch plant B, restart it, synapse build --discover, compare tools, ask Q4
+demo/live_update.sh   # patch plant B, restart it, rebuild without and then with --discover, compare tools, ask Q4
 demo/reset.sh         # reverse the patch, rebuild plant B, check the plant sources against their baseline hashes
 ```
 
-The script checks three things before it asks the question again: plant B has exactly one new tool
+The script rebuilds twice. First without `--discover`: Synapse reuses the scan it made before the patch, stops with
+"Endpoints Not Found" for the new route, and plant B keeps its 4 tools. Then with `--discover`: Synapse rescans the code
+and the route becomes a tool. Both results are in the log, for example
+[`runs/live-update-20261201T200114Z.log`](runs/live-update-20261201T200114Z.log). Synapse keeps that scan per folder
+([field note 8](docs/SYNAPSE-FIELD-NOTES.md#8-without---discover-a-build-reuses-the-scan-made-in-the-same-folder)), so in a
+fresh clone that has not built yet the script builds once before the patch and says so.
+
+After the second build the script checks three things before it asks the question again: plant B has exactly one new tool
 (`get_item_quality_holds`), plant A is unchanged, and the server file paths and the client configuration hash are the
 same as before. The answer then changes for a real reason: one lot that counted before is now on an active QA hold, so
 the usable quantity drops and the work order is no longer fully covered. The oracle, which reads the hold table directly,
 expects exactly that.
+
+## Add an endpoint of your own
+
+[`patches/plant-b-inbound.patch`](patches/plant-b-inbound.patch) is a second example, written the way you would write
+your own. It adds `GET /api/items/{code}/inbound` (supplier shipments on their way to plant B) and the rows it reads.
+Neither the system prompt nor the questions mention it.
+
+```sh
+demo/live_update.sh inbound   # same steps; the patch brings seed data, so plant B's database is rebuilt first
+demo/reset.sh
+```
+
+Recorded run: [`runs/live-update-inbound-20261201T200430Z.log`](runs/live-update-inbound-20261201T200430Z.log). Plant B
+went from 4 to 5 tools (`get_item_inbound`). Asked about WO-24118's caliper bracket shortage, the agent counted the
+shelf lot and then called the new tool. It named shipment ASN-B-7741 as able to close the gap if it is received before
+the 16:00 cutoff, and said the tools cannot confirm that. This question is not one of the frozen four, so the oracle does
+not score it; the trace is
+[`runs/ask-adhoc-20261201T200543158535Z.jsonl`](runs/ask-adhoc-20261201T200543158535Z.jsonl).
+
+To add your own endpoint to plant B:
+
+1. Write a read-only route in [`systems/plant-b-inventory/app.py`](systems/plant-b-inventory/app.py).
+2. Save it as a patch and put the plant back as it was:
+   `git diff systems/plant-b-inventory > patches/plant-b-mine.patch && git checkout systems/plant-b-inventory`
+3. Add it to [`config/endpoints.toml`](config/endpoints.toml):
+
+   ```toml
+   [plant_b_inventory.live_update.mine]
+   patch = "patches/plant-b-mine.patch"
+   endpoints = ["GET /api/items/{code}/your-route"]
+   reseed = false          # true when the patch also adds rows to seed.sql
+   ask = "Your question, in plain words"
+   ```
+
+4. Run `demo/live_update.sh mine`, then `demo/reset.sh`.
+
+`tests/test_config.py` fails if a live update would expose a route that releases, deletes, adjusts or administers.
 
 ## Recorded-run viewer
 
@@ -255,6 +300,6 @@ sistem berbeza (kod part, unit kotak 12, ejaan revisi) yang tidak pernah berhubu
 pelayan MCP sendiri yang dijana Synapse CLI daripada kod asal yang tidak diubah. Ejen tidak menyimpan data; setiap nombor
 dalam jawapan menunjuk kepada panggilan alat yang menghasilkannya, dan oracle SQL bebas menyemak setiap jawapan. Semasa
 demo, kilang B menambah endpoint pegangan QA, `synapse build --discover` mengemas kini pelayan yang sama, dan soalan yang
-sama memberi jawapan baharu. Ejen hanya boleh mencipta draf permintaan pindahan; endpoint yang melepaskan, memadam atau
+sama memberi jawapan baharu (`demo/live_update.sh inbound` ialah contoh kedua). Ejen hanya boleh mencipta draf permintaan pindahan; endpoint yang melepaskan, memadam atau
 melaraskan stok tidak pernah menjadi alat. Semua data dalam repo ini rekaan. Jalankan: `demo/run.sh --no-build` dengan
 kunci API anda sendiri dalam `.env`.

@@ -93,6 +93,35 @@ Every script that calls `synapse` sets `SYNAPSE_TELEMETRY=0` (`scripts/build_ser
 In local mode with `--smart-names`, tool names and descriptions are written by the Anthropic model on the key in your own
 `.env`; nothing goes to a hosted Synapse account.
 
+## 8. Without `--discover` a build reuses the scan made in the same folder
+
+Synapse keeps its scan in `.synapse/surface_cache.json`. The field `repo_hash` is the SHA-256 of the system folder's
+absolute path. A build without `--discover` reuses that scan when it runs in the same folder, even after the code
+changed. When the folder is different (a fresh clone, a copy), the hash does not match and Synapse scans again.
+
+Reproduce: `demo/live_update.sh`. Step 3 rebuilds plant B without `--discover` after the patch, step 4 with it.
+
+Result (`runs/live-update-20261201T200114Z.log`):
+
+```text
+  i    Discover  Using the endpoints discovered on Nov 30, 2026, 11:37 AM (8 endpoint(s)). Run synapse build --discover to rescan.
+  │  No detected endpoint matches: GET /api/items/{code}/quality-holds  │
+plant B: 4 -> 4 tools
+...
+plant B: 4 -> 5 tools (new: get_item_quality_holds)
+```
+
+The same in a copy of plant B in another folder found all 9 routes without `--discover` and built 5 tools, because the
+committed scan was made in this checkout's folder. Check the hash with:
+
+```bash
+cd systems/plant-b-inventory
+python3 -c 'import hashlib, json, os; print(json.load(open(".synapse/surface_cache.json"))["repo_hash"] == hashlib.sha256(os.getcwd().encode()).hexdigest())'
+```
+
+`demo/live_update.sh` runs this check (`scripts/live_updates.py cache-here`) and builds once before the patch when it
+fails, so step 3 always starts from a scan of the folder it runs in ([D23](02-DECISIONS.md)).
+
 ## Draft report for note 1 (not filed)
 
 This is a draft. Nobody has posted it to the Synapse repository; the author decides whether to file it.

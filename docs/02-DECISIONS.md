@@ -411,3 +411,30 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
 - The demo video v1 still says the v1 figures; video v2 (J6) is recorded from the new `eval/results.md`.
 - Rollback: revert the J3 commits; set `[report] earlier = ""` and point the report at the v1 folders with
   `python -m eval.report --final runs/final-20261130T143455Z --ablation runs/ablation-20261130T150044Z`.
+
+## D23: Live updates judges can repeat, and a second endpoint (J4)
+
+- Measured before writing the demo: in a git checkout, a rebuild without `--discover` after the quality-holds patch
+  stops with "Endpoints Not Found" and leaves the server at 4 tools; with `--discover` it reaches 5. In a copy in another
+  folder the same rebuild found the route without `--discover`: Synapse 0.1.9 keys its scan cache (`repo_hash`) by the
+  SHA-256 of the folder's absolute path (field note 8).
+- `demo/live_update.sh [NAME]` now shows both builds and prints what each one did; it does not assume the outcome. When
+  the cache was written in another folder it builds once before the patch, so the build without `--discover` starts from
+  a scan of the checkout it runs in.
+- Live updates are named tables in `config/endpoints.toml` (`[plant_b_inventory.live_update.<name>]`: patch, endpoints,
+  reseed, ask) rather than a new file, so the gate's forbidden-endpoint scan and `tests/test_config.py` cover them too.
+  The first one listed (`quality-holds`) is the default and the one Q4 is asked after; `eval/run_eval.py` is unchanged.
+- Second example: `patches/plant-b-inbound.patch` adds `GET /api/items/{code}/inbound` and an `inbound_shipments`
+  table with four rows to `seed.sql`. The data comes with the patch, so the committed plant B sources and
+  `tests/baseline_sha256.txt` are unchanged; the update has `reseed = true` and `demo/reset.sh` rebuilds the database.
+- The inbound question is free text in the config, not a frozen question: `eval/questions.toml` stays version 1 and the
+  oracle does not score it. Two recorded runs (`runs/ask-adhoc-20261201T200543158535Z.jsonl`, `…200818963237Z.jsonl`).
+- `check_update.py compare` takes the update name and wants exactly one new tool per endpoint; without a name no tool
+  may appear. `demo/reset.sh` reverses whichever patch is applied, logs to `runs/reset-<time>.log`, and rebuilds only
+  plants that were patched or whose server differs from the committed one.
+- Measured: two cycles of each update and its reset, all exit 0, server identical to the committed one after each reset,
+  `sha256sum -c tests/baseline_sha256.txt` passing (logs in `runs/`). The agent's cost is in each log's ask line (for
+  example USD 0.20 for one Q4, USD 0.27 and 0.25 for the inbound question); Synapse's own model calls are not in the logs.
+- Not done here: the inbound run is not in the viewer (J7 decides), and the demo video still shows the old script (J6).
+- Rollback: revert the J4 commits; `demo/live_update.sh` without a name behaves as before plus the build without
+  `--discover`.
