@@ -352,3 +352,15 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
   not the repository.
 - Length limits in the house checklist (`hantar.json teks[]`) are the house defaults until the form states its own.
 - Rollback: delete the two files and the config; nothing else reads them.
+
+## D20: Repository About and topics
+
+- The repository's GitHub About was empty, and the house gate that opens the repository at submission time refuses an empty
+  About. The About text now lives in `pyproject.toml` `[project] description`, which the house tool `gilap meta --tulis` reads
+  and copies to GitHub. The file is metadata only: no build system and no dependencies, so `requirements.txt` stays the one
+  place where versions are pinned. `tests/test_config.py` checks that it stays that way and that the text fits GitHub's limit.
+- Topics: `mcp`, `ai-agents`, `model-context-protocol`, `manufacturing`, `fastapi`, `claude`, `hackathon`, set with one call
+  to the GitHub topics API (the house tool does not set topics). The repository stays private; only the house public gate
+  changes visibility.
+- Rollback: `gh api -X PUT repos/aimanmalib/shortage-bridge/topics` with an empty list, clear the description, and delete
+  `pyproject.toml`.

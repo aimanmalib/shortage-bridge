@@ -73,3 +73,16 @@ def test_env_example_has_no_key_and_telemetry_off():
     text = (ROOT / ".env.example").read_text(encoding="utf-8")
     assert "SYNAPSE_TELEMETRY=0" in text.splitlines()
     assert "ANTHROPIC_API_KEY=" in text.splitlines()
+
+
+def test_pyproject_is_metadata_only():
+    """pyproject.toml carries the GitHub About text; pins stay in requirements.txt (D20)."""
+    data = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert set(data) == {"project"}, "no build-system or tool tables"
+    project = data["project"]
+    assert "dependencies" not in project
+    desc = project["description"]
+    assert 0 < len(desc) <= 350, "GitHub About holds at most 350 characters"
+    assert "Vibe-a-thon with 2nd Brain Labs" in desc
+    for word in ("first", "only"):
+        assert word not in desc.lower().split(), f"no '{word}' claim in About"
