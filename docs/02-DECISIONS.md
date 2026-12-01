@@ -357,7 +357,8 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
 
 - The repository's GitHub About was empty, and the house gate that opens the repository at submission time refuses an empty
   About. The About text now lives in `pyproject.toml` `[project] description`, which the house tool `gilap meta --tulis` reads
-  and copies to GitHub. The file is metadata only: no build system and no dependencies, so `requirements.txt` stays the one
+  and copies to GitHub. The prepared 250-character, three-sentence text was refused by that tool's style check (one
+  sentence, at most 170 characters), so the About is the shorter one sentence in `pyproject.toml`. The file is metadata only: no build system and no dependencies, so `requirements.txt` stays the one
   place where versions are pinned. `tests/test_config.py` checks that it stays that way and that the text fits GitHub's limit.
 - Topics: `mcp`, `ai-agents`, `model-context-protocol`, `manufacturing`, `fastapi`, `claude`, `hackathon`, set with one call
   to the GitHub topics API (the house tool does not set topics). The repository stays private; only the house public gate

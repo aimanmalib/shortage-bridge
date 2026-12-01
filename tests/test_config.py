@@ -82,7 +82,8 @@ def test_pyproject_is_metadata_only():
     project = data["project"]
     assert "dependencies" not in project
     desc = project["description"]
-    assert 0 < len(desc) <= 350, "GitHub About holds at most 350 characters"
+    assert 0 < len(desc) <= 170, "house style: About is one sentence of at most 170 characters"
+    assert ". " not in desc, "one sentence"
     assert "Vibe-a-thon with 2nd Brain Labs" in desc
     for word in ("first", "only"):
         assert word not in desc.lower().split(), f"no '{word}' claim in About"
