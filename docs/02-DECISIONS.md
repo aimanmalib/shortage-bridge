@@ -360,8 +360,10 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
   and copies to GitHub. The prepared 250-character, three-sentence text was refused by that tool's style check (one
   sentence, at most 170 characters), so the About is the shorter one sentence in `pyproject.toml`. The file is metadata only: no build system and no dependencies, so `requirements.txt` stays the one
   place where versions are pinned. `tests/test_config.py` checks that it stays that way and that the text fits GitHub's limit.
-- Topics: `mcp`, `ai-agents`, `model-context-protocol`, `manufacturing`, `fastapi`, `claude`, `hackathon`, set with one call
-  to the GitHub topics API (the house tool does not set topics). The repository stays private; only the house public gate
+- Topics: `mcp`, `manufacturing`, `fastapi`, `claude`, `hackathon`, set with one call to the GitHub topics API (the house
+  tool does not set topics). These are the five of the seven prepared topics that the house topic tool `gilap topik`
+  recommended after weighing them against existing public repositories; it also suggested `mcp-servers`, which was not in
+  the prepared list, so it was left out. The repository stays private; only the house public gate
   changes visibility.
 - Rollback: `gh api -X PUT repos/aimanmalib/shortage-bridge/topics` with an empty list, clear the description, and delete
   `pyproject.toml`.
