@@ -46,12 +46,24 @@ Not built: replenishment with the supplier and the logistics handoff, which the 
 
 1. Open the recorded-run viewer at <https://shortage-bridge.sasateguh.com/>: pick Q1, follow the tool calls between plant A
    and plant B, and click any value in the answer to see the call it came from.
-2. Run it yourself with your own Anthropic API key: `cp .env.example .env`, add the key, then `demo/run.sh --no-build`.
+2. Check the recording without a key: `demo/run.sh --replay`. It builds fresh databases, starts both apps, opens both
+   generated MCP servers and sends every tool call of that Q1 run again, then scores the recorded answer against the
+   oracle. A result that differs from the recording is printed and the exit code is 1. Its last lines on the build host:
+
+   ```text
+   servers: A: 7 tools, same server file as recorded; B: 4 tools, same server file as recorded
+   ...
+    12. B__list_items {}: identical
+   oracle: PASS (correct True, provenance 100.0%)
+   12/12 tool results identical · oracle PASS · runs/final-20261201T180214Z/ask-Q1-20261201T180218798136Z.jsonl
+   ```
+
+3. Run it yourself with your own Anthropic API key: `cp .env.example .env`, add the key, then `demo/run.sh --no-build`.
    It asks Q1 and scores the answer against the oracle.
-3. Watch the live update: `demo/live_update.sh` adds plant B's quality-holds endpoint, rebuilds without and then with
+4. Watch the live update: `demo/live_update.sh` adds plant B's quality-holds endpoint, rebuilds without and then with
    `--discover`, and asks again; `demo/reset.sh` undoes it. `demo/live_update.sh inbound` does the same with a second
    endpoint the system prompt never mentions.
-4. Check the numbers in [`eval/results.md`](eval/results.md), failures included, and the safety line in
+5. Check the numbers in [`eval/results.md`](eval/results.md), failures included, and the safety line in
    [`docs/ENDPOINTS.md`](docs/ENDPOINTS.md).
 
 ## What Track 3 asks, and where to see it
@@ -90,6 +102,9 @@ git clone https://github.com/aimanmalib/shortage-bridge && cd shortage-bridge
 cp .env.example .env            # put your ANTHROPIC_API_KEY in .env
 demo/run.sh --no-build          # venv, seed both plants, start both apps, ask Q1, score it against the oracle
 ```
+
+No key yet? `demo/run.sh --replay` needs Python 3.12 only: it replays the tool calls of a recorded run against fresh
+databases and the generated servers (`demo/run.sh --replay runs/<folder>/ask-Q2-<stamp>.jsonl` picks another run).
 
 `demo/run.sh` without `--no-build` also regenerates both MCP servers first, which needs Synapse CLI:
 
@@ -302,4 +317,5 @@ dalam jawapan menunjuk kepada panggilan alat yang menghasilkannya, dan oracle SQ
 demo, kilang B menambah endpoint pegangan QA, `synapse build --discover` mengemas kini pelayan yang sama, dan soalan yang
 sama memberi jawapan baharu (`demo/live_update.sh inbound` ialah contoh kedua). Ejen hanya boleh mencipta draf permintaan pindahan; endpoint yang melepaskan, memadam atau
 melaraskan stok tidak pernah menjadi alat. Semua data dalam repo ini rekaan. Jalankan: `demo/run.sh --no-build` dengan
-kunci API anda sendiri dalam `.env`.
+kunci API anda sendiri dalam `.env`, atau `demo/run.sh --replay` tanpa kunci untuk menghantar semula setiap panggilan alat
+larian Q1 yang terakam dan menyemak bahawa hasilnya sama.

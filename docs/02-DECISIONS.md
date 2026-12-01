@@ -438,3 +438,23 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
 - Not done here: the inbound run is not in the viewer (J7 decides), and the demo video still shows the old script (J6).
 - Rollback: revert the J4 commits; `demo/live_update.sh` without a name behaves as before plus the build without
   `--discover`.
+
+## D24: Replay a recorded run without a key (J5)
+
+- `demo/run.sh --replay [TRACE]` runs `eval/replay.py`, which needs Python 3.12 only. In a temporary copy of `config/` and
+  `systems/` it builds fresh databases from the seeds, starts both apps, opens both generated MCP servers over stdio (the
+  same `open_toolbox` the agent uses) and sends every recorded tool call again, in order, with the recorded arguments.
+  The model is not asked; the key check in `run.sh` comes after the replay branch.
+- A result must equal the recorded one byte for byte (text and `is_error`). Any difference prints a short unified diff
+  and the exit code is 1. The recorded answer is then scored with the local oracle against the replayed results, so a
+  pass means the answer still traces to what the tools return today. Exit 2 = cannot replay (missing trace, apps already
+  on the ports, or a question after the live update).
+- Default trace = the run the viewer opens first (`viewer/data/index.json` default question and run), so nothing is
+  hard-coded. Questions marked `after_update` (Q4) are refused: replaying them needs the Synapse rebuild, which needs
+  a key.
+- Calls are sent one after another even where the model asked for several in one turn. All recorded calls are reads,
+  and a write would still happen in the recorded order on a fresh database.
+- Measured on the build host with `ANTHROPIC_API_KEY` empty: Q1 default run 12/12 identical, oracle PASS; one Q2 run 25/25
+  and one Q3 run 12/12, both PASS. `tests/test_replay.py` uses a frozen fixture trace and a fake tool caller (no apps, no
+  network); changing one result (14 boxes instead of 15) makes the replay fail.
+- Rollback: revert the J5 commit; `demo/run.sh` without `--replay` is unchanged.
