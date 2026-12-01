@@ -138,6 +138,15 @@ def test_values_without_evidence_are_rejected():
     assert schema.answer_problems(bare_answer(), set()) == []
 
 
+def test_prompt_v2_names_no_endpoint_and_schema_keeps_used_lots_out_of_excluded():
+    """D22: the prompt states a general rule instead of naming the quality-hold endpoint the live update adds."""
+    prompt = (ROOT / "config" / "system_prompt.md").read_text().lower()
+    assert "quality hold" not in prompt and "hold" not in prompt
+    assert "reported as unavailable by any tool" in prompt
+    excluded = schema.final_answer_tool(FINAL, strict=True)["input_schema"]["properties"]["excluded"]["description"]
+    assert "never listed here" in excluded and "reserved" in excluded
+
+
 def test_request_uses_config_model_effort_auto_choice_and_fallback():
     kwargs = loop.request_kwargs(SETTINGS, "sys", [], [])
     assert kwargs["model"] == SETTINGS["model"]["name"]

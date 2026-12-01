@@ -5,6 +5,10 @@ NARRATIVE_MAX_WORDS = 120
 # Structured fields that must be backed by at least one evidence entry whenever they hold a value.
 CITED_WHEN_SET = ("plant_b_code", "usable_qty_ea", "lots", "bins", "eta")
 
+# Prompt v2 (D22): two of ten Q4 runs listed a partly reserved lot that was in use under `excluded`.
+EXCLUDED_NOTE = ("Lots seen but not usable, each with the reason. List only whole lots that contribute nothing. A lot you are "
+                 "using is never listed here, even if some of its boxes are reserved; say that in the narrative.")
+
 
 def _nullable(kind: str, description: str) -> dict:
     return {"anyOf": [{"type": kind}, {"type": "null"}], "description": description}
@@ -28,7 +32,7 @@ FIELDS = {
     "lots": _strings("Plant B lot ids the usable quantity comes from."),
     "bins": _strings("Plant B rack-bins of those lots."),
     "eta": _nullable("string", "Arrival time at plant A as ISO 8601 with UTC offset, or null if none."),
-    "excluded": {"type": "array", "description": "Lots seen but not usable, each with the reason.",
+    "excluded": {"type": "array", "description": EXCLUDED_NOTE,
                  "items": _object({"lot": {"type": "string"}, "reason": {"type": "string"}})},
     "covered_work_orders": _strings("Plant A work order ids that the usable quantity covers in full."),
     "evidence": {"type": "array", "description": "For every number, id, time or code in this answer: the answer field "
