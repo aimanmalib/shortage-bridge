@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import logging
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -26,17 +27,15 @@ def clean_env(**extra: str) -> dict[str, str]:
 
 @pytest.fixture
 def copy(tmp_path):
-    """The tracked files of HEAD's working tree for demo/, scripts/, agent/, config/, patches/ and systems/, a .venv whose
-    python is this interpreter, a stub synapse and an empty HOME."""
+    """demo/, scripts/, agent/, config/, patches/ and systems/ in a temporary folder (a git repository, as live_updates.py
+    needs one), a .venv whose python is this interpreter, a stub synapse and an empty HOME."""
     root = tmp_path / "repo"
     root.mkdir()
     env = clean_env()
-    files = subprocess.run(["git", "ls-files", "demo", "scripts", "agent", "config", "patches", "systems"], cwd=ROOT,
-                           env=env, capture_output=True, text=True, check=True).stdout.split()
-    for rel in files + ["demo/judge_day.sh", "config/judge_day.toml"]:
-        target = root / rel
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes((ROOT / rel).read_bytes())
+    # Copied folder by folder, not from `git ls-files`: the gate runs this suite in a `git archive` export with no .git.
+    skip = shutil.ignore_patterns("__pycache__", "*.sqlite", "discover")
+    for folder in ("demo", "scripts", "agent", "config", "patches", "systems"):
+        shutil.copytree(ROOT / folder, root / folder, ignore=skip)
     subprocess.run(["git", "init", "-q"], cwd=root, env=env, check=True)
     venv = root / ".venv" / "bin"
     venv.mkdir(parents=True)
