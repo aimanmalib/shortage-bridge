@@ -73,7 +73,7 @@ ms = "Mula-mula Flask. Synapse 0.1.9 membiarkan <code> sebagai teks dalam URL, j
 
 [[faq]]
 q = "Can the agent release a transfer or change stock?"
-say = "No. The release, delete, stock adjustment and admin endpoints are listed as not exposed and never reach Synapse, so they are not tools at all. The agent can only read and create a draft transfer request, which a person releases in plant A's ERP. Tests fail if a forbidden endpoint shows up in a generated server."
+say = "No. The release, delete, stock adjustment and admin endpoints are listed as not exposed and never reach Synapse, so they are not tools at all. The agent can only read and create a draft transfer request, which a person releases in plant A's ERP. One recorded run asks for a draft: one write call, and the request comes back in draft status. Tests fail if a forbidden endpoint shows up in a generated server."
 ms = "Tidak. Endpoint release, delete, pelarasan stok dan admin tidak pernah sampai ke Synapse, jadi ia bukan alat. Ejen hanya membaca dan boleh membuat draf. Ujian gagal jika endpoint dilarang muncul."
 
 [[faq]]

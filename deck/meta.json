@@ -28,7 +28,7 @@
   "links": []
  },
  {
-  "text": "Vibe-a-thon with 2nd Brain Labs · Track 3\nCombine both systems correctly\nMeasured against an independent oracle\n40 of 40\nruns pass: every field equals the oracle and every number is traced\n100.0 %\nmean provenance across Q1 to Q4\n0\nwrite calls in every run, final and ablation\n11 vs 19\ntools: selected endpoints against all endpoints, 34326 against 53191 input tokens per run\n\nSource: eval/results.md, generated from the run folders. Model claude-opus-5-5, USD 0.21 per question on average.",
+  "text": "Vibe-a-thon with 2nd Brain Labs · Track 3\nCombine both systems correctly\nMeasured against an independent oracle\n40 of 40\nruns pass: every field equals the oracle and every number is traced\n100.0 %\nmean provenance across Q1 to Q4\n0\nwrite calls in the 40 scored runs and the ablation; 1 draft in a run that asks for one\n11 vs 19\ntools: selected endpoints against all endpoints, 34326 against 53191 input tokens per run\n\nSource: eval/results.md, generated from the run folders. Model claude-opus-5-5, USD 0.21 per question on average.",
   "links": []
  },
  {

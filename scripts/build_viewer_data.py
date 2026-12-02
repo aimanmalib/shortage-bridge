@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from eval.draft import record as draft_record  # noqa: E402
 from eval.oracle import expected as oracle_expected, load_questions  # noqa: E402
 from eval.score import score  # noqa: E402
 
@@ -88,6 +89,19 @@ def server_path(path: Path) -> str:
     return json.loads(path.read_text(encoding="utf-8")).get("server", "")
 
 
+DRAFT_KEYS = ("part_no", "rev", "qty_ea", "wo_id", "needed_by", "source_ref", "status", "released_by")
+
+
+def draft_view(rec: dict | None) -> dict | None:
+    """The draft transfer request run (eval/draft.py) as the viewer shows it: verdict, counts, each request's fields."""
+    if rec is None:
+        return None
+    return {k: rec[k] for k in ("trace", "question", "scored_as", "passed", "tool_calls", "write_calls", "tool",
+                                "not_exposed")} | {
+        "requests": [{"id": r["created"].get("id"), "system": r["system"],
+                      **{k: r["created"].get(k) for k in DRAFT_KEYS}} for r in rec["requests"]]}
+
+
 def build(cfg: dict, root: Path = ROOT) -> dict[str, object]:
     """Return {relative path under viewer/data: JSON value}."""
     runs = root / "runs"
@@ -143,6 +157,7 @@ def build(cfg: dict, root: Path = ROOT) -> dict[str, object]:
         "replay": cfg["replay"],
         "links": cfg["links"],
         "fields": list(FIELDS),
+        "draft": draft_view(draft_record(root)),
     }
     files["index.json"] = index
     return files

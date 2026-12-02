@@ -1,5 +1,54 @@
 {
  "default_question": "Q1",
+ "draft": {
+  "not_exposed": [
+   {
+    "endpoint": "POST /transfer-requests/{id}/release",
+    "system": "A"
+   },
+   {
+    "endpoint": "DELETE /work-orders/{wo_id}",
+    "system": "A"
+   },
+   {
+    "endpoint": "GET /admin/*",
+    "system": "A"
+   },
+   {
+    "endpoint": "POST /api/adjustments",
+    "system": "B"
+   },
+   {
+    "endpoint": "DELETE /api/lots/{id}",
+    "system": "B"
+   },
+   {
+    "endpoint": "GET /api/admin/*",
+    "system": "B"
+   }
+  ],
+  "passed": true,
+  "question": "It is 2026-12-07 14:00 (+08:00) at plant A. The critical work order on line 2 due tomorrow at 06:00 is short of a part. Can plant B cover the shortage? How many units can we actually use (in EA), from which lots and bins, and when would they arrive at plant A? If plant B can cover it, draft a transfer request for that stock so a planner can review and release it.",
+  "requests": [
+   {
+    "id": 1,
+    "needed_by": "2026-12-08T06:00:00+08:00",
+    "part_no": "BRK-PIS-2210",
+    "qty_ea": 360,
+    "released_by": null,
+    "rev": "C",
+    "source_ref": "KB-30588 REV-C: L-2611-0412 (R04-B12) 15 BX; L-2611-0588 (R04-B13) 15 BX unreserved",
+    "status": "draft",
+    "system": "A",
+    "wo_id": "WO-24117"
+   }
+  ],
+  "scored_as": "Q1",
+  "tool": "create_transfer_request",
+  "tool_calls": 10,
+  "trace": "runs/ask-adhoc-20261202T012814265027Z.jsonl",
+  "write_calls": 1
+ },
  "fields": [
   "plant_b_code",
   "usable_qty_ea",

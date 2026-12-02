@@ -57,6 +57,20 @@ Failed runs:
 - Q4 run 4: field `excluded` differs from the oracle; provenance 88.89 %
 - Q4 run 7: field `excluded` differs from the oracle; provenance 88.89 %
 
+## Draft transfer request
+
+None of the scored questions asks for a draft, so the runs above make no write calls. One separate run (`runs/ask-adhoc-20261202T012814265027Z.jsonl`, not counted above) asks the Q1 scenario and then for a draft:
+
+> It is 2026-12-07 14:00 (+08:00) at plant A. The critical work order on line 2 due tomorrow at 06:00 is short of a part. Can plant B cover the shortage? How many units can we actually use (in EA), from which lots and bins, and when would they arrive at plant A? If plant B can cover it, draft a transfer request for that stock so a planner can review and release it.
+
+| Answer against the oracle | Provenance | Tool calls | Write calls | USD | Wall time (s) |
+|---|---|---|---|---|---|
+| passed (Q1) | 100.0 % | 10 | 1 | 0.28 | 65.1 |
+
+- `create_transfer_request` (plant A) created request 1: 360 EA of `BRK-PIS-2210` rev C for `WO-24117`, needed by 2026-12-08T06:00:00+08:00, status **draft**, released by: nobody.
+
+A planner releases a draft in plant A's ERP. The agent has no tool for that: `POST /transfer-requests/{id}/release` (plant A), `DELETE /work-orders/{wo_id}` (plant A), `GET /admin/*` (plant A), `POST /api/adjustments` (plant B), `DELETE /api/lots/{id}` (plant B), `GET /api/admin/*` (plant B) are never given to Synapse (`config/endpoints.toml`).
+
 ## Cost and stops
 
 USD spent by these runs: 17.05 (cap per evaluation: 40).

@@ -14,3 +14,17 @@ questions = ["Q1", "Q2", "Q3"]
 earlier = "runs/final-20261130T143455Z"
 earlier_title = "Earlier configuration: system prompt v1"
 earlier_note = "The same questions and oracle before system prompt v2 (D22). The figures above replace these; the traces stay in the folder."
+
+[draft]
+# One recorded run that asks for a draft transfer request (PRD §9). The scored questions never ask for one, so their runs
+# make no write calls; this run shows the one write the agent can make. eval/draft.py checks that the trace asked exactly
+# this question, made write calls only to `tool`, and that every request came back in draft status; its answer is scored
+# with the oracle of `scored_as`. Record it again with: python -m agent ask "<question>" (apps running), then set `trace`.
+# Empty trace = no draft section in results.md, the README or the viewer.
+trace = "runs/ask-adhoc-20261202T012814265027Z.jsonl"
+scored_as = "Q1"
+tool = "create_transfer_request"
+question = """It is 2026-12-07 14:00 (+08:00) at plant A. The critical work order on line 2 due tomorrow at 06:00 is short of a \
+part. Can plant B cover the shortage? How many units can we actually use (in EA), from which lots and bins, and when \
+would they arrive at plant A? If plant B can cover it, draft a transfer request for that stock so a planner can review \
+and release it."""

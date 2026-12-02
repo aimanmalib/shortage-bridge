@@ -555,3 +555,22 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
   link there would add a blocking check. They go in once the public gate opens the repository.
 - `youtube[]` stays empty until the author uploads the video and sends the note; the video slot stays `<<youtube>>`.
 - Rollback: revert the commit and run `python -m scripts.submission_kit` to rebuild the drop-folder page.
+
+## D29: One recorded draft transfer request (J10)
+
+- The scored questions never ask for a transfer, so the README used to say the draft tool "was never called". One
+  separate run now asks the Q1 scenario and then for a draft (`config/eval.toml [draft]`, question text and trace path
+  there). Recorded once with `python -m agent ask` against fresh seed databases: the answer passed the Q1 oracle with
+  100 % provenance, 10 tool calls, 1 write call (`create_transfer_request`, 360 EA, status `draft`, released by nobody),
+  USD 0.28.
+- `eval/draft.py` is the one reader. It refuses the trace when the question differs from the config, when any write
+  call goes to something other than the draft tool, or when a request is not in draft status. `eval/report.py`
+  (results.md section and a README numbers line) and `scripts/build_viewer_data.py` (viewer section "One write: a
+  draft, never a release", with the six endpoints that are not tools) both read it, so they cannot disagree.
+- The evaluation totals are unchanged: the draft run is not one of the 40 scored runs and its cost is shown apart.
+  "0 write calls" stays where it describes the scored runs and the ablation; the README table row, `docs/submission.md`,
+  the deck label and the judge-day answer now say one recorded run makes one draft.
+- The video v2 line "zero write calls" describes the 40 scored runs and stays as it is; the video is not rebuilt.
+- Not a frozen-question change: `eval/questions.toml` stays at version 1; the draft question lives apart.
+- Rollback: set `trace = ""` in `config/eval.toml [draft]` (the section disappears from results.md, the README and the
+  viewer), run `python -m eval.report` and `python -m scripts.build_viewer_data`, or revert the commit.

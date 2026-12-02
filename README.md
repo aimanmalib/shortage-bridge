@@ -37,7 +37,7 @@ The scenario comes from Praveen Yalavarty's post [The Part Was on a Shelf the Wh
 | "whether it's already been committed to someone else" | 3 boxes of one lot are reserved for plant B's own order. The agent leaves them out and says why. |
 | "where it is right now", not "where inventory was at the last sync" | The agent keeps no copy of either system. Every answer comes from live tool calls. Q1 took a median of 32.9 s. |
 | "each system publishes what it can do" and "within permissions you define" | 7 tools for plant A and 4 for plant B, listed in `config/endpoints.toml`. Release, delete, adjust and admin endpoints never become tools. |
-| "recommend a transfer from the plant with surplus" | The agent can create a draft transfer request and a person releases it. The recorded questions never asked for a draft, so that tool was never called. |
+| "recommend a transfer from the plant with surplus" | The agent can create a draft transfer request and a person releases it. One recorded run asks for a draft: the agent made 1 write call and the request came back in `draft` status ([results](eval/results.md#draft-transfer-request)). The scored questions never ask for one. |
 | "nothing gets ripped out" | Both apps run unchanged. A test fails if their source hashes change. |
 
 Not built: replenishment with the supplier and the logistics handoff, which the post also names.
@@ -240,7 +240,8 @@ From [`eval/results.md`](eval/results.md) (model `claude-opus-5-5`, N = 10 runs 
 - **Q2**: 10 of 10 passed (100 %), provenance 100.0 %, median 45.4 s, USD 0.25 per run.
 - **Q3**: 10 of 10 passed (100 %), provenance 100.0 %, median 29.6 s, USD 0.18 per run.
 - **Q4**: 10 of 10 passed (100 %), provenance 100.0 %, median 47.2 s, USD 0.24 per run.
-- **All questions**: 40 of 40 passed (100 %); 0 calls to an endpoint that writes.
+- **All questions**: 40 of 40 passed (100 %); 0 calls to an endpoint that writes (none of these questions asks for a draft).
+- **Draft transfer request**: one separate run asks the Q1 scenario and then for a draft. It passed the Q1 oracle and made 1 write call, `create_transfer_request` (360 EA, status `draft`). Release is not a tool.
 - **Live update**: plant B went from 4 to 5 tools with the same server file and client config.
 - **All endpoints instead of the selected ones** (Q1, Q2, Q3): 30 of 30 passed (100 %) against 30 of 30 (100 %), 53191 input tokens per run against 34326, 0 write calls against 0.
 

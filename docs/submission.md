@@ -62,7 +62,8 @@ ids; each tool result now starts with its call id.
 
 ### Accomplishments that we're proud of
 Over the full evaluation, 40 of 40 runs passed the oracle (100 %) with 100.0 % provenance, and the agent made 0 calls to
-an endpoint that writes. Q1 to Q3 need both plants; Q4 comes after the live update. The first system prompt passed 38 of
+an endpoint that writes. One separate recorded run asks for a draft transfer request: it passed the Q1 oracle,
+made 1 write call and the request came back in draft status for a planner to release. Q1 to Q3 need both plants; Q4 comes after the live update. The first system prompt passed 38 of
 40, with two Q4 misses; the evaluation that found them also showed what to fix. Giving the agent every endpoint instead
 of the selected ones still passed, 30 of 30, but cost 53191 input tokens per run against 34326.
 

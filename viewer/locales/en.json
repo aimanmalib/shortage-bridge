@@ -120,5 +120,20 @@
  "limits.small": "Both plants are small sample apps with fictional data: 40 parts at plant A and 25 items at plant B. The point is the shape of the problem, not the scale.",
  "limits.flask": "Plant B was meant to be Flask. Synapse CLI 0.1.9 left Flask's path segments in the URL as text, so plant B runs on FastAPI with its own conventions instead.",
  "limits.query": "The generated servers do not turn query parameters into tool arguments, so the list tools return everything and the agent filters.",
- "limits.key": "This page only replays recorded runs. Asking new questions needs your own Anthropic API key."
+ "limits.key": "This page only replays recorded runs. Asking new questions needs your own Anthropic API key.",
+ "draft.title": "One write: a draft, never a release",
+ "draft.lede": "None of the scored questions asks for a transfer, so those runs make no write calls. In one separate recorded run the question ends by asking for a draft. The agent answers it, then makes one write: a transfer request that waits in draft status until a planner releases it in plant A's ERP.",
+ "draft.request": "The request the agent drafted",
+ "draft.part": "Part",
+ "draft.wo": "Work order",
+ "draft.needed_by": "Needed by",
+ "draft.source": "Source at plant B",
+ "draft.released_by": "Released by",
+ "draft.nobody": "nobody: a planner releases it",
+ "draft.passed": "The answer passed the {q} oracle.",
+ "draft.not_passed": "The answer did not pass the {q} oracle.",
+ "draft.calls": "{w} write call in {n} tool calls.",
+ "draft.trace": "Open the trace",
+ "draft.cannot": "What the agent has no tool for",
+ "draft.cannot_body": "These endpoints exist in the plant apps, but config/endpoints.toml never gives them to Synapse, so they are not tools. Releasing the draft is one of them."
 }

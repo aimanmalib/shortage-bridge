@@ -86,7 +86,7 @@
         },
         {
           "nilai": "0",
-          "label": "write calls in every run, final and ablation"
+          "label": "write calls in the 40 scored runs and the ablation; 1 draft in a run that asks for one"
         },
         {
           "nilai": "11 vs 19",

@@ -21,6 +21,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from agent.config import agent_settings  # noqa: E402
+from eval.draft import record as draft_record  # noqa: E402
 from eval.oracle import load_questions  # noqa: E402
 
 RESULTS = ROOT / "eval" / "results.md"
@@ -108,7 +109,29 @@ def figures(final: Path, ablation: Path | None) -> dict:
         out |= {"ablation_dir": ablation.name, "ablation": by_question(a_rows, a_order, model), "ablation_summary": a_sum,
                 "ablation_total": stats(a_rows, model),
                 "selected_same": stats([r for r in f_rows if r["question_id"] in a_order], model)}
+    if (draft := draft_record()) is not None:
+        out["draft"] = draft
     return out
+
+
+def draft_md(d: dict) -> list[str]:
+    """results.md section for the one recorded run that asks for a draft transfer request (eval/draft.py)."""
+    lines = ["", "## Draft transfer request", "",
+             f"None of the scored questions asks for a draft, so the runs above make no write calls. One separate run "
+             f"(`{d['trace']}`, not counted above) asks the {d['scored_as']} scenario and then for a draft:", "",
+             f"> {' '.join(d['question'].split())}", "",
+             "| Answer against the oracle | Provenance | Tool calls | Write calls | USD | Wall time (s) |",
+             "|---|---|---|---|---|---|",
+             f"| {'passed' if d['passed'] else 'not passed'} ({d['scored_as']}) | {d['provenance_pct']} % | "
+             f"{d['tool_calls']} | {d['write_calls']} | {money(d['usd'])} | {d['wall_s']:.1f} |", ""]
+    for r in d["requests"]:
+        c = r["created"]
+        lines.append(f"- `{d['tool']}` (plant {r['system']}) created request {c['id']}: {c['qty_ea']} EA of "
+                     f"`{c['part_no']}` rev {c['rev']} for `{c.get('wo_id')}`, needed by {c.get('needed_by')}, "
+                     f"status **{c['status']}**, released by: {c.get('released_by') or 'nobody'}.")
+    lines += ["", "A planner releases a draft in plant A's ERP. The agent has no tool for that: "
+              + ", ".join(f"`{n['endpoint']}` (plant {n['system']})" for n in d["not_exposed"]) + " are never given to Synapse (`config/endpoints.toml`)."]
+    return lines
 
 
 def results_md(fg: dict) -> str:
@@ -167,6 +190,8 @@ def results_md(fg: dict) -> str:
         lines += [_row(q, s) for q, s in e["rows"].items()] + [_row("All", e["total"])]
         if e["failed"]:
             lines += ["", "Failed runs:", ""] + [f"- {x}" for x in e["failed"]]
+    if "draft" in fg:
+        lines += draft_md(fg["draft"])
     spent = f["usd_spent"] + (fg["ablation_summary"]["usd_spent"] if "ablation" in fg else 0)
     lines += ["", "## Cost and stops", "",
               (f"USD spent by these runs: {spent:.2f} (cap per evaluation: {f['usd_max']:.0f}). "
@@ -193,7 +218,13 @@ def readme_block(fg: dict) -> str:
         parts.append(f"- **{q}**: {s['passed']} of {s['main']} passed ({pct(s['passed'], s['main'])}), "
                      f"provenance {s['prov']} %, median {s['wall']} s, USD {money(s['usd'])} per run.")
     parts.append(f"- **All questions**: {t['passed']} of {t['main']} passed ({pct(t['passed'], t['main'])}); "
-                 f"{t['writes']} calls to an endpoint that writes.")
+                 f"{t['writes']} calls to an endpoint that writes (none of these questions asks for a draft).")
+    if "draft" in fg:
+        d = fg["draft"]
+        made = "; ".join(f"{r['created']['qty_ea']} EA, status `{r['created']['status']}`" for r in d["requests"])
+        parts.append(f"- **Draft transfer request**: one separate run asks the {d['scored_as']} scenario and then for a "
+                     f"draft. It {'passed' if d['passed'] else 'did not pass'} the {d['scored_as']} oracle and made "
+                     f"{d['write_calls']} write call, `{d['tool']}` ({made}). Release is not a tool.")
     parts.append(f"- **Live update**: plant B went from {tc.get('before', {}).get('B')} to "
                  f"{tc.get('after', {}).get('B')} tools with the same server file and client config.")
     if "ablation" in fg:

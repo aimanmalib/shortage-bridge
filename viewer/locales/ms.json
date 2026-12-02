@@ -120,5 +120,20 @@
  "limits.small": "Kedua-dua kilang ialah aplikasi contoh kecil dengan data rekaan: 40 part di kilang A dan 25 item di kilang B. Yang penting ialah bentuk masalahnya, bukan skalanya.",
  "limits.flask": "Kilang B asalnya Flask. Synapse CLI 0.1.9 meninggalkan segmen laluan Flask dalam URL sebagai teks, jadi kilang B berjalan atas FastAPI dengan konvensyennya sendiri.",
  "limits.query": "Pelayan janaan tidak menjadikan parameter pertanyaan sebagai argumen alat, jadi alat senarai memulangkan semua dan ejen menapis sendiri.",
- "limits.key": "Halaman ini hanya memainkan semula larian terakam. Bertanya soalan baharu memerlukan kunci API Anthropic anda sendiri."
+ "limits.key": "Halaman ini hanya memainkan semula larian terakam. Bertanya soalan baharu memerlukan kunci API Anthropic anda sendiri.",
+ "draft.title": "Satu tulisan: draf, tidak pernah dilepaskan",
+ "draft.lede": "Tiada soalan berskor yang meminta pindahan, jadi larian itu tidak membuat panggilan menulis. Dalam satu larian terakam berasingan, soalan diakhiri dengan permintaan draf. Ejen menjawabnya, kemudian membuat satu tulisan: permintaan pindahan yang kekal berstatus draf sehingga perancang melepaskannya dalam ERP kilang A.",
+ "draft.request": "Permintaan yang didraf ejen",
+ "draft.part": "Part",
+ "draft.wo": "Arahan kerja",
+ "draft.needed_by": "Diperlukan pada",
+ "draft.source": "Sumber di kilang B",
+ "draft.released_by": "Dilepaskan oleh",
+ "draft.nobody": "belum: perancang yang melepaskannya",
+ "draft.passed": "Jawapan lulus oracle {q}.",
+ "draft.not_passed": "Jawapan tidak lulus oracle {q}.",
+ "draft.calls": "{w} panggilan menulis daripada {n} panggilan alat.",
+ "draft.trace": "Buka jejak",
+ "draft.cannot": "Apa yang ejen tiada alat untuknya",
+ "draft.cannot_body": "Endpoint ini wujud dalam aplikasi kilang, tetapi config/endpoints.toml tidak pernah memberikannya kepada Synapse, jadi ia bukan alat. Melepaskan draf ialah salah satunya."
 }

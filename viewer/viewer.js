@@ -57,7 +57,7 @@
       state.lang = lang; state.t = d;
       try { localStorage.setItem("sb-lang", lang); } catch (e) {}
       applyText();
-      if (state.index) { renderTabs(); renderUpdate(); renderNumbers(); if (state.run) renderRun(state.run); }
+      if (state.index) { renderTabs(); renderUpdate(); renderDraft(); renderNumbers(); if (state.run) renderRun(state.run); }
       Replay.relabel();
     });
   }
@@ -322,6 +322,51 @@
     }).catch(showError);
   }
 
+  /* ---------- draft transfer request ---------- */
+  function renderDraft() {
+    var d = state.index.draft, sec = $("draft");
+    sec.hidden = !d;
+    if (!d) return;
+    $("draft-question").textContent = d.question;
+    var body = $("draft-body"); body.textContent = "";
+    var slip = el("div", "side slip");
+    slip.appendChild(el("h3", "", t("draft.request")));
+    d.requests.forEach(function (r) {
+      var c = el("p", "count", String(r.qty_ea));
+      c.appendChild(el("small", "", "EA"));
+      c.appendChild(el("span", "status", r.status));
+      slip.appendChild(c);
+      var dl = el("dl");
+      [["part", r.part_no + " rev " + r.rev], ["wo", r.wo_id], ["needed_by", r.needed_by], ["source", r.source_ref],
+       ["released_by", r.released_by || t("draft.nobody")]].forEach(function (kv) {
+        dl.appendChild(el("dt", "", t("draft." + kv[0])));
+        dl.appendChild(el("dd", kv[0] === "released_by" && !r.released_by ? "plain" : "", kv[1] || "—"));
+      });
+      slip.appendChild(dl);
+    });
+    var verdict = el("p", "draft-verdict",
+      t(d.passed ? "draft.passed" : "draft.not_passed").replace("{q}", d.scored_as) + " " +
+      t("draft.calls").replace("{w}", d.write_calls).replace("{n}", d.tool_calls));
+    slip.appendChild(verdict);
+    var link = el("a", "text-link", t("draft.trace"));
+    link.href = state.index.links.repo + "/blob/main/" + d.trace;
+    var lp = el("p"); lp.appendChild(link); slip.appendChild(lp);
+    body.appendChild(slip);
+
+    var no = el("div", "side");
+    no.appendChild(el("h3", "", t("draft.cannot")));
+    no.appendChild(el("p", "update-note", t("draft.cannot_body")));
+    var ul = el("ul", "toollist nolist");
+    d.not_exposed.forEach(function (n) {
+      var li = el("li");
+      li.appendChild(el("span", "sys sys-" + n.system, n.system));
+      li.appendChild(el("span", "ep", n.endpoint));
+      ul.appendChild(li);
+    });
+    no.appendChild(ul);
+    body.appendChild(no);
+  }
+
   /* ---------- numbers ---------- */
   function renderNumbers() {
     var table = $("numbers-table"); table.textContent = "";
@@ -519,7 +564,7 @@
     setLang(pickLang()).then(function () { return getJSON("data/index.json"); }).then(function (index) {
       state.index = index;
       setLinks(index.links);
-      renderNumbers(); renderUpdate();
+      renderNumbers(); renderUpdate(); renderDraft();
       var first = hashRun();
       window.addEventListener("hashchange", function () {
         var f = hashRun();
