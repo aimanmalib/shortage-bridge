@@ -1,4 +1,8 @@
-"""Submission kit (P13): docs/submission.md -> one self-contained HTML page with a copy button per form field.
+"""Submission kit (P13, J9): the official form's fields -> one self-contained HTML page with a copy button per field.
+
+The fields are the `[[form]]` tables of the config, in the form's order (J9: the form is a Google Form that takes links
+only). Without them, the kit falls back to the level-2 sections of docs/submission.md. A field marked `private` (phone,
+email) has no value here and no copy button: the author's pre-filled form link holds it, never the repository.
 
     .venv/bin/python -m scripts.submission_kit            # writes the page named in config/submission_kit.toml
     .venv/bin/python -m scripts.submission_kit --out x.html
@@ -52,6 +56,12 @@ def sections(markdown: str, skip: list[str]) -> list[dict]:
             continue
         fields.append({"name": s["name"], "text": text})
     return fields
+
+
+def form_fields(cfg: dict) -> list[dict]:
+    """The `[[form]]` tables as kit fields, in order. `private` fields carry no text at all."""
+    return [{"name": f["label"], "text": "" if f.get("private") else str(f["value"]).strip(),
+             "private": bool(f.get("private")), "required": bool(f.get("required"))} for f in cfg.get("form", [])]
 
 
 def unwrap(text: str) -> str:
@@ -118,15 +128,20 @@ else{t.focus();t.select();try{document.execCommand('copy')?done():fail();}catch(
 def render(cfg: dict, markdown: str, css: str, logo_svg: str, source_note: str) -> str:
     t = cfg[cfg["lang"]]
     e = html.escape
-    fields = sections(markdown, cfg.get("skip_sections", []))
+    fields = form_fields(cfg) or sections(markdown, cfg.get("skip_sections", []))
     parts = []
     for i, f in enumerate(fields):
+        name = e(f["name"]) + (f' <span class="count">{e(t["required"])}</span>' if f.get("required") else "")
+        if f.get("private"):
+            parts.append(f'<section class="field"><div class="row"><h3>{name}</h3></div>'
+                         f'<p class="slot">{e(t["private_note"])}</p></section>')
+            continue
         need = slots(f["text"], cfg["slot_pattern"])
         words = len(re.findall(r"\S+", f["text"]))
         note = (f'<p class="slot">{e(t["slot_note"])} {e(", ".join("<<%s>>" % s for s in need))}</p>' if need else "")
         rows = min(18, max(2, f["text"].count("\n") + 2))
         parts.append(
-            f'<section class="field{" open" if need else ""}"><div class="row"><h3 id="f{i}-h">{e(f["name"])}</h3>'
+            f'<section class="field{" open" if need else ""}"><div class="row"><h3 id="f{i}-h">{name}</h3>'
             f'<span class="count">{len(f["text"])} {e(t["chars"])} · {words} {e(t["words"])}</span></div>{note}'
             f'<textarea id="f{i}" rows="{rows}" readonly aria-labelledby="f{i}-h">{e(f["text"])}</textarea>'
             f'<button type="button" data-copy="f{i}">{e(t["copy"])}</button></section>')
@@ -158,9 +173,10 @@ def source_note(rel: str) -> str:
 
 def build(cfg: dict) -> str:
     css_path = ROOT / cfg["tokens_css"]
+    origin = str(CONFIG.relative_to(ROOT)) if cfg.get("form") else cfg["source"]
     return render(cfg, (ROOT / cfg["source"]).read_text(encoding="utf-8"),
                   token_css(css_path.read_text(encoding="utf-8"), css_path.parent),
-                  (ROOT / cfg["logo"]).read_text(encoding="utf-8").strip(), source_note(cfg["source"]))
+                  (ROOT / cfg["logo"]).read_text(encoding="utf-8").strip(), source_note(origin))
 
 
 def write_atomic(path: Path, text: str) -> None:

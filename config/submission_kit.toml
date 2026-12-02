@@ -1,5 +1,6 @@
-# Submission kit (P13): scripts/submission_kit.py turns the form text in `source` into one self-contained HTML page with a
-# copy button per field, for the author to paste from when the form is shared. Colours and fonts come from the viewer's
+# Submission kit (P13, J9): scripts/submission_kit.py turns the official form's fields (`[[form]]` at the end of this
+# file) into one self-contained HTML page with a copy button per field. Without `[[form]]` it falls back to the sections
+# of `source`. Colours and fonts come from the viewer's
 # stylesheet (`tokens_css`), so the kit always matches the viewer. Everything the page says lives here.
 
 source = "docs/submission.md"
@@ -17,14 +18,14 @@ skip_sections = ["Submission text: Shortage Bridge"]
 [ms]
 title = "Shortage Bridge — kit hantar"
 heading = "Kit hantar"
-lead = "Teks borang Vibe-a-thon, satu medan satu butang. Tampal ke borang rasmi bila ia dikongsi, kemudian tekan Submit sendiri."
+lead = "Borang hantar Vibe-a-thon ialah borang Google 10 medan yang meminta pautan sahaja, bukan teks panjang. Nilai setiap medan ada di bawah, satu butang salin setiap satu. Kau sendiri yang tekan Submit, sekali."
 steps_heading = "Langkah"
 steps = [
-  "Buka borang hantar rasmi dari kumpulan peserta atau laman acara.",
-  "Muat naik video ke YouTube (Unlisted, Not made for kids, tanda kandungan AI) dan ganti <<youtube>> dengan pautannya.",
-  "Salin setiap medan di bawah ke medan borang yang sepadan. Medan borang yang tiada di sini = <<borang>>: tanya autopilot.",
-  "Semak pautan pemapar dan repo dibuka dari telefon (repo dibuka awam oleh mesin sebelum tutup).",
-  "Tekan Submit sendiri, kemudian balas nota: vibe dihantar <pautan>.",
+  "Muat naik video ke YouTube (Unlisted, Not made for kids, tanda kandungan AI) dan balas nota: vibe youtube <pautan>.",
+  "Tunggu mesej «repo awam», kemudian buka pautan repo dan dek dalam tetingkap inkognito: kedua-duanya mesti terbuka tanpa log masuk.",
+  "Buka pautan pra-isi borang dari nota hantar kau. Sembilan medan sudah terisi; semak setiap satu dengan senarai di bawah.",
+  "Tampal pautan YouTube ke medan Demo Video Link.",
+  "Tekan Submit sekali sahaja, kemudian balas nota: vibe dihantar <jam>.",
 ]
 fields_heading = "Medan borang"
 files_heading = "Fail dalam FILE DROP"
@@ -38,19 +39,21 @@ copy_failed = "Pilih teks dan salin dengan tangan"
 chars = "aksara"
 words = "patah perkataan"
 slot_note = "Isi dahulu:"
+required = "wajib"
+private_note = "Maklumat peribadi: ada dalam pautan pra-isi kau, tidak disimpan dalam repo."
 generated = "Dijana dari"
 
 [en]
 title = "Shortage Bridge — submission kit"
 heading = "Submission kit"
-lead = "Vibe-a-thon form text, one copy button per field. Paste into the official form once it is shared, then press Submit yourself."
+lead = "The Vibe-a-thon submission form is a 10-field Google Form that asks for links only, not long text. Each field's value is below, with one copy button each. You press Submit yourself, once."
 steps_heading = "Steps"
 steps = [
-  "Open the official submission form from the participant group or the event page.",
-  "Upload the video to YouTube (Unlisted, Not made for kids, AI content marked) and replace <<youtube>> with its link.",
-  "Copy each field below into the matching form field. A form field not covered here is <<borang>>: ask the autopilot.",
-  "Check the viewer and repository links open on a phone (the repository is made public by the machine before closing).",
-  "Press Submit yourself, then reply with the note: vibe dihantar <link>.",
+  "Upload the video to YouTube (Unlisted, Not made for kids, AI content marked) and reply with the note: vibe youtube <link>.",
+  "Wait for the «repository public» message, then open the repository and deck links in a private window: both must open without signing in.",
+  "Open the pre-filled form link from your submission notes. Nine fields are already filled; check each one against the list below.",
+  "Paste the YouTube link into the Demo Video Link field.",
+  "Press Submit once only, then reply with the note: vibe dihantar <time>.",
 ]
 fields_heading = "Form fields"
 files_heading = "Files in the drop folder"
@@ -64,4 +67,57 @@ copy_failed = "Select the text and copy it by hand"
 chars = "characters"
 words = "words"
 slot_note = "Fill in first:"
+required = "required"
+private_note = "Personal detail: it is in your pre-filled link and is never stored in the repository."
 generated = "Generated from"
+
+# The official form, in its order (Google Form «Vibe-a-thon Project Submission», 10 fields, links only; read 1 Dec and
+# again 2 Dec 2026). `private = true` = personal (phone, email): never written here, the pre-filled link holds it.
+# A value still unknown is a slot (<<youtube>> until the video is uploaded).
+[[form]]
+label = "Team Leader Name:"
+value = "Aiman Malib"
+required = true
+
+[[form]]
+label = "Team Name:"
+value = "Sasa Teguh"
+required = true
+
+[[form]]
+label = "Team Leader Phone Number:"
+private = true
+required = true
+
+[[form]]
+label = "Team Leader Email ID:"
+private = true
+required = true
+
+[[form]]
+label = "Number of Team Members: (Upto 4)"
+value = "1"
+required = true
+
+[[form]]
+label = "Team Members' Names (separated by comma)"
+value = "Aiman Malib"
+required = true
+
+[[form]]
+label = "Problem Statement:"
+value = "A Copilot Across Two Systems"
+required = true
+
+[[form]]
+label = "Github Link of Project:"
+value = "https://github.com/aimanmalib/shortage-bridge"
+required = true
+
+[[form]]
+label = "PPT Link (If any):"
+value = "https://github.com/aimanmalib/shortage-bridge/blob/main/docs/deck.pdf"
+
+[[form]]
+label = "Demo Video Link (If any):"
+value = "<<youtube>>"

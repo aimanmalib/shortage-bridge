@@ -1,9 +1,9 @@
 # Submission text: Shortage Bridge
 
-Text to paste into the Vibe-a-thon submission form, one section per field. Numbers come from
+A description of the project for any page that asks for one. The official Vibe-a-thon form is a Google Form that takes
+links only (repository, deck, video); its fields are listed in `config/submission_kit.toml`. Numbers come from
 [`eval/results.md`](../eval/results.md); `tests/test_submission.py` checks them. A slot written as `<<…>>` is not known
-yet and is filled in when the form is shared: `<<youtube>>` is the video link after upload, `<<borang>>` is any field the
-form asks for that this file does not cover.
+yet: `<<youtube>>` is the video link after upload, `<<borang>>` is any field a form asks for that this file does not cover.
 
 ## Project name
 Shortage Bridge

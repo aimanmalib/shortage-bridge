@@ -60,7 +60,7 @@ def test_unwrap_joins_paragraph_lines_and_keeps_list_items_and_headings():
 
 def test_kit_page_has_a_copy_button_per_field_and_flags_slots():
     md = "# Notes\nskip me\n\n## Name\nShortage Bridge\n\n## Video\n<<youtube>> & <b>\n"
-    cfg = {**CFG, "skip_sections": ["Notes"]}
+    cfg = {**{k: v for k, v in CFG.items() if k != "form"}, "skip_sections": ["Notes"]}  # the fallback without [[form]]
     page = kit.render(cfg, md, ":root{--bg:#000}", "<svg></svg>", "docs/submission.md")
     assert page.count('data-copy="f') == 2 and "skip me" not in page
     assert "&lt;&lt;youtube&gt;&gt; &amp; &lt;b&gt;" in page  # escaped, not markup
@@ -84,3 +84,32 @@ def test_kit_takes_tokens_and_fonts_from_the_viewer_and_avoids_glass():
 def test_both_page_languages_have_the_same_keys():
     assert set(CFG["ms"]) == set(CFG["en"])
     assert CFG["lang"] in CFG
+
+
+def test_the_kit_lists_the_ten_form_fields_in_order_and_links_match_the_viewer():
+    import tomllib
+    form = CFG["form"]
+    assert len(form) == 10 and len({f["label"] for f in form}) == 10
+    viewer = tomllib.loads((ROOT / "config" / "viewer.toml").read_text(encoding="utf-8"))
+    links = {f["label"]: f.get("value") for f in form}
+    assert (viewer["links"]["repo"], viewer["links"]["deck"]) == (
+        links["Github Link of Project:"], links["PPT Link (If any):"])
+    assert set(kit.slots("\n".join(str(v) for v in links.values() if v), CFG["slot_pattern"])) <= {"youtube"}
+
+
+def test_personal_form_fields_are_never_stored_or_shown():
+    raw = (ROOT / "config" / "submission_kit.toml").read_text(encoding="utf-8")
+    assert not re.search(r"[\w.+-]+@[\w-]+\.\w+", raw), "no e-mail address in the repository"
+    assert not re.search(r"\+?\d[\d -]{8,}\d", raw), "no phone number in the repository"
+    private = [f for f in CFG["form"] if f.get("private")]
+    assert len(private) == 2 and all("value" not in f for f in private)
+    page = kit.render(CFG, "", ":root{--bg:#000}", "<svg></svg>", "config/submission_kit.toml")
+    assert page.count('data-copy="f') == 8 and page.count("<textarea") == 8
+    assert page.count(kit.html.escape(CFG[CFG["lang"]]["private_note"])) == 2
+    assert page.count('class="field open"') == 1  # the video link, until YouTube exists
+
+
+def test_a_private_field_with_a_value_still_shows_nothing():
+    cfg = {**CFG, "form": [{"label": "Phone", "value": "secret-value", "private": True}]}
+    page = kit.render(cfg, "", ":root{--bg:#000}", "<svg></svg>", "x")
+    assert "secret-value" not in page and "<textarea" not in page
