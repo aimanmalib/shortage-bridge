@@ -31,15 +31,31 @@
 </head>
 <body>
 <a class="skip" href="#runs" data-i18n="nav.runs"></a>
+<nav class="topbar" data-i18n-aria="bar.label">
+  <a class="bar-link bar-video" data-link="video" href="#" hidden>
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z" fill="currentColor"/></svg>
+    <span data-i18n="bar.video"></span><span class="bar-len" id="video-len"></span>
+  </a>
+  <a class="bar-link" data-link="deck" href="#">
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3.5" y="5" width="17" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 16v4M8.5 20h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span data-i18n="bar.deck"></span>
+  </a>
+  <a class="bar-link" data-link="repo" href="#">
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span data-i18n="bar.code"></span>
+  </a>
+</nav>
 <header class="top">
   <a class="mark" href="#top" aria-label="Shortage Bridge">
     <img src="assets/logo.svg" width="36" height="36" alt="">
     <span>Shortage Bridge</span>
   </a>
   <nav class="nav" aria-label="Sections">
+    <a href="#how" data-i18n="nav.how"></a>
     <a href="#runs" data-i18n="nav.runs"></a>
     <a href="#update" data-i18n="nav.update"></a>
     <a href="#numbers" data-i18n="nav.numbers"></a>
+    <a href="#limits" data-i18n="nav.limits"></a>
   </nav>
   <div class="tools">
     <button type="button" class="chip-btn" id="lang" data-i18n-aria="nav.switch_lang"><span data-i18n="nav.switch_lang_short"></span></button>
@@ -56,7 +72,7 @@
       <p class="lede" data-i18n="hero.lede"></p>
       <div class="actions">
         <a class="btn btn-primary" href="#runs" data-i18n="hero.cta_watch"></a>
-        <a class="btn btn-line" id="repo-link" href="#" data-i18n="hero.cta_code"></a>
+        <a class="btn btn-line" data-link="repo" href="#" data-i18n="hero.cta_code"></a>
       </div>
     </div>
     <figure class="frame" aria-labelledby="frame-title">
@@ -69,6 +85,30 @@
       <ol class="ticker" id="ticker" aria-live="off"></ol>
       <figcaption class="frame-note" data-i18n="hero.note"></figcaption>
     </figure>
+  </section>
+
+  <section class="band" id="how" aria-labelledby="how-title">
+    <div class="band-head">
+      <h2 id="how-title" data-i18n="how.title"></h2>
+      <p data-i18n="how.lede"></p>
+    </div>
+    <ol class="steps">
+      <li class="step">
+        <p class="step-tag"><span class="sys sys-A">A</span><span class="sys sys-B">B</span><span data-i18n="how.s1_tag"></span></p>
+        <h3 data-i18n="how.s1_title"></h3>
+        <p data-i18n="how.s1_body"></p>
+      </li>
+      <li class="step">
+        <p class="step-tag"><span class="step-dot" aria-hidden="true"></span><span data-i18n="how.s2_tag"></span></p>
+        <h3 data-i18n="how.s2_title"></h3>
+        <p data-i18n="how.s2_body"></p>
+      </li>
+      <li class="step">
+        <p class="step-tag"><svg class="mark-ok" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="how.s3_tag"></span></p>
+        <h3 data-i18n="how.s3_title"></h3>
+        <p data-i18n="how.s3_body"></p>
+      </li>
+    </ol>
   </section>
 
   <section class="band" id="runs" aria-labelledby="runs-title">
@@ -110,7 +150,35 @@
       <p data-i18n="numbers.lede"></p>
     </div>
     <div class="table-wrap"><table class="numbers" id="numbers-table"></table></div>
-    <p><a class="text-link" id="results-link" href="#" data-i18n="numbers.full"></a></p>
+    <p><a class="text-link" data-path="blob/main/eval/results.md" href="#" data-i18n="numbers.full"></a></p>
+  </section>
+
+  <section class="band" id="track" aria-labelledby="track-title">
+    <div class="band-head">
+      <h2 id="track-title" data-i18n="track.title"></h2>
+      <p data-i18n="track.lede"></p>
+    </div>
+    <dl class="asks">
+      <div class="ask"><dt data-i18n="track.r1_ask"></dt><dd><a class="text-link" data-path="tree/main/systems" href="#" data-i18n="track.r1_see"></a></dd></div>
+      <div class="ask"><dt data-i18n="track.r2_ask"></dt><dd><a class="text-link" href="#runs" data-i18n="track.r2_see"></a></dd></div>
+      <div class="ask"><dt data-i18n="track.r3_ask"></dt><dd><a class="text-link" href="#numbers" data-i18n="track.r3_see"></a></dd></div>
+      <div class="ask"><dt data-i18n="track.r4_ask"></dt><dd><a class="text-link" href="#update" data-i18n="track.r4_see"></a></dd></div>
+      <div class="ask"><dt data-i18n="track.r5_ask"></dt><dd><a class="text-link" data-path="blob/main/docs/ENDPOINTS.md" href="#" data-i18n="track.r5_see"></a></dd></div>
+    </dl>
+  </section>
+
+  <section class="band" id="limits" aria-labelledby="limits-title">
+    <div class="band-head">
+      <h2 id="limits-title" data-i18n="limits.title"></h2>
+      <p data-i18n="limits.lede"></p>
+    </div>
+    <ul class="limits">
+      <li data-i18n="limits.q4"></li>
+      <li data-i18n="limits.small"></li>
+      <li data-i18n="limits.flask"></li>
+      <li data-i18n="limits.query"></li>
+      <li data-i18n="limits.key"></li>
+    </ul>
   </section>
 </main>
 
@@ -118,7 +186,7 @@
   <img src="assets/logo.svg" width="28" height="28" alt="">
   <p data-i18n="footer.built"></p>
   <p data-i18n="footer.fiction"></p>
-  <p><a class="text-link" id="license-link" href="#" data-i18n="footer.license"></a></p>
+  <p><a class="text-link" data-path="blob/main/LICENSE" href="#" data-i18n="footer.license"></a></p>
 </footer>
 <script src="viewer.js" defer></script>
 </body>

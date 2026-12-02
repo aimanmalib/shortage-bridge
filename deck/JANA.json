@@ -1,10 +1,10 @@
 {
   "enjin": "pakej-juri",
   "versi": "ccbb90b49c8b",
-  "masa": "2026-12-01T19:16:26Z",
+  "masa": "2026-12-01T23:59:16Z",
   "pdf": "docs/deck.pdf",
-  "sha256_pdf": "b85bec833b76f7c42a8399684b28efa4c96429643035483d67717b06937186a2",
-  "bait_pdf": 553350,
+  "sha256_pdf": "18536c1dea510e5802937ff3477f14aa3a8f750df27dc45213a771d680f9d182",
+  "bait_pdf": 554903,
   "html": "deck/index.html",
   "slaid": 8,
   "pptx": null,

@@ -491,3 +491,25 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
 - Rendering: the house tool's render step stopped half way on this host; the same `hyperframes render` command was
   run directly and the house tool's final step (loudness, `video/JANA.json`) ran on its output.
 - Rollback: the v1 video stays valid (planner KP15); revert the J6 commits and rebuild with the house video tool.
+
+## D26: Viewer sections for judges and touch targets (J7)
+
+- The hosted viewer gains three sections: "How it works" (three steps in the order they happen: Synapse writes one
+  server per plant, the agent asks both live, the oracle checks), "What Track 3 asks" (each track requirement linked to
+  the section or file where it can be checked) and "Limits" (the README limits in short, including the Q4 history:
+  8 of 10 with the first prompt, 10 of 10 with v2). Text is in `viewer/locales/en.json` and `ms.json`;
+  `tests/test_viewer_page.py` fails if a figure in these texts is in neither `README.md` nor `eval/results.md`.
+- A top bar carries "Watch the demo · Deck · Source code". The links are `config/viewer.toml [links]` (`repo`,
+  `deck`, `video`, `video_seconds`), copied into `viewer/data/index.json`. An empty `video` hides the link, so the page
+  never shows a dead link before the owner uploads the video; J9 fills it. The deck link is the GitHub copy of
+  `docs/deck.pdf`, the same URL as the video's closing card, so it returns 404 until the repository is public.
+- Touch targets: citation chips (28 px), the replay button (32 px), section links, text links, the logo link and tool
+  call rows are now at least 44 px tall. `scripts/viewer_shots.py` measures every visible link and button on the
+  iPhone 13 and 320 px views and fails under 44 px; the test file checks the same rules statically in the CSS.
+- `scripts/viewer_shots.py` used a fixed failed run (Q4-4) that no longer exists since prompt v2 (D22: every recorded
+  run passes). It now opens the first failed run in the viewer data and skips that view when there is none; the stale
+  `docs/screens/desktop-light-failed-run.png` was removed. It also checks the header at 980 px in Bahasa Melayu (the
+  narrowest width that shows the section links).
+- The deck was rebuilt with the house tool because two slides use `docs/screens/` pictures that now show the top bar;
+  the file-drop copy has the same hash. The submission kit rebuilt to identical bytes.
+- Rollback: revert the commit, rebuild `viewer/data` and the deck, and deploy (`deploy/deploy.sh --undur` for the site).

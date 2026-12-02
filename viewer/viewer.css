@@ -71,10 +71,10 @@ code, pre, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums;
 /* Header: solid, no glass. */
 .top { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line);
   display: flex; align-items: center; gap: calc(var(--u) * 3); padding: calc(var(--u) * 1.5) clamp(16px, 4vw, 40px); }
-.mark { display: flex; align-items: center; gap: var(--u); text-decoration: none; font-weight: 800; letter-spacing: -0.02em; font-size: 1.1rem; min-width: 0; }
+.mark { display: flex; align-items: center; gap: var(--u); min-height: 44px; text-decoration: none; font-weight: 800; letter-spacing: -0.02em; font-size: 1.1rem; min-width: 0; }
 .mark img { border-radius: 9px; flex: none; }
-.nav { display: flex; gap: calc(var(--u) * 3); margin-left: auto; }
-.nav a { text-decoration: none; color: var(--muted); font-weight: 600; padding: var(--u) 0; }
+.nav { display: flex; gap: calc(var(--u) * 2.5); margin-left: auto; }
+.nav a { text-decoration: none; color: var(--muted); font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
 .nav a:hover { color: var(--ink); }
 .tools { display: flex; gap: var(--u); align-items: center; }
 .chip-btn, .icon-btn, .mini-btn { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); cursor: pointer; }
@@ -107,7 +107,7 @@ main, .foot { max-width: var(--max); margin: 0 auto; padding: 0 clamp(16px, 4vw,
 .dots { display: flex; gap: 6px; flex: none; }
 .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
 .frame-title { font-size: var(--small); color: var(--muted); font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mini-btn { border-radius: 999px; font-size: var(--small); font-weight: 700; min-height: 32px; padding: 0 calc(var(--u) * 1.5); }
+.mini-btn { border-radius: 999px; font-size: var(--small); font-weight: 700; min-height: 44px; padding: 0 calc(var(--u) * 1.5); }
 #world { width: 100%; height: auto; aspect-ratio: 2 / 1; background: var(--world-sky); }
 .ticker { list-style: none; margin: 0; padding: calc(var(--u) * 1.5); font-family: var(--mono); font-size: var(--small);
   height: calc(5 * 1.9em + var(--u) * 3); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px;
@@ -154,7 +154,8 @@ main, .foot { max-width: var(--max); margin: 0 auto; padding: 0 clamp(16px, 4vw,
 .turn-note { font-size: 0.92em; color: var(--muted); padding: 0 0 var(--u); max-width: 62ch; }
 .call { border-top: 1px solid var(--line); padding: calc(var(--u) * 1.25) 0; scroll-margin-top: 96px; }
 .call.lit { background: var(--soft); }
-.call summary { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: var(--u); align-items: baseline; cursor: pointer; list-style: none; }
+.call summary { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: var(--u); align-items: baseline; cursor: pointer; list-style: none;
+  min-height: 44px; align-content: center; }
 .call summary::-webkit-details-marker { display: none; }
 .call .n { font-family: var(--mono); font-size: var(--small); color: var(--muted); min-width: 2.2em; }
 .call .tool { font-family: var(--mono); font-size: 0.9em; overflow-wrap: anywhere; min-width: 0; }
@@ -180,13 +181,14 @@ main, .foot { max-width: var(--max); margin: 0 auto; padding: 0 clamp(16px, 4vw,
 .frow .want { color: var(--bad); font-size: var(--small); margin-top: 4px; }
 .cites { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .cite { font: 600 var(--small) var(--mono); border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 6px;
-  min-height: 28px; padding: 0 6px; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; }
+  min-height: 44px; min-width: 44px; padding: 0 10px; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; justify-content: center; }
 .cite:hover { border-color: var(--ink); }
 .untraced { color: var(--bad); font-family: var(--font); font-size: var(--small); }
 .narr { margin-top: calc(var(--u) * 2); border-top: 1px solid var(--line); padding-top: calc(var(--u) * 2); }
 .narr h4 { margin: 0 0 var(--u); font-size: var(--small); color: var(--muted); }
 .narr p { font-size: 0.96em; }
 .trace-file { margin-top: calc(var(--u) * 1.5); font-size: var(--small); color: var(--muted); overflow-wrap: anywhere; }
+.trace-file a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* Live update */
 .update { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 32px); }
@@ -212,18 +214,49 @@ main, .foot { max-width: var(--max); margin: 0 auto; padding: 0 clamp(16px, 4vw,
 .numbers thead th { font-size: var(--small); color: var(--muted); font-weight: 700; }
 .numbers tbody tr:last-child td { border-bottom: 0; font-weight: 750; }
 .numbers td { font-family: var(--mono); font-size: 0.92em; }
-.text-link { font-weight: 700; color: var(--a); }
+.text-link { font-weight: 700; color: var(--a); display: inline-block; padding: 10px 0; min-height: 44px; }
+
+/* Top bar: the three things a judge opens first. Links come from config/viewer.toml [links]. */
+.topbar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 calc(var(--u) * 2.5); background: var(--soft);
+  padding: 0 clamp(16px, 4vw, 40px); font-size: 0.92rem; }
+.bar-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; text-decoration: none; color: var(--ink); }
+.bar-link[hidden] { display: none; }
+.bar-link:hover span:first-of-type { text-decoration: underline; }
+.bar-video svg { color: var(--accent); }
+.bar-len { font-family: var(--mono); font-weight: 500; color: var(--muted); font-size: var(--small); }
+
+/* How it works: three steps in the order they happen, joined by one rule. Not cards. */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 48px); }
+.step { position: relative; padding-top: calc(var(--u) * 3); border-top: 2px solid var(--ink); display: grid; gap: calc(var(--u) * 1.5); align-content: start; }
+.step::before { content: ""; position: absolute; top: -7px; left: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+.step p:last-child { color: var(--muted); max-width: 46ch; }
+.step-tag { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: var(--small); color: var(--muted); }
+.step-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); }
+.step-tag .mark-ok { flex: none; }
+
+/* What Track 3 asks: requirement on the left, where to check it on the right. */
+.asks { margin: 0; border-top: 1px solid var(--line); }
+.ask { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--u) clamp(16px, 4vw, 48px);
+  padding: calc(var(--u) * 0.5) 0; border-bottom: 1px solid var(--line); align-items: start; }
+.ask dt { font-weight: 650; padding-top: 10px; }
+.ask dd { margin: 0; min-width: 0; }
+
+/* Limits */
+.limits { margin: 0; padding: 0; list-style: none; display: grid; gap: calc(var(--u) * 2); max-width: 72ch; }
+.limits li { position: relative; padding-left: calc(var(--u) * 3); }
+.limits li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 10px; height: 2px; background: var(--accent); }
 
 .foot { border-top: 1px solid var(--line); padding-top: calc(var(--u) * 5); padding-bottom: calc(var(--u) * 6); display: grid; gap: var(--u); color: var(--muted); font-size: 0.95em; }
 .foot img { border-radius: 7px; margin-bottom: var(--u); }
 
 @media (max-width: 960px) {
-  .hero, .trace, .update { grid-template-columns: minmax(0, 1fr); }
+  .hero, .trace, .update, .steps, .ask { grid-template-columns: minmax(0, 1fr); }
   .answer-col { position: static; order: -1; }
   .nav { display: none; }
   .tools { margin-left: auto; }
 }
 @media (max-width: 420px) {
+  .topbar { justify-content: flex-start; }
   .mark span { font-size: 1rem; }
   .call summary { grid-template-columns: auto auto minmax(0, 1fr); }
   .call .ms { grid-column: 3; }

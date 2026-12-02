@@ -32,4 +32,10 @@ host = "127.0.0.1"
 port = 8719
 
 [links]
+# Top bar of the viewer: "Watch the demo · Deck · Source code". An empty value hides that link (no dead links).
 repo = "https://github.com/aimanmalib/shortage-bridge"
+deck = "https://github.com/aimanmalib/shortage-bridge/blob/main/docs/deck.pdf"
+# YouTube URL of the demo video, set once the owner has uploaded it (hantar.json youtube[]); empty = the video link stays hidden.
+video = ""
+# Length of the demo video in seconds, shown next to the video link; 0 = not shown.
+video_seconds = 0

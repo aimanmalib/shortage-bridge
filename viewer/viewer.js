@@ -497,6 +497,17 @@
     return { start: start, recolor: recolor, relabel: function () { if (ctx) draw(performance.now()); } };
   })();
 
+  /* ---------- links from config/viewer.toml [links]: an empty value hides the link, so there is never a dead one ---------- */
+  function setLinks(links) {
+    document.querySelectorAll("[data-link]").forEach(function (a) {
+      var url = links[a.getAttribute("data-link")] || "";
+      a.hidden = !url;
+      if (url) a.href = url;
+    });
+    document.querySelectorAll("[data-path]").forEach(function (a) { a.href = links.repo + "/" + a.getAttribute("data-path"); });
+    $("video-len").textContent = links.video_seconds ? " " + links.video_seconds + " s" : "";
+  }
+
   /* ---------- boot ---------- */
   function hashRun() {
     var m = /#run=([A-Za-z0-9]+-\d+)/.exec(location.hash);
@@ -507,9 +518,7 @@
     $("theme").addEventListener("click", toggleTheme);
     setLang(pickLang()).then(function () { return getJSON("data/index.json"); }).then(function (index) {
       state.index = index;
-      $("repo-link").href = index.links.repo;
-      $("results-link").href = index.links.repo + "/blob/main/eval/results.md";
-      $("license-link").href = index.links.repo + "/blob/main/LICENSE";
+      setLinks(index.links);
       renderNumbers(); renderUpdate();
       var first = hashRun();
       window.addEventListener("hashchange", function () {

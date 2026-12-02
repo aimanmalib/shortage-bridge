@@ -23,6 +23,13 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 
 OVERFLOW_JS = "() => ({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth})"
+# Phone views: every visible link, button and tool-call row is at least TOUCH_PX tall (Apple and WCAG 2.5.5 target size).
+TOUCH_PX = 44
+TOUCH_JS = """(min) => Array.from(document.querySelectorAll('a[href], button, summary, [role=tab]')).filter((n) => {
+  const r = n.getBoundingClientRect(); const cs = getComputedStyle(n);
+  return r.width > 0 && r.height > 0 && r.right > 0 && cs.visibility !== 'hidden' && !n.closest('[hidden]') && r.height < min;
+}).map((n) => (n.id || n.className || n.tagName) + ' ' + Math.round(n.getBoundingClientRect().height) + 'px')"""
+SECTIONS = ("how", "runs", "update", "numbers", "track", "limits")
 
 
 def serve(host: str, port: int) -> http.server.ThreadingHTTPServer:
@@ -34,6 +41,16 @@ def serve(host: str, port: int) -> http.server.ThreadingHTTPServer:
     httpd = http.server.ThreadingHTTPServer((host, port), handler)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return httpd
+
+
+def first_failed_run() -> str | None:
+    """Id like "Q4-4" of the first failed run in the viewer data; None when every recorded run passed."""
+    index = json.loads((ROOT / "viewer" / "data" / "index.json").read_text(encoding="utf-8"))
+    for q in index["questions"]:
+        for r in q["runs"]:
+            if not r["passed"]:
+                return f"{q['id']}-{r['run']}"
+    return None
 
 
 def check_view(page, url: str, name: str, out: Path, problems: list[str], scheme: str, lang: str) -> None:
@@ -59,8 +76,18 @@ def check_view(page, url: str, name: str, out: Path, problems: list[str], scheme
     page.locator(".cite").first.click()
     page.wait_for_timeout(300)
     overflow("tool call opened")
-    page.locator("#runs").screenshot(path=str(out / f"{name}-runs.png"))
-    page.locator("#update").screenshot(path=str(out / f"{name}-update.png"))
+    for section in SECTIONS:
+        if not page.locator(f"#{section}").count():
+            problems.append(f"{name}: section #{section} missing")
+        elif section in ("how", "runs", "update", "track", "limits"):
+            page.locator(f"#{section}").screenshot(path=str(out / f"{name}-{section}.png"))
+    if not name.startswith("desktop"):
+        small = page.evaluate(TOUCH_JS, TOUCH_PX)
+        if small:
+            problems.append(f"{name}: {len(small)} touch targets under {TOUCH_PX} px: {small[:5]}")
+    links = page.evaluate("() => Array.from(document.querySelectorAll('.topbar a')).filter((a) => !a.hidden).map((a) => a.href)")
+    if not links or any(h.endswith("#") for h in links):
+        problems.append(f"{name}: top bar links missing or dead {links}")
     if not page.locator(".frow").count():
         problems.append(f"{name}: answer fields missing")
     errors = [e for e in errors if "favicon" not in e]
@@ -88,13 +115,24 @@ def main(argv: list[str] | None = None) -> int:
                 ctx = chromium.new_context(viewport={"width": 1440, "height": 900})
                 page = ctx.new_page()
                 check_view(page, url, f"desktop-{scheme}", args.out, problems, scheme, "en")
-                if scheme == "light":  # a failed run opened by link shows which field differs from the oracle
-                    page.goto(url + "?lang=en#run=Q4-4", wait_until="networkidle")
+                failed = first_failed_run()
+                if scheme == "light" and failed:  # a failed run opened by link shows which field differs from the oracle
+                    page.goto(url + f"?lang=en#run={failed}", wait_until="networkidle")
                     page.wait_for_selector(".verdict.bad", timeout=15000)
                     if not page.locator(".frow .want").count():
-                        problems.append("failed run Q4-4: oracle value not shown")
+                        problems.append(f"failed run {failed}: oracle value not shown")
                     page.locator("#runs").screenshot(path=str(args.out / "desktop-light-failed-run.png"))
+                elif scheme == "light":
+                    print("no failed run in viewer/data: failed-run view not checked")
                 ctx.close()
+            ctx = chromium.new_context(viewport={"width": 980, "height": 800})  # narrowest width with the section nav
+            page = ctx.new_page()
+            page.goto(url + "?lang=ms", wait_until="networkidle")
+            m = page.evaluate(OVERFLOW_JS)
+            if m["sw"] > m["cw"]:
+                problems.append(f"w980-ms: horizontal overflow {m['sw']} > {m['cw']}")
+            page.locator("header.top").screenshot(path=str(args.out / "w980-ms-header.png"))
+            ctx.close()
             ctx = chromium.new_context(viewport={"width": 1200, "height": 630}, device_scale_factor=1)
             page = ctx.new_page()
             page.emulate_media(color_scheme="light", reduced_motion="reduce")

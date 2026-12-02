@@ -11,7 +11,10 @@
  ],
  "final_folder": "runs/final-20261201T180214Z",
  "links": {
-  "repo": "https://github.com/aimanmalib/shortage-bridge"
+  "deck": "https://github.com/aimanmalib/shortage-bridge/blob/main/docs/deck.pdf",
+  "repo": "https://github.com/aimanmalib/shortage-bridge",
+  "video": "",
+  "video_seconds": 0
  },
  "live_update": {
   "after": {
