@@ -11,6 +11,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+import logging
 import sys
 from pathlib import Path
 
@@ -23,14 +24,32 @@ if str(ROOT) not in sys.path:
 
 # One definition of how a server is launched, shared with the agent.
 from agent.config import systems  # noqa: E402
-from agent.mcp_client import SERVER_FILE, server_params  # noqa: E402
+from agent.mcp_client import LOG_DIR, SERVER_FILE, server_params  # noqa: E402
+
+LOG_NAME = "mcp-list-tools.log"
+
+
+def log_to_file() -> Path:
+    """Send the MCP client's own log and each server's stderr to state/logs, not the terminal. When a server has already
+    exited at shutdown, the client logs a harmless chain of tracebacks; on a live demo that reads like a crash."""
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    path = LOG_DIR / LOG_NAME
+    logger = logging.getLogger("mcp")
+    if not any(getattr(h, "baseFilename", None) == str(path) for h in logger.handlers):
+        handler = logging.FileHandler(path, encoding="utf-8")
+        handler.setFormatter(logging.Formatter("%(asctime)s %(name)s %(levelname)s %(message)s"))
+        logger.addHandler(handler)
+    logger.propagate = False
+    return path
 
 
 async def list_tools(system: dict) -> list[dict]:
-    async with stdio_client(server_params(system)) as (read, write):
-        async with ClientSession(read, write) as session:
-            await session.initialize()
-            result = await session.list_tools()
+    path = log_to_file()
+    with open(path, "a", encoding="utf-8") as errlog:
+        async with stdio_client(server_params(system), errlog=errlog) as (read, write):
+            async with ClientSession(read, write) as session:
+                await session.initialize()
+                result = await session.list_tools()
     return [{"name": t.name, "description": t.description, "inputSchema": t.inputSchema} for t in result.tools]
 
 

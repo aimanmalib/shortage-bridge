@@ -172,16 +172,20 @@ def write_atomic(path: Path, text: str) -> None:
     os.replace(tmp, path)
 
 
-def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+def cli(argv: list[str] | None, description: str, cfg: dict, build_page) -> int:
+    """Shared by the kits: build the page from `cfg` and write it to `--out` or the config's `out`."""
+    p = argparse.ArgumentParser(description=description)
     p.add_argument("--out", help="output file (default: config out)")
     a = p.parse_args(argv)
-    cfg = load_config()
     out = Path(os.path.expanduser(a.out or cfg["out"]))
-    page = build(cfg)
+    page = build_page(cfg)
     write_atomic(out, page)
     print(f"{out} {len(page.encode())} bytes, sha256 {hashlib.sha256(page.encode()).hexdigest()[:12]}")
     return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    return cli(argv, __doc__.splitlines()[0], load_config(), build)
 
 
 if __name__ == "__main__":

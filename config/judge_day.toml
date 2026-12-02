@@ -1,0 +1,201 @@
+# Judge-day kit (J8): scripts/judge_day_kit.py turns this file into one self-contained HTML page for the author to read on
+# 6 December and keep open during the live session on 7 December (if the entry is shortlisted). Colours and fonts come
+# from the viewer's stylesheet (`tokens_css`). Every word on the page lives here; the script only lays it out.
+# Figures quoted here must appear in README.md, eval/results.md or the recorded runs in viewer/data/
+# (tests/test_judge_day_kit.py checks it).
+
+tokens_css = "viewer/viewer.css"
+logo = "viewer/assets/logo.svg"
+# A real capture of the viewer's live-update section, shown with the fallback steps.
+screenshot = "docs/screens/desktop-light-update.png"
+# Written outside the repository (the author's drop folder). `--out` overrides it.
+out = "~/portal/uploads/shortage-bridge-HARI-JURI.html"
+# Language shown first; the other is one tap away.
+lang = "ms"
+langs = ["ms", "en"]
+viewer_url = "https://shortage-bridge.sasateguh.com/"
+video_file = "shortage-bridge-video.mp4"
+deck_file = "shortage-bridge-deck.pdf"
+# The demo, as typed in the terminal.
+command = "bash demo/judge_day.sh"
+check_command = "bash demo/judge_day.sh --dry-run"
+replay_command = "bash demo/run.sh --replay"
+reset_command = "bash demo/reset.sh"
+# Speaking pace used to estimate how long the opening takes (words per minute).
+words_per_minute = 130
+
+# The opening, spoken in English (the event's language). From the judge-day brief; the pass count follows
+# eval/results.md (system prompt v2).
+opening = """I'm Aiman, a solo founder from Malaysia. I build with AI agents. I did not write this code by hand, and I will say where the AI made the calls.
+
+My entry is Praveen's post, built. A line at plant A is 360 units short of a brake piston. Plant B has that part under another code, in boxes of 12. Some of it is the wrong revision. Some is already reserved.
+
+Synapse read both apps and gave me 7 tools for plant A and 4 for plant B. The agent asks both and answers in about half a minute. Every number points to the call it came from. A SQL oracle checked 40 runs and all 40 passed.
+
+Now the update. Plant B adds a quality-hold endpoint. I run one synapse build --discover. Four tools become five. I ask the same question and the answer drops to 180 units, because one lot is on hold."""
+
+# Questions judges are likely to ask. `say` is the answer in English, to say aloud; `ms` is its meaning in Malay for the
+# author. Every answer is true as measured in this repository.
+[[faq]]
+q = "Who wrote the code?"
+say = "Claude Code did, in my own build pipeline. I did not write it by hand. The pipeline read the participant guide, proposed the idea and the track, and wrote the requirements. I decided to enter, I listened to the video, and I decide what is published and submit it. AI_USAGE.md in the repository says the same."
+ms = "Claude Code dalam rantai binaan kau sendiri; kau tidak menulis kod. Rantai itu membaca panduan, mencadangkan idea dan trek, dan menulis keperluan. Kau memutuskan untuk masuk, mendengar video, dan memutuskan apa yang diterbitkan."
+
+[[faq]]
+q = "Is any of this data real?"
+say = "No. Both plants, every part, work order, lot and number are fictional. No real company or part number is used."
+ms = "Tidak. Semua kilang, part, pesanan kerja, lot dan angka adalah rekaan."
+
+[[faq]]
+q = "How do you know the answers are right?"
+say = "An oracle in plain SQL reads both databases directly, with no model in it. A run passes only when every structured field matches the oracle and every number in the answer traces back to a tool result the agent cited."
+ms = "Oracle SQL membaca kedua-dua pangkalan data terus, tanpa model. Larian lulus hanya bila setiap medan sama dengan oracle dan setiap nombor boleh dijejak ke hasil alat yang dipetik."
+
+[[faq]]
+q = "What are the pass rates?"
+say = "40 of 40 runs passed with the current system prompt: ten runs for each of four questions. With the first prompt it was 38 of 40, because Q4 passed 8 of 10. Both sets of runs are in eval/results.md and in the runs folder."
+ms = "40 daripada 40 dengan arahan sistem sekarang. Dengan arahan pertama 38 daripada 40 (Q4 8 daripada 10). Kedua-duanya ada dalam eval/results.md."
+
+[[faq]]
+q = "What went wrong in those two Q4 runs, and what did you change?"
+say = "Every number, lot, bin and time matched. The agent also listed a lot it was already using as left out, because 3 of its boxes were reserved. Only the system prompt changed: a lot in use is never left out. The oracle, the scoring and the questions were not touched."
+ms = "Semua nombor betul; ejen tersenarai lot yang sedang dipakai sebagai «ditinggalkan» kerana 3 kotaknya ditempah. Hanya arahan sistem diubah. Oracle, skor dan soalan tidak disentuh."
+
+[[faq]]
+q = "Why do you run Synapse with --local?"
+say = "Local mode writes the server file for a Python project with my own Anthropic key. No Synapse account is needed, so a judge can regenerate both servers on their own machine."
+ms = "Mod --local menulis fail pelayan untuk projek Python dengan kunci Anthropic sendiri. Tiada akaun Synapse diperlukan, jadi juri boleh menjana semula."
+
+[[faq]]
+q = "Why is plant B FastAPI and not Flask?"
+say = "It was Flask at first. Synapse CLI 0.1.9 found the Flask routes but left the <code> path segment in the URL as text, so the tools could not take an item code. Editing the generated server by hand would break the point of the live update, so plant B moved to FastAPI with its own conventions: camelCase, boxes, different errors. It is in the README limits and in decision D8."
+ms = "Mula-mula Flask. Synapse 0.1.9 membiarkan <code> sebagai teks dalam URL, jadi alat tidak boleh menerima kod item. Kilang B ditukar ke FastAPI dengan konvensyen sendiri (D8)."
+
+[[faq]]
+q = "Can the agent release a transfer or change stock?"
+say = "No. The release, delete, stock adjustment and admin endpoints are listed as not exposed and never reach Synapse, so they are not tools at all. The agent can only read and create a draft transfer request, which a person releases in plant A's ERP. Tests fail if a forbidden endpoint shows up in a generated server."
+ms = "Tidak. Endpoint release, delete, pelarasan stok dan admin tidak pernah sampai ke Synapse, jadi ia bukan alat. Ejen hanya membaca dan boleh membuat draf. Ujian gagal jika endpoint dilarang muncul."
+
+[[faq]]
+q = "What does --discover change?"
+say = "Without it, Synapse reuses its last scan, which is older than the patch, so it says the new endpoint is not found and plant B keeps 4 tools. With --discover it rescans the code, and 4 tools become 5. The server path and the agent's client configuration stay the same, and the agent code is not touched."
+ms = "Tanpa --discover, Synapse guna imbasan lama: endpoint baharu tidak dijumpai, alat kekal 4. Dengan --discover ia mengimbas semula: 4 jadi 5. Laluan pelayan dan konfigurasi ejen tidak berubah."
+
+[[faq]]
+q = "How long does a question take, and what does it cost?"
+say = "Q1 takes 30.7 seconds at the median and about 0.17 US dollars per run. Over all 40 runs the mean is 0.21 dollars. Every run records the model that answered and its tokens."
+ms = "Q1: median 30.7 saat, kira-kira USD 0.17 setiap larian. Purata semua 40 larian USD 0.21."
+
+[[faq]]
+q = "Can I try it without an API key?"
+say = "Yes. demo/run.sh --replay builds fresh databases, starts both apps and both generated servers, sends every recorded tool call again and compares each result byte for byte. It ends with 12/12 tool results identical and an oracle pass. The recorded runs are also in the viewer."
+ms = "Boleh. demo/run.sh --replay memainkan semula setiap panggilan alat terakam dan membandingnya bait demi bait; hasilnya 12/12 sama dan oracle PASS."
+
+[[faq]]
+q = "What is out of scope?"
+say = "Two small sample apps, not a real ERP: 40 parts at plant A and 25 items at plant B. The generator does not turn query parameters into tool arguments, so the agent filters lists itself. Ten runs per question is a small sample. The apps have no login and listen on localhost only."
+ms = "Dua aplikasi contoh kecil (40 part, 25 item), bukan ERP sebenar. Parameter query tidak jadi argumen alat. Sepuluh larian setiap soalan ialah sampel kecil. Aplikasi tanpa log masuk, localhost sahaja."
+
+[ms]
+title = "Kit hari juri: Shortage Bridge"
+heading = "Hari juri"
+lead = "Untuk dibaca pada 6 Dis dan dibuka semasa sesi 7 Dis (jika terpilih). Satu arahan menjalankan seluruh demo; jika ia gagal, ada tiga sandaran."
+switch_label = "Bahasa"
+timeline_heading = "Jadual"
+timeline = [
+  "6 Dis: baca kit ini, kemudian jalankan arahan semakan dan demo penuh sekali di komputer yang akan dipakai. Demo penuh mengambil kira-kira lima minit dan memakai API (ejen dan Synapse).",
+  "7 Dis, 20:30 MYT: masuk Google Meet melalui «Click to join» dalam e-mel Luma, 10 minit lebih awal.",
+  "Dalam sesi: pembukaan (bahagian di bawah), kongsi skrin, satu arahan, kemudian soal jawab.",
+]
+opening_heading = "Pembukaan"
+opening_note = "Baca dalam bahasa Inggeris, perlahan. Angka mengikut eval/results.md."
+minutes_label = "anggaran"
+seconds = "saat"
+words = "patah perkataan"
+command_heading = "Satu arahan"
+command_note = "Jalankan dari folder repo. Semakan dahulu (tiada apa dimulakan), kemudian demo:"
+acts = [
+  "Babak 1: reset, supaya tiada kemas kini tertinggal.",
+  "Babak 2: Q1 merentas dua kilang; oracle menyemak jawapan (PASS).",
+  "Babak 3: kilang B mendapat endpoint baharu; bina tanpa --discover (alat kekal 4), kemudian dengan --discover (4 jadi 5); Q4 ditanya semula.",
+  "Babak 4: reset, semuanya kembali seperti asal.",
+]
+no_key_note = "Tanpa kunci API, skrip berkata begitu dan memainkan semula larian Q1 terakam."
+share_heading = "Kongsi skrin dalam Google Meet"
+share = [
+  "Sebelum sesi: besarkan fon terminal (kira-kira 20 px), matikan notifikasi, tutup tetingkap yang ada data peribadi.",
+  "Buka pemapar dalam satu tab pelayar, sedia untuk sandaran.",
+  "Dalam Meet: tekan «Share screen», pilih «A window», pilih tetingkap terminal.",
+  "Taip arahan demo. Semasa Q1 berjalan (kira-kira setengah minit), terangkan apa yang di skrin.",
+  "Selepas babak 4: tekan «Stop sharing» dan teruskan soal jawab.",
+]
+fallback_heading = "Jika demo gagal"
+fallback = [
+  "API gagal atau kunci ditolak: tekan Ctrl+C, kemudian jalankan main semula tanpa kunci:",
+  "Terminal tidak boleh dipakai: kongsi tab pelayar dengan pemapar (larian terakam, termasuk kemas kini langsung):",
+  "Rangkaian lemah: mainkan video demo dari FILE DROP:",
+  "Selepas apa-apa kegagalan, sebelum mencuba lagi:",
+]
+screenshot_alt = "Pemapar: bahagian kemas kini langsung, alat kilang B 4 jadi 5"
+screenshot_caption = "Apa yang juri lihat dalam pemapar bila terminal gagal."
+faq_heading = "Soalan lazim dan jawapan jujur"
+faq_note = "Soalan dan jawapan dalam bahasa Inggeris untuk diucap; maksudnya dalam BM di bawah setiap satu."
+meaning = "Maksud"
+files_heading = "Fail dalam FILE DROP"
+files = [["Video demo", "video_file"], ["Dek (PDF)", "deck_file"]]
+copy = "Salin"
+copied = "Disalin"
+copy_failed = "Pilih teks dan salin dengan tangan"
+generated = "Dijana dari"
+
+[en]
+title = "Judge-day kit: Shortage Bridge"
+heading = "Judge day"
+lead = "Read on 6 December, keep open during the 7 December session (if shortlisted). One command runs the whole demo; if it fails, there are three fallbacks."
+switch_label = "Language"
+timeline_heading = "Schedule"
+timeline = [
+  "6 December: read this kit, then run the check and the full demo once on the computer you will use. The full demo takes about five minutes and uses the API (the agent and Synapse).",
+  "7 December, 20:30 MYT: join Google Meet through «Click to join» in the Luma email, 10 minutes early.",
+  "In the session: the opening (below), share the screen, one command, then questions.",
+]
+opening_heading = "Opening"
+opening_note = "Read it slowly. The figures follow eval/results.md."
+minutes_label = "about"
+seconds = "seconds"
+words = "words"
+command_heading = "One command"
+command_note = "Run it from the repository folder. The check first (nothing starts), then the demo:"
+acts = [
+  "Act 1: reset, so no update is left applied.",
+  "Act 2: Q1 across both plants; the oracle checks the answer (PASS).",
+  "Act 3: plant B gains an endpoint; a build without --discover (still 4 tools), then with --discover (4 become 5); Q4 is asked again.",
+  "Act 4: reset, everything back as it was.",
+]
+no_key_note = "Without an API key the script says so and replays the recorded Q1 run."
+share_heading = "Share the screen in Google Meet"
+share = [
+  "Before the session: enlarge the terminal font (about 20 px), turn notifications off, close windows with private data.",
+  "Open the viewer in a browser tab, ready as a fallback.",
+  "In Meet: press «Share screen», choose «A window», choose the terminal window.",
+  "Type the demo command. While Q1 runs (about half a minute), say what is on the screen.",
+  "After act 4: press «Stop sharing» and go on to questions.",
+]
+fallback_heading = "If the demo fails"
+fallback = [
+  "The API fails or the key is refused: press Ctrl+C, then run the replay, which needs no key:",
+  "The terminal is unusable: share the browser tab with the viewer (recorded runs, the live update included):",
+  "The network is weak: play the demo video from the drop folder:",
+  "After any failure, before trying again:",
+]
+screenshot_alt = "The viewer's live-update section: plant B tools go from 4 to 5"
+screenshot_caption = "What the judges see in the viewer when the terminal fails."
+faq_heading = "Likely questions and honest answers"
+faq_note = "Questions and answers in English, to say aloud."
+meaning = "Meaning"
+files_heading = "Files in the drop folder"
+files = [["Demo video", "video_file"], ["Deck (PDF)", "deck_file"]]
+copy = "Copy"
+copied = "Copied"
+copy_failed = "Select the text and copy it by hand"
+generated = "Generated from"

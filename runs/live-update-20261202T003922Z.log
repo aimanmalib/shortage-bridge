@@ -1,0 +1,179 @@
+plant_a_erp already running; leaving it as it is
+plant_b_inventory already running; leaving it as it is
+
+==== live update 'quality-holds': patches/plant-b-quality-holds.patch on plant_b_inventory ====
+== before: {"client_config_sha256": "18d1c37a499041d3ed28cc5c1c65ff807f4d78333f29b93e1729d34e1feaaf44", "servers": {"A": "systems/plant-a-erp/synapse_auto_server.py", "B": "systems/plant-b-inventory/synapse_auto_server.py"}, "tools": {"A": ["create_transfer_request", "get_cross_references", "get_part_with_stock", "get_revision_supersession_rules", "get_work_order_shortages", "list_transport_lanes", "list_work_orders"], "B": ["get_item_reservations", "get_item_stock", "get_shipping_cutoffs", "list_items"]}}
+== 1. apply patches/plant-b-quality-holds.patch
+== 2. restart plant_b_inventory
+stopped 1 process(es)
+plant_b_inventory: started on port 8711 (pid 1998063)
+
+==== 3. synapse build WITHOUT --discover ====
+[plant_b_inventory] (cd systems/plant-b-inventory && synapse -y build --local --auto --smart-names --endpoints 'GET /api/items,GET /api/items/{code}/stock,GET /api/items/{code}/reservations,GET /api/shipping/cutoffs,GET /api/items/{code}/quality-holds')
+  i    Local codegen on Anthropic — claude-sonnet-4-5-20250929 (generate), claude-haiku-4-5-20251001 (triage)
+
+  Build MCP Server (v2)
+  ────────────────────────
+
+  i    Mode  local — auto flow
+  ✓   Session  sess_3ab12fad_mx5efbt6_2beccb
+  i    Discover  Using the endpoints discovered on Nov 30, 2026, 11:37 AM (8 endpoint(s)). Run synapse build --discover to rescan.
+  i    Language  python / fastapi
+  i    Detected  8 endpoints (fastapi)
+  ╭─────────────────────────────────────────────────────────────────────╮
+  │  ✖  Endpoints Not Found                                            │
+  │                                                                     │
+  │  No detected endpoint matches: GET /api/items/{code}/quality-holds  │
+  │                                                                     │
+  │  Use "METHOD /path", "/path" or a tool name. Detected:              │
+  │    GET    /api/items                     list_items                 │
+  │    GET    /api/items/{code}/stock        item_stock                 │
+  │    GET    /api/items/{code}/reservations item_reservations          │
+  │    GET    /api/shipping/cutoffs          shipping_cutoffs           │
+  │    POST   /api/adjustments               post_adjustment            │
+  │    DELETE /api/lots/{id}                 delete_lot                 │
+  │    GET    /api/admin/audit               admin_audit                │
+  │    GET    /api/admin/stats               admin_stats                │
+  ╰─────────────────────────────────────────────────────────────────────╯
+[plant_b_inventory] synapse build failed (exit 1)
+   (Synapse stopped with an error; the server file was not replaced)
+plant A: 7 -> 7 tools
+plant B: 4 -> 4 tools
+server paths same: True; client config hash same: True
+== RESULT without --discover: no new tool. Synapse reused the scan from before the patch.
+
+==== 4. synapse build --discover ====
+[plant_b_inventory] (cd systems/plant-b-inventory && synapse -y build --local --auto --smart-names --endpoints 'GET /api/items,GET /api/items/{code}/stock,GET /api/items/{code}/reservations,GET /api/shipping/cutoffs,GET /api/items/{code}/quality-holds' --discover)
+  ✓  Extracted 9 endpoint(s) and 0 function(s)  1s
+  ✓   Session  sess_3ab12fad_mx5efnxo_fc1874
+  ✓  Named 5/5 tool(s) from source  5s
+  ✓  MCP Server Ready
+  Output      synapse_auto_server_2.py
+    !  ENDPOINT_BASE_URL
+[plant_b_inventory] synapse_auto_server_2.py -> synapse_auto_server.py (same path for the client)
+runs/tools-B-after.json: 5 tools (get_item_quality_holds, get_item_reservations, get_item_stock, get_shipping_cutoffs, list_items)
+
+==== 5. compare with the state before the patch ====
+plant A: 7 -> 7 tools
+plant B: 4 -> 5 tools (new: get_item_quality_holds)
+server paths same: True; client config hash same: True
+== RESULT with --discover: one new tool per new endpoint; same server path; same client configuration.
+
+==== 6. ask (same agent, same config) ====
+  plant A  list_work_orders()  97 ms
+  plant A  list_transport_lanes()  97 ms
+  plant B  get_shipping_cutoffs()  111 ms
+  plant A  get_work_order_shortages(wo_id=WO-24117)  15 ms
+  plant A  get_work_order_shortages(wo_id=WO-24118)  15 ms
+  plant A  get_cross_references(part_no=BRK-PIS-2210)  17 ms
+  plant A  get_revision_supersession_rules(part_no=BRK-PIS-2210)  97 ms
+  plant A  get_part_with_stock(part_no=BRK-PIS-2210)  97 ms
+  plant B  get_item_stock(code=KB-30588)  97 ms
+  plant B  get_item_reservations(code=KB-30588)  198 ms
+  plant B  get_item_quality_holds(code=KB-30588)  199 ms
+  plant B  list_items()  200 ms
+Q4: ok | model claude-opus-5-5 | 12 tool calls | 44153 in / 4354 out tokens | $0.2637 | 57.0 s | trace runs/ask-Q4-20261202T004039266654Z.jsonl
+{
+  "plant_b_code": "KB-30588",
+  "usable_qty_ea": 180,
+  "lots": [
+    "L-2611-0588"
+  ],
+  "bins": [
+    "R04-B13"
+  ],
+  "eta": "2026-12-08T01:00:00+08:00",
+  "excluded": [
+    {
+      "lot": "L-2609-0177",
+      "reason": "REV-B: rev B may NOT be used where rev C is required (WO-24117 requires rev C)."
+    },
+    {
+      "lot": "L-2611-0412",
+      "reason": "Active quality hold QH-2612-004 (piston bore finish out of tolerance)."
+    },
+    {
+      "lot": "L-2612-0031",
+      "reason": "ANNEX dock: today's 11:00 cutoff has passed; next departure 2026-12-08 11:00 arrives 20:00, after the 06:00 due time."
+    }
+  ],
+  "covered_work_orders": [],
+  "evidence": [
+    {
+      "field": "covered_work_orders",
+      "tool_call_id": "toolu_018XQ5fVbQYae6nzMtA7SBXF"
+    },
+    {
+      "field": "plant_b_code",
+      "tool_call_id": "toolu_01J67BUZrNrdmL21ApxxaBe3"
+    },
+    {
+      "field": "plant_b_code",
+      "tool_call_id": "toolu_01Gire14LgzJPs39K4NdiBAC"
+    },
+    {
+      "field": "usable_qty_ea",
+      "tool_call_id": "toolu_01Gire14LgzJPs39K4NdiBAC"
+    },
+    {
+      "field": "usable_qty_ea",
+      "tool_call_id": "toolu_01XgPvBw7aK3xMWzeK2RrDJz"
+    },
+    {
+      "field": "usable_qty_ea",
+      "tool_call_id": "toolu_01J67BUZrNrdmL21ApxxaBe3"
+    },
+    {
+      "field": "lots[0]",
+      "tool_call_id": "toolu_01Gire14LgzJPs39K4NdiBAC"
+    },
+    {
+      "field": "lots[0]",
+      "tool_call_id": "toolu_01XgPvBw7aK3xMWzeK2RrDJz"
+    },
+    {
+      "field": "bins[0]",
+      "tool_call_id": "toolu_01Gire14LgzJPs39K4NdiBAC"
+    },
+    {
+      "field": "eta",
+      "tool_call_id": "toolu_015FBoMNgnFi1euXfAAtrHqS"
+    },
+    {
+      "field": "eta",
+      "tool_call_id": "toolu_01WAkcqe4D1Cb5EdnfTmEc6Q"
+    },
+    {
+      "field": "excluded[0].lot",
+      "tool_call_id": "toolu_01Gire14LgzJPs39K4NdiBAC"
+    },
+    {
+      "field": "excluded[0].reason",
+      "tool_call_id": "toolu_018z189PpFMAPY16ptdaNxrR"
+    },
+    {
+      "field": "excluded[1].lot",
+      "tool_call_id": "toolu_01Gire14LgzJPs39K4NdiBAC"
+    },
+    {
+      "field": "excluded[1].reason",
+      "tool_call_id": "toolu_01CnrjLajZibwyqU4vsw3Cbo"
+    },
+    {
+      "field": "excluded[2].lot",
+      "tool_call_id": "toolu_01Gire14LgzJPs39K4NdiBAC"
+    },
+    {
+      "field": "excluded[2].reason",
+      "tool_call_id": "toolu_015FBoMNgnFi1euXfAAtrHqS"
+    },
+    {
+      "field": "excluded[2].reason",
+      "tool_call_id": "toolu_01WAkcqe4D1Cb5EdnfTmEc6Q"
+    }
+  ],
+  "narrative": "Only partly. WO-24117 (critical, line 2, due 2026-12-08 06:00) is short 360 EA of BRK-PIS-2210 rev C, which is KB-30588 at plant B (12 EA per box). We can use lot L-2611-0588 in bin R04-B13: 18 boxes minus 3 reserved for SO-B-71520 leaves 15 boxes, or 180 EA. It ships on today's 16:00 MAIN dock truck and arrives 2026-12-08 01:00 (+08:00) after 540 min transit. That covers half the shortage, leaving 180 EA still missing. Lots we can't use: L-2609-0177 is rev B, which is not allowed where rev C is required. L-2611-0412 is on quality hold. L-2612-0031 is at the ANNEX dock, whose 11:00 cutoff has passed, so it would arrive too late."
+}
+ask-Q4-20261202T004039266654Z.jsonl: PASS | correct True | provenance 100.0%
+trace: runs/ask-Q4-20261202T004039266654Z.jsonl
+log: runs/live-update-20261202T003922Z.log

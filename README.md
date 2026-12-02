@@ -123,6 +123,10 @@ Ask any question yourself while the apps are running (`demo/run.sh --keep` leave
 
 Each run writes its full trace, every tool call and result, to `runs/ask-<question>-<time>.jsonl`.
 
+The whole demo in one command, as it is shown live: `demo/judge_day.sh` resets, asks Q1, applies the live update (asking Q4)
+and resets again, with a heading for each act. It checks the key, Synapse and both ports first and says what to fix;
+without a key it replays the recorded Q1 run instead. `demo/judge_day.sh --dry-run` runs only the checks.
+
 ## Live update
 
 During the demo, "plant B's team" ships a new endpoint that lists quality holds on lots. Nothing in the agent changes. The system prompt never names the new endpoint; see [`config/system_prompt.md`](config/system_prompt.md).

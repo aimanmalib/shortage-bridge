@@ -1,0 +1,6 @@
+nothing was listening
+no live-update patch was applied
+plant sources match the baseline
+Processing request of type ListToolsRequest
+Processing request of type ListToolsRequest
+{"client_config_sha256": "18d1c37a499041d3ed28cc5c1c65ff807f4d78333f29b93e1729d34e1feaaf44", "servers": {"A": "systems/plant-a-erp/synapse_auto_server.py", "B": "systems/plant-b-inventory/synapse_auto_server.py"}, "tools": {"A": ["create_transfer_request", "get_cross_references", "get_part_with_stock", "get_revision_supersession_rules", "get_work_order_shortages", "list_transport_lanes", "list_work_orders"], "B": ["get_item_reservations", "get_item_stock", "get_shipping_cutoffs", "list_items"]}}
