@@ -16,7 +16,7 @@ not in the repository; the numbers below are read from `video/JANA.json` and `vi
 | Closing card | 2.25 s of silence after the last line (ffmpeg `silencedetect`, -40 dB) | about 2 to 3 s | pass |
 | Pauses between lines | longest 1.38 s; all silence 16.61 s, 15 % of the video (`video/senyap.py`, -40 dB, at least 0.5 s) | at most 1.5 s after a line (v1: 3.3 s, 29 %) | pass |
 | Panel width | narrowest picture frame 86 % of the 1920 px width (`video/lebar.json`) | at least 80 % (v1: 35 to 50 %) | pass |
-| Terminal scenes | Q1: `docs/media/q1.cast`, pauses cut to 1 s; live update: `docs/media/live.cast`, pauses cut to 1 s, then ×1.5 (`video/klip.json`) | real recordings, speed stated on screen | pass |
+| Terminal scenes | Q1: `docs/media/q1.cast`, pauses cut to 1 s (`video/klip.json`); live update: the patch, then steps 4–6 of `docs/media/live.cast` line by line with the lines the voice names lit, 101 answer-JSON lines replaced by one row that counts them (`video/panel.py`, decision D32) | real recordings, what was cut stated on screen | pass |
 | Subtitles | `video/demo.srt`, the burned caption cards (`video/srt.py`) | a .srt next to the video | pass |
 | Words heard (V6, machine) | 0.868 of 258 caption words heard in order, small numbers compared as digits (0.849 word for word) | at least 0.85 | pass |
 | Words heard (V6, person) | not yet | the author listens once | waiting |
@@ -24,7 +24,8 @@ not in the repository; the numbers below are read from `video/JANA.json` and `vi
 | Music (V8) | none | music at least 10 dB under the voice | does not apply |
 
 Captions are burned into the picture (47 caption cards). Pictures are real viewer screenshots and real terminal output
-(`video/tangkap.py`); the Q1 and live-update scenes play real asciinema recordings (`video/rakam.py`, decision D25).
+(`video/tangkap.py`); the Q1 scene plays a real asciinema recording (`video/rakam.py`, decision D25) and the live-update scenes show the lines
+of one (`video/panel.py`, decision D32).
 
 ## Where the machine transcript differs
 

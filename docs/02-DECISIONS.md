@@ -616,3 +616,21 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
   serving the 404 after the file was live. Missing files in long-lived locations now go to `@missing`, a 404 with
   `Cache-Control: no-store`; `tests/test_deploy.py` guards it. The one cached 404 needs a single-URL purge through
   the host's purge tool.
+
+## D32: The live-update scene shows the patch, the discover build and the new tool call (JP1)
+
+- Before: the live-update scene played the terminal recording from step 3 (the control build without `--discover`),
+  so the Synapse "Endpoints Not Found" box filled the screen while the voice said "One synapse build --discover", the
+  patch was never shown, and step 6 (`plant B  get_item_quality_holds(code=KB-30588)`) was cut off before it appeared.
+- Now: `video/panel.py` shows a voice scene as several real pictures in a row, set in `video/filem.json` "potong".
+  The live-update line shows the committed patch (`patches/plant-b-quality-holds.patch`, the new route lit) for 2.9 s,
+  then steps 4–5 of `docs/media/live.cast` with the lines the voice names lit in turn. The next line opens on step 6
+  with the quality-hold call and the `PASS | correct True | provenance 100.0%` line lit, then the viewer's
+  Before/After card. Every row is a line of the patch or the recording, wrapped at the terminal width; the answer
+  JSON between the run summary and the PASS line is replaced by one grey row that says how many lines were skipped.
+- Audio, captions (`video/demo.srt`), `video/skrip.json` and the voice timings are unchanged; only pictures moved.
+  The control build without `--discover` stays in `demo/live_update.sh`, its log and the README.
+- The panel label says what it is: "demo/live_update.sh, steps 4–6 (real terminal, pauses cut)". Rows appear on the
+  voice's schedule, not the recorded one, which is what "pauses cut" means here.
+- Rollback: drop "potong" from `video/filem.json`, give `rakaman.live` back its `babak`, `dari`, `hingga`, run
+  `python3 video/susun.py`, `python3 video/rakam.py klip` and `pakej video bina|akhir`.

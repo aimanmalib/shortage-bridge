@@ -88,7 +88,7 @@
   "t_q1": "Q1: the agent asks both plants (real terminal)",
   "t_jawab": "The answer, with its sources",
   "t_q3": "Q3: the revision trap",
-  "t_kemaskini": "Live update: demo/live_update.sh (real terminal)",
+  "t_kemaskini": "demo/live_update.sh, steps 4–6 (real terminal, pauses cut)",
   "t_selepas": "Same question, new answer",
   "t_angka": "Scored against an oracle",
   "t_ablasi": "Exposing every endpoint",
@@ -96,7 +96,8 @@
   "laju": "pauses cut to {idle} s, then ×{k}",
   "dek": "Deck: shortage-bridge.sasateguh.com/deck.pdf",
   "laju_q1": "pauses cut to 1 s",
-  "laju_kemaskini": "pauses cut to 1 s, then ×1.5"
+  "t_kemaskini_kod": "Plant B ships a new endpoint",
+  "langkau": "⋯ {n} lines of the answer (JSON) not shown"
  },
  "rakaman": {
   "_nota": "Real terminal recordings (video/rakam.py, D25). Each is recorded with asciinema into docs/media/<name>.cast, turned into docs/media/<name>.gif by agg, and shown in the film scene `babak` as video/assets/<babak>.mp4, sped up to fit the scene. `dari`/`hingga` = the first and last output line shown in the film (the .cast and .gif keep the whole run). `selepas` runs after the recording (undo).",
@@ -130,10 +131,7 @@
    "selepas": [
     "bash",
     "demo/reset.sh"
-   ],
-   "babak": "kemaskini",
-   "dari": "==== 3. synapse build WITHOUT",
-   "hingga": "== RESULT with --discover"
+   ]
   },
   "tinggi_paparan": 784,
   "latar": "0b1010"
@@ -154,5 +152,93 @@
   "_note": "video/senyap.py: ffmpeg silencedetect threshold (dB) and shortest silence counted (s); the same values the earlier MEASURED.md rows used.",
   "ambang_db": -40,
   "min_s": 0.5
+ },
+ "potong": {
+  "_note": "video/panel.py (JP1, D32): a scene shown as several real pictures in a row. Times (panjang, pada, tulis_s) are seconds from the start of the part; the voice and captions do not move.",
+  "kemaskini": [
+   {
+    "jenis": "kod",
+    "panjang": 2.9,
+    "label": "t_kemaskini_kod",
+    "fail": "patches/plant-b-quality-holds.patch",
+    "dari": "+++ b/",
+    "hingga": "+        for r in rows]}",
+    "fon_px": 28,
+    "lajur": 92,
+    "baris_maks": 20,
+    "serlah": [
+     {
+      "teks": "@router.get(\"/api/items/{code}/quality-holds\")",
+      "pada": 0.3
+     }
+    ]
+   },
+   {
+    "jenis": "terminal",
+    "label": "t_kemaskini",
+    "fail": "docs/media/live.cast",
+    "dari": "==== 4. synapse build --discover",
+    "hingga": "== RESULT with --discover",
+    "fon_px": 24,
+    "lajur": 100,
+    "baris_maks": 24,
+    "tulis_s": 4.8,
+    "serlah": [
+     {
+      "teks": "--discover)",
+      "pada": 0.3
+     },
+     {
+      "teks": "Extracted 9 endpoint(s)",
+      "pada": 1.2
+     },
+     {
+      "teks": "Named 5/5 tool(s)",
+      "pada": 2.4
+     },
+     {
+      "teks": "plant B: 4 -> 5 tools (new: get_item_quality_holds)",
+      "pada": 3.5
+     },
+     {
+      "teks": "server paths same: True; client config hash same: True",
+      "pada": 4.4
+     }
+    ]
+   }
+  ],
+  "selepas": [
+   {
+    "jenis": "terminal",
+    "panjang": 3.14,
+    "label": "t_kemaskini",
+    "fail": "docs/media/live.cast",
+    "dari": "==== 6. ask",
+    "hingga": ": PASS | correct True",
+    "fon_px": 24,
+    "lajur": 100,
+    "baris_maks": 24,
+    "tulis_s": 2.5,
+    "langkau": [
+     {
+      "selepas": "Q4: ok |",
+      "sebelum": ": PASS | correct True"
+     }
+    ],
+    "serlah": [
+     {
+      "teks": "plant B  get_item_quality_holds(code=KB-30588)",
+      "pada": 1.5
+     },
+     {
+      "teks": "PASS | correct True | provenance 100.0%",
+      "pada": 2.5
+     }
+    ]
+   },
+   {
+    "jenis": "gambar"
+   }
+  ]
  }
 }

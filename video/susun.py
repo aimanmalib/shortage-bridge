@@ -16,6 +16,8 @@ import subprocess
 
 from PIL import Image
 
+import panel
+
 V = pathlib.Path(__file__).resolve().parent
 FRAME_H, PAD = 740, 28  # visible image height · inner padding
 DPR = 2  # tangkap.py captures at device scale 2
@@ -38,7 +40,7 @@ def dur(scene: str) -> float:
 def clip_scenes() -> dict[str, dict]:
     """scene id → its terminal recording settings (video/filem.json "rakaman", video/rakam.py)."""
     r = FILEM["rakaman"]
-    return {r[n]["babak"]: r for n in ("q1", "live")}
+    return {r[n]["babak"]: r for n in ("q1", "live") if "babak" in r[n]}
 
 
 def shot(sid: str, st: float, ln: float, clips: dict[str, dict] | None = None) -> tuple[str, list[str], float]:
@@ -109,6 +111,12 @@ def main() -> None:
                           f'<div class="url">{{{{url}}}}</div><div class="url kedua">{{{{repo}}}}</div><div class="url kedua">{{{{dek}}}}</div>'
                           f'<div class="halus">{{{{label_ai}}}}</div></div>')
             tweens.append(f'tl.fromTo("#tutup-tajuk", {{clipPath: "inset(0 100% 0 0)"}}, {{clipPath: "inset(0 0% 0 0)", duration: 0.7, ease: "power3.out"}}, {st + 0.1:.2f});')
+            continue
+        if sid in filem.get("potong", {}):  # one voice line over several real pictures (video/panel.py, D32)
+            htmls, tw, parts = panel.scenes(sid, st, ln, filem, shot)
+            scenes += htmls
+            tweens += tw
+            widths.update(parts)
             continue
         html, tw, share = shot(sid, st, ln)
         widths[sid] = share

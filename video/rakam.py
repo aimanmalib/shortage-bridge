@@ -130,6 +130,8 @@ def klip() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         for name in NAMES:
             c = r[name]
+            if "babak" not in c:  # recorded for the README GIF only; the film shows it through video/panel.py
+                continue
             header, events = read_cast(MEDIA / f"{name}.cast")
             part, part_gif = Path(tmp) / f"{name}.cast", Path(tmp) / f"{name}.gif"
             write_cast(part, header, cut(events, c["dari"], c["hingga"]))

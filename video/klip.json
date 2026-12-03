@@ -5,12 +5,5 @@
   "laju": 1.0,
   "label": "pauses cut to 1 s",
   "babak_s": 8.59
- },
- "kemaskini": {
-  "rakaman": "docs/media/live.cast",
-  "asal_s": 12.78,
-  "laju": 1.5,
-  "label": "pauses cut to 1 s, then ×1.5",
-  "babak_s": 10.45
  }
 }

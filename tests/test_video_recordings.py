@@ -58,6 +58,8 @@ def test_recordings_are_committed_and_each_clip_scene_states_its_speed():
         header = json.loads(cast.read_text(encoding="utf-8").splitlines()[0])
         assert header["version"] == 2 and header["width"] == filem["rakaman"]["cols"]
         assert (ROOT / "docs" / "media" / f"{name}.gif").is_file()
+        if "babak" not in filem["rakaman"][name]:  # README GIF only; the film shows it through video/panel.py
+            continue
         scene = filem["rakaman"][name]["babak"]
         assert clips[scene]["rakaman"] == f"docs/media/{name}.cast"
         assert filem["teks"][f"laju_{scene}"] == clips[scene]["label"]
