@@ -681,3 +681,14 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
   (all 11 passed), before `summary.json` was written. Its traces stay committed; the report reads only complete
   folders, so the full run above is the one reported.
 - Rollback: delete the held-out section from `eval/results.md` and the README; the frozen numbers do not change.
+
+## D36: Phone hero shows the replay on the first screen (JP9)
+
+- At 600 px and below, `.hero-copy` becomes `display: contents` and the hero grid orders title, replay frame, lede,
+  buttons. Desktop and tablet layouts are unchanged. CSS only: no new feature, no blur or backdrop-filter.
+- Measured in WebKit by `scripts/viewer_shots.py`: the frame used to start at 665 px (iPhone 13 EN, screen 664 px),
+  719 px (iPhone 13 BM) and 757 px (320 x 640), all below the first screen; now 287, 287 and 326 px. The script fails a
+  phone view when the frame starts lower than `config/viewer.toml [shots] frame_top_max` (0.6) of the screen height.
+- Trade-off: on phones the visual order (frame before the buttons) differs from the tab order (buttons, then the
+  replay's Pause button). Kept, because the frame holds only that one control.
+- Rollback: delete the 600 px block in `viewer/viewer.css` and redeploy.

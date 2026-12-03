@@ -85,3 +85,17 @@ def test_no_first_or_only_claims():
         text = (VIEWER / "locales" / f"{lang}.json").read_text(encoding="utf-8").lower()
         for word in ("first-ever", "the only", "the first copilot", "satu-satunya", "yang pertama"):
             assert word not in text
+
+
+def test_phone_hero_puts_the_replay_above_the_long_paragraph():
+    """JP9: at 600 px and below the replay frame is ordered before the lede, so the product is on the first screen.
+    The browser measurement of the same rule is scripts/viewer_shots.py ([shots] frame_top_max)."""
+    css = (VIEWER / "viewer.css").read_text(encoding="utf-8")
+    m = re.search(r"@media \(max-width: 600px\) \{(.*?)\n\}", css, re.S)
+    assert m, "no 600 px phone block"
+    rules = css_rules(m.group(1) + "}")
+    assert "display: contents" in rules.get(".hero-copy", "")
+    order = {s: int(re.search(r"order:\s*(-?\d+)", rules.get(s, "order: 99")).group(1)) for s in (".hero .kinetic", ".hero .frame", ".hero .lede")}
+    assert order[".hero .kinetic"] < order[".hero .frame"] < order[".hero .lede"]
+    cfg = tomllib.loads((ROOT / "config" / "viewer.toml").read_text(encoding="utf-8"))
+    assert 0 < cfg["shots"]["frame_top_max"] <= 1

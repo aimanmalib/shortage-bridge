@@ -53,7 +53,8 @@ def first_failed_run() -> str | None:
     return None
 
 
-def check_view(page, url: str, name: str, out: Path, problems: list[str], scheme: str, lang: str) -> None:
+def check_view(page, url: str, name: str, out: Path, problems: list[str], scheme: str, lang: str,
+               frame_top_max: float = 1.0) -> None:
     errors: list[str] = []
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -82,6 +83,13 @@ def check_view(page, url: str, name: str, out: Path, problems: list[str], scheme
         elif section in ("how", "runs", "update", "track", "limits"):
             page.locator(f"#{section}").screenshot(path=str(out / f"{name}-{section}.png"))
     if not name.startswith("desktop"):
+        page.evaluate("window.scrollTo(0, 0)")
+        page.wait_for_timeout(200)
+        top = page.evaluate("() => [document.querySelector('.hero .frame').getBoundingClientRect().top, window.innerHeight]")
+        if top[0] > frame_top_max * top[1]:
+            problems.append(f"{name}: replay frame starts at {round(top[0])} px, below {frame_top_max} of the first screen ({top[1]} px)")
+        else:
+            print(f"{name}: replay frame starts at {round(top[0])} of {top[1]} px")
         small = page.evaluate(TOUCH_JS, TOUCH_PX)
         if small:
             problems.append(f"{name}: {len(small)} touch targets under {TOUCH_PX} px: {small[:5]}")
@@ -101,7 +109,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--og", type=Path, default=ROOT / "viewer" / "og.png")
     ap.add_argument("--url", help="check a hosted copy (e.g. the public site) instead of a local server; pass --out and --og too")
     args = ap.parse_args(argv)
-    cfg = tomllib.loads((ROOT / "config" / "viewer.toml").read_text(encoding="utf-8"))["server"]
+    full = tomllib.loads((ROOT / "config" / "viewer.toml").read_text(encoding="utf-8"))
+    cfg = full["server"]
+    frame_top_max = float(full["shots"]["frame_top_max"])
     args.out.mkdir(parents=True, exist_ok=True)
     httpd = None if args.url else serve(cfg["host"], int(cfg["port"]))
     url = args.url.rstrip("/") + "/" if args.url else f"http://{cfg['host']}:{cfg['port']}/"
@@ -146,11 +156,11 @@ def main(argv: list[str] | None = None) -> int:
             phone = p.devices["iPhone 13"]
             for scheme, lang in (("light", "en"), ("dark", "ms")):
                 ctx = webkit.new_context(**phone)
-                check_view(ctx.new_page(), url, f"iphone13-{scheme}-{lang}", args.out, problems, scheme, lang)
+                check_view(ctx.new_page(), url, f"iphone13-{scheme}-{lang}", args.out, problems, scheme, lang, frame_top_max)
                 ctx.close()
             ctx = webkit.new_context(viewport={"width": 320, "height": 640}, device_scale_factor=2, is_mobile=True, has_touch=True)
             page = ctx.new_page()
-            check_view(page, url, "w320-light-en", args.out, problems, "light", "en")
+            check_view(page, url, "w320-light-en", args.out, problems, "light", "en", frame_top_max)
             page.locator("#lang").click()
             page.wait_for_timeout(300)
             if page.locator("#runs-title").inner_text().strip() != ms["runs.title"]:

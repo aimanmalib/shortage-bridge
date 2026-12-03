@@ -268,6 +268,15 @@ main, .foot { max-width: var(--max); margin: 0 auto; padding: 0 clamp(16px, 4vw,
   .nav { display: none; }
   .tools { margin-left: auto; }
 }
+/* Phones: the replay sits right under the title, so the product is on the first screen (JP9, D36). */
+@media (max-width: 600px) {
+  .hero { gap: calc(var(--u) * 3); align-items: start; padding-top: calc(var(--section) * 0.5); }
+  .hero-copy { display: contents; }
+  .hero .kinetic { order: 0; }
+  .hero .frame { order: 1; }
+  .hero .lede { order: 2; margin-top: 0; }
+  .hero .actions { order: 3; margin-top: 0; }
+}
 @media (max-width: 420px) {
   .topbar { justify-content: flex-start; }
   .mark span { font-size: 1rem; }

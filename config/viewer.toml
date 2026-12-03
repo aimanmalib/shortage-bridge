@@ -39,3 +39,7 @@ deck = "https://shortage-bridge.sasateguh.com/deck.pdf"
 video = ""
 # Length of the demo video in seconds, shown next to the video link; 0 = not shown.
 video_seconds = 0
+
+[shots]
+# scripts/viewer_shots.py, phone views: the top of the hero replay frame must start within this share of the first screen height.
+frame_top_max = 0.6
