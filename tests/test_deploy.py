@@ -131,3 +131,13 @@ def test_every_public_deck_link_is_the_hosted_deck():
     assert f"- Pitch deck: {url}" in (ROOT / "docs" / "submission.md").read_text(encoding="utf-8")
     film = json.loads((ROOT / "video" / "filem.json").read_text(encoding="utf-8"))
     assert film["teks"]["dek"] == "Deck: " + url.removeprefix("https://")
+
+
+def test_a_missing_file_is_never_cached_long():
+    # Regression: /deck.pdf was requested before it existed; the 404 carried max-age=86400 and the CDN kept it for a day.
+    conf = (DEPLOY / "nginx.conf").read_text()
+    blocks = dict(re.findall(r"location ([^{]*?) ?\{(.*?)\n    \}", conf, re.S))
+    for where, body in blocks.items():
+        if "max-age" in body or where == "= /deck.pdf":
+            assert "try_files $uri @missing;" in body, where
+    assert 'add_header Cache-Control "no-store" always;' in blocks["@missing"] and "return 404;" in blocks["@missing"]

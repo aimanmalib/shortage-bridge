@@ -611,3 +611,8 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
   carry the same URL, and `tests/test_deploy.py` fails if any of them differ. The README documentation table still
   points at `docs/deck.pdf` in the repository and names the hosted copy.
 - Rollback: `bash deploy/deploy.sh --undur`, then revert the commit (links go back to the GitHub blob).
+- Found on the first deploy: `/deck.pdf` had been requested before it existed, and the 404 carried
+  `Cache-Control: public, max-age=86400` (nginx `add_header ... always` applies to errors too), so Cloudflare kept
+  serving the 404 after the file was live. Missing files in long-lived locations now go to `@missing`, a 404 with
+  `Cache-Control: no-store`; `tests/test_deploy.py` guards it. The one cached 404 needs a single-URL purge through
+  the host's purge tool.
