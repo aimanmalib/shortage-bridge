@@ -12,7 +12,7 @@
   ]
  },
  {
-  "text": "Vibe-a-thon with 2nd Brain Labs · Track 3\nHow real the use case is\nThe part was on a shelf the whole time\nA critical work order on line 2 at plant A is short of a brake part, due tomorrow at 06:00.\nThe same part, at a compatible revision, sits on a rack at plant B. Nobody at plant A can see it.\nPlant B has its own item codes, counts in boxes of 12, spells revisions differently, and has promised some boxes to its own orders.\nThe only table linking the two part numbers lives inside plant A's ERP.\nPlant A and plant B, from the viewer: the agent sits between two systems with no shared link\n\nSiemens, True Cost of Downtime 2024, p. 3: one hour of downtime at a large automotive plant costs USD 2.3 million",
+  "text": "Vibe-a-thon with 2nd Brain Labs · Track 3\nHow real the use case is\nThe part was on a shelf the whole time\nA critical work order on line 2 at plant A is short of a brake part, due tomorrow at 06:00.\nThe same part, at a compatible revision, sits on a rack at plant B. Nobody at plant A can see it.\nPlant B has its own item codes, counts in boxes of 12, spells revisions differently, and has promised some boxes to its own orders.\nThe only table linking the two part numbers lives inside plant A's ERP.\nPlant A and plant B, from the viewer: the agent sits between two systems with no shared link\n\nSiemens, True Cost of Downtime 2024, p. 3: one hour of downtime at a large automotive plant costs USD 2.3 million\n\nScenario: Praveen Yalavarty, \"The Part Was on a Shelf the Whole Time\", 2nd Brain Labs blog, July 2026.",
   "links": []
  },
  {
@@ -28,7 +28,7 @@
   "links": []
  },
  {
-  "text": "Vibe-a-thon with 2nd Brain Labs · Track 3\nCombine both systems correctly\nMeasured against an independent oracle\n40 of 40\nruns pass: every field equals the oracle and every number is traced\n100.0 %\nmean provenance across Q1 to Q4\n0\nwrite calls in the 40 scored runs and the ablation; 1 draft in a run that asks for one\n11 vs 19\ntools: selected endpoints against all endpoints, 34326 against 53191 input tokens per run\n\nSource: eval/results.md, generated from the run folders. Model claude-opus-5-5, USD 0.21 per question on average.",
+  "text": "Vibe-a-thon with 2nd Brain Labs · Track 3\nCombine both systems correctly\nMeasured against an independent oracle\n40 of 40\nruns pass: every field equals the oracle and every number is traced\n100.0 %\nmean provenance across Q1 to Q4\n0\nwrite calls in the 40 scored runs and the ablation; 1 draft in a run that asks for one\n11 vs 19\ntools: selected endpoints against all endpoints, 34326 against 53191 input tokens per run\n\nHeld-out questions written after the freeze: 12 of 12 passed (H1 to H4, 3 runs each).\n\nSource: eval/results.md, generated from the run folders. Model claude-opus-5-5, USD 0.21 per question on average.",
   "links": []
  },
  {

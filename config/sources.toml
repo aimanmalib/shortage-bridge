@@ -1,6 +1,6 @@
 # External sources that public text may quote (README "Why this problem is real", deck slide 2).
 # A number that does not come from eval/results.md may appear in that text only if it is in the `title`, `author`,
-# `page` or `quote` of an entry here. tests/test_sources.py checks this, and that every link in that README section
+# `page`, `published` or `quote` of an entry here. tests/test_sources.py checks this, and that every link in that README section
 # is listed below. Adding a source = a new [[source]] entry with the exact quote and the page it is on.
 
 [[source]]
@@ -8,8 +8,9 @@ id = "2bl-post"
 author = "Praveen Yalavarty, founder of 2nd Brain Labs"
 title = "The Part Was on a Shelf the Whole Time"
 url = "https://2ndbrainlabs.ai/blog/the-part-was-on-a-shelf"
+published = "July 2026"
 quote = "can take days"
-checked = "2026-12-03: GET 200 text/html"
+checked = "2026-12-03: GET 200 text/html; datePublished 2026-07-28 in the page"
 
 [[source]]
 id = "siemens-tcod-2024"

@@ -20,7 +20,7 @@ def sources() -> list[dict]:
 
 
 def source_numbers(items: list[dict]) -> set[str]:
-    text = "\n".join(str(s.get(k, "")) for s in items for k in ("author", "title", "page", "quote"))
+    text = "\n".join(str(s.get(k, "")) for s in items for k in ("author", "title", "page", "published", "quote"))
     return set(NUM.findall(text))
 
 
@@ -78,6 +78,15 @@ def test_sabotaged_figure_page_or_link_is_caught():
     items = sources()
     assert unsourced(text.replace("USD 2.3 million", "USD 3.2 million"), items) == {"3.2"}
     assert unsourced(text.replace("(page 3)", "(page 7)"), items) == {"7"}
+
     assert unlisted_links(text + "\n[x](https://example.com/report.pdf)", items) == {"https://example.com/report.pdf"}
     assert SAVINGS.search("This agent saves plants USD 2.3 million.")
     assert not SAVINGS.search("nothing here claims to save that money")
+
+
+def test_deck_names_the_scenario_post_with_its_date():
+    post = next(s for s in sources() if s["id"] == "2bl-post")
+    lines = deck_source_lines()
+    assert any(post["title"] in x and post["published"] in x for x in lines)
+    wrong = next(x for x in lines if post["title"] in x).replace(post["published"], "July 2025")
+    assert unsourced(wrong, sources()) == {"2025"}

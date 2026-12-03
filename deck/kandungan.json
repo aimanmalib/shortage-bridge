@@ -35,7 +35,8 @@
       "gambar": "img/two-plants.png",
       "kapsyen": "Plant A and plant B, from the viewer: the agent sits between two systems with no shared link",
       "kaki": [
-        "Siemens, True Cost of Downtime 2024, p. 3: one hour of downtime at a large automotive plant costs USD 2.3 million"
+        "Siemens, True Cost of Downtime 2024, p. 3: one hour of downtime at a large automotive plant costs USD 2.3 million",
+        "Scenario: Praveen Yalavarty, \"The Part Was on a Shelf the Whole Time\", 2nd Brain Labs blog, July 2026."
       ]
     },
     {
@@ -98,6 +99,7 @@
         }
       ],
       "kaki": [
+        "Held-out questions written after the freeze: 12 of 12 passed (H1 to H4, 3 runs each).",
         "Source: eval/results.md, generated from the run folders. Model claude-opus-5-5, USD 0.21 per question on average."
       ]
     },
