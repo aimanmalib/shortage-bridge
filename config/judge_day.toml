@@ -82,6 +82,11 @@ say = "Without it, Synapse reuses its last scan, which is older than the patch, 
 ms = "Tanpa --discover, Synapse guna imbasan lama: endpoint baharu tidak dijumpai, alat kekal 4. Dengan --discover ia mengimbas semula: 4 jadi 5. Laluan pelayan dan konfigurasi ejen tidak berubah."
 
 [[faq]]
+q = "Why does the first build in the live update find nothing?"
+say = "The update has a control. First I rebuild without --discover: Synapse reuses its old scan, does not find the new route, and plant B stays at 4 tools. Then I rebuild with --discover and 4 become 5. The script checks that plant A did not change and that the server path and the client config are the same before it asks again."
+ms = "Itu kawalan. Binaan pertama tanpa --discover memakai imbasan lama, tidak menjumpai laluan baharu, dan kilang B kekal 4 alat. Kemudian dengan --discover 4 jadi 5. Skrip menyemak kilang A tidak berubah, dan laluan pelayan serta konfigurasi klien sama, sebelum bertanya semula."
+
+[[faq]]
 q = "How long does a question take, and what does it cost?"
 say = "Q1 takes 30.7 seconds at the median and about 0.17 US dollars per run. Over all 40 runs the mean is 0.21 dollars. Every run records the model that answered and its tokens."
 ms = "Q1: median 30.7 saat, kira-kira USD 0.17 setiap larian. Purata semua 40 larian USD 0.21."

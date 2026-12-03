@@ -526,7 +526,7 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
   Without a key the script says so and runs `demo/run.sh --replay`, then points to the recorded live update in the
   viewer (`viewer_url` in `config/judge_day.toml`). `--dry-run` runs only the checks and prints the plan.
 - Two rehearsals on 2 Dec 2026 ran every act: 312 s and 230 s, Q1 and Q4 PASS in both
-  (`runs/judge-day-20261202T002308Z.log`, `runs/judge-day-20261202T003801Z.log`). The first printed a chain of MCP
+  (`runs/judge-day-20261202T003801Z.log`; the first log was removed in D33). The first printed a chain of MCP
   client tracebacks in act 3: when a server had already exited at shutdown, the client's own log and the server's
   stderr went to the terminal. `scripts/list_tools.py` now sends both to `state/logs/mcp-list-tools.log`; the second
   rehearsal printed none. The agent's client already logged to `state/logs/`.
@@ -634,3 +634,19 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
   voice's schedule, not the recorded one, which is what "pauses cut" means here.
 - Rollback: drop "potong" from `video/filem.json`, give `rakaman.live` back its `babak`, `dari`, `hingga`, run
   `python3 video/susun.py`, `python3 video/rakam.py klip` and `pakej video bina|akhir`.
+
+## D33: Proof under the tagline, repository metadata, rehearsal logs removed (JP4a)
+
+- The README now carries one centred sentence under the tagline: 40 of 40 answers matched the SQL oracle, every number
+  points to its tool call, and one `synapse build --discover` took plant B from 4 tools to 5. The figures are the
+  "All" row and the "Live update" section of `eval/results.md`.
+- GitHub About: the Website field is the viewer (`gilap meta --tulis`, from `hantar.json` demo) and the topic
+  `synapse` is added (six topics). The repository stays private. The shorter About text with "40 of 40" was offered
+  to `gilap meta`, which does not replace a description that is already set, so the current description stays.
+- `runs/judge-day-20261202T002308Z.log` and `runs/live-update-20261202T002453Z.log` are removed: both carry the MCP
+  client tracebacks fixed in the second rehearsal, and nothing else points to them. The clean second rehearsal log stays.
+- The judge-day kit has a thirteenth answer: why the first build in the live update finds nothing (the control
+  build without `--discover`). It describes what `demo/live_update.sh` and `scripts/check_update.py` already do.
+- A dry run of the public door 20 hours before the close returns `buka`.
+- Rollback: `git revert` this change; `gh api -X PATCH repos/aimanmalib/shortage-bridge -f homepage=` and drop the
+  topic with one `gh api -X PUT …/topics`.

@@ -8,6 +8,8 @@
 <a href="https://shortage-bridge.sasateguh.com/deck.pdf"><b>deck (PDF, 8 slides)</b></a> · <a href="https://shortage-bridge.sasateguh.com/">viewer</a> · <a href="#judges-in-2-minutes">judges in 2 minutes</a> · <a href="#run-it">run it</a> · <a href="#live-update">live update</a> · <a href="#how-it-works">how it works</a> · <a href="docs/ENDPOINTS.md">endpoints</a> · <a href="#limits">limits</a> · <a href="#documentation">documentation</a> · <a href="CHANGELOG.md">changelog</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
+<p align="center">In the final evaluation 40 of 40 answers matched an independent SQL oracle, and every number in an answer points to the tool call it came from. After one <code>synapse build --discover</code>, plant B went from 4 tools to 5 and the same question got a different, correct answer.</p>
+
 ![Terminal recording: demo/run.sh starts both plant apps, the agent calls plant A and plant B tools one after another, then prints its answer for Q1 with evidence, and the oracle scores it PASS with 100% provenance](docs/media/q1.gif)
 
 A line at plant A is about to stop because a critical brake part has run out. The same part, at a compatible revision,

@@ -39,8 +39,8 @@ def test_both_languages_have_the_same_keys_and_list_lengths():
     assert len(ms["fallback"]) == 4  # replay, viewer, video, reset: render() lays them out in that order
 
 
-def test_twelve_likely_questions_each_with_an_answer_and_its_meaning():
-    assert len(CFG["faq"]) == 12
+def test_thirteen_likely_questions_each_with_an_answer_and_its_meaning():
+    assert len(CFG["faq"]) == 13
     for item in CFG["faq"]:
         assert item["q"].strip() and item["say"].strip() and item["ms"].strip()
 
