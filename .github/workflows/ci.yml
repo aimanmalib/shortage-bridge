@@ -1,0 +1,29 @@
+# Unit tests plus the no-key replay demo on every push to main and every pull request.
+# No secrets: the tests use fake clients, and --replay needs no ANTHROPIC_API_KEY (eval/replay.py).
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install pinned dependencies
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -r requirements.txt
+      - name: Unit tests
+        run: .venv/bin/python -m pytest tests -q
+      - name: Replay a recorded run without a key
+        env:
+          ANTHROPIC_API_KEY: ""
+        run: bash demo/run.sh --replay
