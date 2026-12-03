@@ -18,7 +18,7 @@ Track 3: A copilot that works across two systems
 - Recorded-run viewer: https://shortage-bridge.sasateguh.com/
 - Video: <<youtube>>
 - Repository: https://github.com/aimanmalib/shortage-bridge
-- Pitch deck: https://github.com/aimanmalib/shortage-bridge/blob/main/docs/deck.pdf
+- Pitch deck: https://shortage-bridge.sasateguh.com/deck.pdf
 
 ## About the project
 <!-- huraian mula -->

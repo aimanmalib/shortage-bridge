@@ -138,8 +138,8 @@ deploy() {
   step "stage viewer/ from git archive HEAD"
   # Globals, not locals: the EXIT trap runs after this function has returned.
   CTX=$(mktemp -d); SRC=$(mktemp -d); trap 'rm -rf "$CTX" "$SRC"' EXIT
-  git archive HEAD viewer deploy | tar -x -C "$SRC"
-  python3 "$SRC/deploy/stage.py" "$SRC/viewer" "$CTX/site"
+  git archive HEAD viewer deploy docs/deck.pdf | tar -x -C "$SRC"
+  python3 "$SRC/deploy/stage.py" "$SRC/viewer" "$CTX/site" "$SRC/docs/deck.pdf"
   cp "$SRC/deploy/Dockerfile" "$SRC/deploy/nginx.conf" "$SRC/deploy/headers.conf" "$SRC/deploy/.dockerignore" "$CTX/"
   step "build $NAME:$tag"
   # The base image is pinned and already on this host: build locally rather than on the remote builder.

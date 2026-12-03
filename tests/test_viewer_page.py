@@ -56,7 +56,7 @@ def test_top_bar_links_come_from_config():
     assert re.findall(r'data-link="(\w+)"', bar) == ["video", "deck", "repo"]
     # The video link starts hidden; the page shows it only when config gives a URL, so there is never a dead link.
     assert re.search(r'data-link="video"[^>]*\bhidden\b', bar)
-    assert links["repo"].startswith("https://") and links["deck"].startswith(links["repo"])
+    assert links["repo"].startswith("https://") and links["deck"] == "https://shortage-bridge.sasateguh.com/deck.pdf"
 
 
 def test_page_has_the_judge_sections():

@@ -5,7 +5,7 @@
 <p align="center"><a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-2f6f4f" alt="Licence: MIT"></a> <img src="https://img.shields.io/badge/python-3.12-3776ab" alt="Python 3.12"> <img src="https://img.shields.io/badge/Synapse%20CLI-0.1.9-e8a23a" alt="Synapse CLI 0.1.9"> <img src="https://img.shields.io/badge/Vibe--a--thon-Track%203-12261f" alt="Vibe-a-thon Track 3"></p>
 
 <p align="center"><b>Find the part that is already on another plant's shelf, by asking two systems that never talked.</b> · <i>Cari part yang sudah ada di rak kilang lain, dengan bertanya kepada dua sistem yang tidak pernah berhubung.</i><br>
-<a href="docs/deck.pdf"><b>deck (PDF, 8 slides)</b></a> · <a href="https://shortage-bridge.sasateguh.com/">viewer</a> · <a href="#judges-in-2-minutes">judges in 2 minutes</a> · <a href="#run-it">run it</a> · <a href="#live-update">live update</a> · <a href="#how-it-works">how it works</a> · <a href="docs/ENDPOINTS.md">endpoints</a> · <a href="#limits">limits</a> · <a href="#documentation">documentation</a> · <a href="CHANGELOG.md">changelog</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
+<a href="https://shortage-bridge.sasateguh.com/deck.pdf"><b>deck (PDF, 8 slides)</b></a> · <a href="https://shortage-bridge.sasateguh.com/">viewer</a> · <a href="#judges-in-2-minutes">judges in 2 minutes</a> · <a href="#run-it">run it</a> · <a href="#live-update">live update</a> · <a href="#how-it-works">how it works</a> · <a href="docs/ENDPOINTS.md">endpoints</a> · <a href="#limits">limits</a> · <a href="#documentation">documentation</a> · <a href="CHANGELOG.md">changelog</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 ![Terminal recording: demo/run.sh starts both plant apps, the agent calls plant A and plant B tools one after another, then prints its answer for Q1 with evidence, and the oracle scores it PASS with 100% provenance](docs/media/q1.gif)
@@ -309,7 +309,7 @@ kept as it happened, with no squashing.
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | The pieces, one question step by step, scoring, the live update |
 | [`docs/ENDPOINTS.md`](docs/ENDPOINTS.md) | Every exposed endpoint and why; what is not exposed |
 | [`docs/SYNAPSE-FIELD-NOTES.md`](docs/SYNAPSE-FIELD-NOTES.md) | What we measured about Synapse CLI 0.1.9, each with a command to repeat it |
-| [`docs/deck.pdf`](docs/deck.pdf) | The pitch deck, 8 slides; built from [`deck/kandungan.json`](deck/kandungan.json) |
+| [`docs/deck.pdf`](docs/deck.pdf) | The pitch deck, 8 slides, also hosted at <https://shortage-bridge.sasateguh.com/deck.pdf>; built from [`deck/kandungan.json`](deck/kandungan.json) |
 | [`docs/02-DECISIONS.md`](docs/02-DECISIONS.md) | Decisions and measurements, in order |
 | [`NOTES.md`](NOTES.md) | What is real, what is made up, what surprised us |
 | [`AI_USAGE.md`](AI_USAGE.md) | Where AI is used |

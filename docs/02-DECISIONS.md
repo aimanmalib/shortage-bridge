@@ -597,3 +597,17 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
   cards span the full width, so a crop would not enlarge them. The unused `deck/img/q1-trace.png` is removed.
 - The Bahasa Melayu section gets the same fact in one sentence.
 - Rollback: revert the commit and rebuild the deck with `python3 -P -E ~/hackathon/pakej dek ~/shortage-bridge`.
+
+## D31: The deck is hosted on the viewer's domain (JP3)
+
+- Decision: the pitch deck is served at `https://shortage-bridge.sasateguh.com/deck.pdf`, from the same nginx container
+  as the viewer. `deploy/deploy.sh` exports `docs/deck.pdf` from `git archive HEAD` and `deploy/stage.py` copies it into
+  the image (it refuses a file that does not start with `%PDF-`). nginx serves it as `application/pdf`, inline, with
+  `Cache-Control: no-cache` so a rebuilt deck shows at once.
+- Why: a GitHub blob link opens only once the repository is public and shows GitHub's PDF preview; the form's
+  "PPT Link" needs a link that opens without signing in at any time.
+- One URL everywhere: `config/viewer.toml links.deck` is the source; the submission kit, `docs/submission.md`, the
+  first link under the README tagline and the video end card text (`video/filem.json`, used at the next video build)
+  carry the same URL, and `tests/test_deploy.py` fails if any of them differ. The README documentation table still
+  points at `docs/deck.pdf` in the repository and names the hosted copy.
+- Rollback: `bash deploy/deploy.sh --undur`, then revert the commit (links go back to the GitHub blob).

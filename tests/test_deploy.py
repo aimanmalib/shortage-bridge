@@ -92,3 +92,42 @@ def test_image_context_excludes_secrets():
     ignore = (DEPLOY / ".dockerignore").read_text().split()
     for need in (".env", "state/", "runs/"):
         assert need in ignore
+
+
+def test_stage_copies_the_deck_byte_for_byte(tmp_path):
+    import hashlib
+    out = tmp_path / "site"
+    deck = ROOT / "docs" / "deck.pdf"
+    stage_mod.stage(ROOT / "viewer", out, deck)
+    sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()  # noqa: E731
+    assert sha(out / "deck.pdf") == sha(deck)
+
+
+def test_stage_refuses_a_deck_that_is_not_a_pdf(tmp_path):
+    fake = tmp_path / "deck.pdf"
+    fake.write_text("<html>404</html>")
+    with pytest.raises(ValueError):
+        stage_mod.stage(_site(tmp_path), tmp_path / "out", fake)
+    assert not (tmp_path / "out").exists()
+
+
+def test_deploy_ships_the_deck_and_nginx_serves_it_inline():
+    script = (DEPLOY / "deploy.sh").read_text()
+    assert "git archive HEAD viewer deploy docs/deck.pdf" in script
+    assert '"$SRC/docs/deck.pdf"' in script
+    conf = (DEPLOY / "nginx.conf").read_text()
+    block = re.search(r"location = /deck\.pdf \{(.*?)\n    \}", conf, re.S).group(1)
+    assert "default_type application/pdf;" in block and 'Content-Disposition "inline' in block
+    assert 'Cache-Control "no-cache"' in block
+
+
+def test_every_public_deck_link_is_the_hosted_deck():
+    import json
+    import tomllib
+    url = tomllib.loads((ROOT / "config" / "viewer.toml").read_text(encoding="utf-8"))["links"]["deck"]
+    assert url.endswith("/deck.pdf") and url.startswith("https://")
+    head = "\n".join((ROOT / "README.md").read_text(encoding="utf-8").splitlines()[:12])
+    assert re.search(r'<a href="([^"]+)"><b>deck', head).group(1) == url
+    assert f"- Pitch deck: {url}" in (ROOT / "docs" / "submission.md").read_text(encoding="utf-8")
+    film = json.loads((ROOT / "video" / "filem.json").read_text(encoding="utf-8"))
+    assert film["teks"]["dek"] == "Deck: " + url.removeprefix("https://")

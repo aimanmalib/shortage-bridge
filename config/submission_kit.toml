@@ -116,7 +116,7 @@ required = true
 
 [[form]]
 label = "PPT Link (If any):"
-value = "https://github.com/aimanmalib/shortage-bridge/blob/main/docs/deck.pdf"
+value = "https://shortage-bridge.sasateguh.com/deck.pdf"
 
 [[form]]
 label = "Demo Video Link (If any):"

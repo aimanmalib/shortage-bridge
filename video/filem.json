@@ -94,7 +94,7 @@
   "t_ablasi": "Exposing every endpoint",
   "laju_nyata": "pauses cut to {idle} s",
   "laju": "pauses cut to {idle} s, then ×{k}",
-  "dek": "Deck: github.com/aimanmalib/shortage-bridge/blob/main/docs/deck.pdf",
+  "dek": "Deck: shortage-bridge.sasateguh.com/deck.pdf",
   "laju_q1": "pauses cut to 1 s",
   "laju_kemaskini": "pauses cut to 1 s, then ×1.5"
  },
