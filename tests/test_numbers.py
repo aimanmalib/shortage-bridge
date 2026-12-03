@@ -97,3 +97,34 @@ def test_earlier_configuration_is_shown_apart_from_the_final_one():
     final_at, earlier_at = text.index("## Final configuration"), text.index("## Earlier configuration")
     assert final_at < earlier_at
     assert "runs/final-20261130T143455Z/" in text[earlier_at:]
+
+
+@pytest.fixture
+def runs_heldout(tmp_path):
+    model = report.agent_settings()["model"]["name"]
+    final = [_row(q, i, True, model) for q in ("Q1", "Q2", "Q3", "Q4") for i in range(1, 3)]
+    held = [_row(q, i, not (q == "H3" and i == 2), model) for q in report.load_questions(report.HELDOUT) for i in (1, 2)]
+    f = _folder(tmp_path / "final-x", final, {"before": {"A": 7, "B": 4}, "after": {"A": 7, "B": 5}})
+    h = _folder(tmp_path / "heldout-x", held, {"before": {"A": 7, "B": 4}})
+    return report.figures(f, None, h)
+
+
+def test_heldout_runs_are_reported_apart_and_not_added_to_the_frozen_totals(runs_heldout):
+    """JP5: the held-out section has its own rows and failures; the frozen 'All' row counts only Q1-Q4."""
+    assert runs_heldout["final_total"]["main"] == 8 and runs_heldout["final_total"]["passed"] == 8
+    held = runs_heldout["heldout"]
+    assert held["total"]["main"] == 2 * len(held["rows"]) and held["total"]["passed"] == held["total"]["main"] - 1
+    assert [x.split(":")[0] for x in held["failed"]] == ["H3 run 2"]
+    text = report.results_md(runs_heldout)
+    assert text.index("## Final configuration") < text.index("## Held-out questions")
+    block = report.readme_block(runs_heldout)
+    assert "**Held-out questions**" in block and "**All questions**: 8 of 8 passed" in block
+    assert readme_block_numbers(block) <= numbers(text)
+
+
+def test_sabotaged_heldout_number_in_the_readme_is_caught(runs_heldout):
+    held = runs_heldout["heldout"]["total"]
+    block = report.readme_block(runs_heldout).replace(f"{held['passed']} of {held['main']} passed",
+                                                      f"{held['main']} of {held['main']} passed").replace(
+        f"({report.pct(held['passed'], held['main'])})", "(97 %)")
+    assert not readme_block_numbers(block) <= numbers(report.results_md(runs_heldout))

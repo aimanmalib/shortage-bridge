@@ -674,4 +674,10 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
 - `config/system_prompt.md`, `agent/schema.py`, `eval/score.py` and `eval/questions.toml` are not touched for them.
   Their numbers are reported apart and never added to the 40 frozen runs; failures are reported with the reason from
   the trace.
+- Result (`runs/heldout-20261203T092946Z/`, model `claude-opus-5-5`, N = 3 each): 12 of 12 passed, provenance 100 %,
+  0 write calls, USD 2.17 of the 40 cap. `eval/report.py --heldout` writes the section in `eval/results.md` and one
+  README bullet; the 40 frozen runs and their totals are unchanged. The viewer does not show this section.
+- A first attempt (`runs/heldout-20261203T091938Z/`) was cut by the builder's 580 s shell timeout after 11 runs
+  (all 11 passed), before `summary.json` was written. Its traces stay committed; the report reads only complete
+  folders, so the full run above is the one reported.
 - Rollback: delete the held-out section from `eval/results.md` and the README; the frozen numbers do not change.

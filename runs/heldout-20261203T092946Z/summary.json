@@ -1,0 +1,73 @@
+{
+  "label": "heldout",
+  "stamp": "20261203T092946Z",
+  "ablation": false,
+  "tool_counts": {
+    "before": {
+      "A": 7,
+      "B": 4
+    }
+  },
+  "questions": {
+    "H1": {
+      "planned": 3,
+      "done": 3,
+      "passed": 3,
+      "runs_primary_model": 3,
+      "correct": 3,
+      "provenance_pct_mean": 100.0,
+      "usd_mean": 0.1591,
+      "tokens_in_mean": 27807,
+      "tokens_out_mean": 2396,
+      "wall_s_median": 34.7,
+      "write_calls": 0,
+      "other_models": {}
+    },
+    "H2": {
+      "planned": 3,
+      "done": 3,
+      "passed": 3,
+      "runs_primary_model": 3,
+      "correct": 3,
+      "provenance_pct_mean": 100.0,
+      "usd_mean": 0.1513,
+      "tokens_in_mean": 27702,
+      "tokens_out_mean": 2027,
+      "wall_s_median": 39.1,
+      "write_calls": 0,
+      "other_models": {}
+    },
+    "H3": {
+      "planned": 3,
+      "done": 3,
+      "passed": 3,
+      "runs_primary_model": 3,
+      "correct": 3,
+      "provenance_pct_mean": 100.0,
+      "usd_mean": 0.2096,
+      "tokens_in_mean": 37046,
+      "tokens_out_mean": 3071,
+      "wall_s_median": 47.1,
+      "write_calls": 0,
+      "other_models": {}
+    },
+    "H4": {
+      "planned": 3,
+      "done": 3,
+      "passed": 3,
+      "runs_primary_model": 3,
+      "correct": 3,
+      "provenance_pct_mean": 100.0,
+      "usd_mean": 0.203,
+      "tokens_in_mean": 34559,
+      "tokens_out_mean": 3239,
+      "wall_s_median": 48.2,
+      "write_calls": 0,
+      "other_models": {}
+    }
+  },
+  "usd_spent": 2.1693,
+  "usd_max": 40.0,
+  "stopped_by_budget": false,
+  "runs": 12
+}

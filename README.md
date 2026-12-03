@@ -250,6 +250,7 @@ From [`eval/results.md`](eval/results.md) (model `claude-opus-5-5`, N = 10 runs 
 - **Q4**: 10 of 10 passed (100 %), provenance 100.0 %, median 47.2 s, USD 0.24 per run.
 - **All questions**: 40 of 40 passed (100 %); 0 calls to an endpoint that writes (none of these questions asks for a draft).
 - **Draft transfer request**: one separate run asks the Q1 scenario and then for a draft. It passed the Q1 oracle and made 1 write call, `create_transfer_request` (360 EA, status `draft`). Release is not a tool.
+- **Held-out questions** (H1, H2, H3, H4, written after the prompt was frozen, not added to the totals above): 12 of 12 passed (100 %), provenance 100.0 %.
 - **Live update**: plant B went from 4 to 5 tools with the same server file and client config.
 - **All endpoints instead of the selected ones** (Q1, Q2, Q3): 30 of 30 passed (100 %) against 30 of 30 (100 %), 53191 input tokens per run against 34326, 0 write calls against 0.
 
