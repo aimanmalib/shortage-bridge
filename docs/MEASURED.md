@@ -6,7 +6,7 @@ not in the repository; the numbers below are read from `video/JANA.json` and `vi
 
 | Check | Measured | Rule | Result |
 |---|---|---|---|
-| File | SHA-256 `a2b2e60be6382678d93fafe1cb1e2cfd4bd39c83cfdb8cae843ce0ac90f3b672`, 39222726 bytes | same hash as `video/JANA.json` | pass |
+| File | SHA-256 `a04ffd9612cdf6ef8486c0896ed7394da0b6a67bcaaa09859cfe37abda22266e`, 36892644 bytes | same hash as `video/JANA.json` | pass |
 | Frame size | 1920 × 1080 | 1080p | pass |
 | Length (V1) | video 112.367 s | at most 180 s, aim 125 s (v2 board) | pass |
 | Audio covers the video (V3) | audio 112.362 s against video 112.367 s | within 0.5 s | pass |
