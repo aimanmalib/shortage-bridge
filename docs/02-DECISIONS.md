@@ -692,3 +692,11 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
 - Trade-off: on phones the visual order (frame before the buttons) differs from the tab order (buttons, then the
   replay's Pause button). Kept, because the frame holds only that one control.
 - Rollback: delete the 600 px block in `viewer/viewer.css` and redeploy.
+
+## D37: No hosted Synapse variant (JP6 skipped)
+
+- The hosted variant was optional and needed the owner's own Synapse console key in `.env` by Thu 3 Dec 21:00 MYT.
+  At 21:02 MYT no `SYNAPSE_API_KEY` was set, so the variant is skipped. The builder does not create accounts.
+- What stays: both MCP servers are generated with `synapse --local` and the bring-your-own Anthropic key
+  (`docs/SYNAPSE-FIELD-NOTES.md`); the README, viewer and numbers do not mention a hosted variant.
+- Rollback: none needed. Adding the variant later would be new scope, which the plan freezes on Fri 4 Dec 06:55 MYT.
