@@ -5,6 +5,7 @@ from __future__ import annotations
 import html
 import importlib.util
 import json
+import re
 import sys
 
 import pytest
@@ -46,10 +47,14 @@ def test_the_storyboard_lines_are_lit_and_the_error_box_is_not_shown():
 
 
 def test_parts_fill_their_scene_exactly():
-    plan = json.loads((VIDEO / "work" / "babak.json").read_text(encoding="utf-8"))
+    voice = {v["id"]: v["mula"] for v in FILEM["suara"]}
+    starts = re.findall(r'id="s-([a-z0-9-]+)" class="clip scene[^"]*" data-start="([0-9.]+)" data-duration="([0-9.]+)"', TMPL)
     for sid in ("kemaskini", "selepas"):
-        st, ln = plan[sid]["mula"], plan[sid]["panjang"]
-        assert f'id="s-{sid}-0" class="clip scene shot" data-start="{st}"' in TMPL
+        scene = round(voice[sid] - FILEM["rentak"]["mula_suara"], 2)
+        parts = [(float(a), float(b)) for name, a, b in starts if name == sid or name.startswith(f"{sid}-")]
+        assert parts[0][0] == scene and len(parts) == len(FILEM["potong"][sid])
+        for (a, la), (b, _) in zip(parts, parts[1:]):
+            assert abs(a + la - b) < 0.011
 
 
 def test_a_line_that_is_not_recorded_is_refused():
