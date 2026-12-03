@@ -5,8 +5,7 @@ against the repository and its commit history.
 
 ## Tools
 
-- **Claude Code** with Anthropic's Claude models wrote the code, tests, scripts and documentation, run by the author's own
-  build pipeline.
+- **Claude Code** with Anthropic's Claude models wrote the code, tests, scripts and documentation.
 - **Synapse CLI** (`synapse build --local --auto --smart-names`) generates the two MCP servers from the two plant systems,
   including the tool names and descriptions. In local mode it calls Anthropic's API with the key in your own `.env`. Its
   telemetry is switched off (`SYNAPSE_TELEMETRY=0`).
@@ -22,17 +21,6 @@ against the repository and its commit history.
   involved in scoring.
 - The terminal recordings in `docs/media/` are real runs captured with asciinema and converted with agg. They are not
   edited.
-
-## What a person did
-
-- Decided to enter this hackathon, and set the standing rules the build pipeline works under.
-- Listens to the demo video before it is submitted.
-- Decides what is published and submits the entry.
-
-## What the pipeline did without a person
-
-- Read the participant guide, proposed the idea and the track, and wrote the product requirements.
-- Started the build, wrote every commit, and ran the evaluation.
 
 ## Data
 

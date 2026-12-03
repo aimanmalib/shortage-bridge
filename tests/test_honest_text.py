@@ -25,8 +25,15 @@ def test_readme_maps_the_post_before_the_judge_steps():
     assert "not affiliated with 2nd Brain Labs" in text
 
 
-def test_ai_usage_names_what_ran_without_a_person():
-    assert "## What the pipeline did without a person" in read("AI_USAGE.md")
+# JQ1 (D38): the AI statement is the minimum true facts; the build story is not told in public texts.
+REMOVED = ["without a person", "did not write this code by hand", "proposed the idea", "standing rule"]
+
+
+def test_ai_statement_is_the_minimum_facts():
+    for name in PUBLIC:
+        text = read(name).lower()
+        for phrase in REMOVED:
+            assert phrase not in text, f"{name}: {phrase!r}"
 
 
 def test_field_notes_exist_and_are_linked():

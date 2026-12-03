@@ -26,7 +26,7 @@ words_per_minute = 130
 
 # The opening, spoken in English (the event's language). From the judge-day brief; the pass count follows
 # eval/results.md (system prompt v2).
-opening = """I'm Aiman, a solo founder from Malaysia. I build with AI agents. I did not write this code by hand, and I will say where the AI made the calls.
+opening = """I'm Aiman, a solo founder from Malaysia. Shortage Bridge was built with Claude Code and Synapse CLI.
 
 My entry is Praveen's post, built. A line at plant A is 360 units short of a brake piston. Plant B has that part under another code, in boxes of 12. Some of it is the wrong revision. Some is already reserved.
 
@@ -38,8 +38,13 @@ Now the update. Plant B adds a quality-hold endpoint. I run one synapse build --
 # author. Every answer is true as measured in this repository.
 [[faq]]
 q = "Who wrote the code?"
-say = "Claude Code did, in my own build pipeline. I did not write it by hand. The pipeline read the participant guide, proposed the idea and the track, and wrote the requirements. I decided to enter, I listened to the video, and I decide what is published and submit it. AI_USAGE.md in the repository says the same."
-ms = "Claude Code dalam rantai binaan kau sendiri; kau tidak menulis kod. Rantai itu membaca panduan, mencadangkan idea dan trek, dan menulis keperluan. Kau memutuskan untuk masuk, mendengar video, dan memutuskan apa yang diterbitkan."
+say = "Claude Code wrote it. I did not write it by hand. I set the rules it builds under, and I decide what gets published. The part that checks the answers is plain SQL with no model in it."
+ms = "Claude Code yang menulis kod; kau tidak menulisnya dengan tangan. Kau menetapkan peraturan binaannya dan kau memutuskan apa yang diterbitkan. Bahagian yang menyemak jawapan ialah SQL biasa tanpa model."
+
+[[faq]]
+q = "Whose idea was it?"
+say = "The scenario is Praveen's post. My Claude sessions read your participant guide and proposed building it for Track 3. I decided to enter."
+ms = "Senario itu catatan Praveen. Sesi Claude kau membaca panduan peserta dan mencadangkan binaan ini untuk Trek 3. Kau memutuskan untuk masuk."
 
 [[faq]]
 q = "Is any of this data real?"

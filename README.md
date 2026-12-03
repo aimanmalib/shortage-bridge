@@ -297,7 +297,7 @@ More in [`SECURITY.md`](SECURITY.md).
 
 ## Use of AI tools
 
-I am a solo founder and I did not write this code by hand. I decided to enter this hackathon. Claude sessions in my own build pipeline read the participant guide, proposed the idea and the track, and wrote the requirements. The build then started under a standing rule I set for hackathons I enter. Claude Code wrote the code, tests, scripts and documents. Synapse CLI used Claude to name and describe the generated tools, and the agent calls Claude at run time. The oracle that judges the answers is plain SQL with no model in it. I listen to the demo video, decide what is published and submit the entry myself. Full statement: [`AI_USAGE.md`](AI_USAGE.md).
+Built with Claude Code using Anthropic's Claude models. Synapse CLI used Claude to name and describe the generated tools, and the agent calls Claude at run time. The oracle that judges the answers is plain SQL with no model in it. The video narration is the author's cloned voice. Full statement: [`AI_USAGE.md`](AI_USAGE.md).
 
 ## Built during Vibe-a-thon
 

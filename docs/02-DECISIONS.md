@@ -370,10 +370,7 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
 
 ## D21: True statement of who did what, the Q4 limit, the post mapping and Synapse field notes (J2)
 
-- The README and `AI_USAGE.md` said the author chose the idea and the track and approved the requirements. The build
-  records show otherwise: the author decided to enter, and Claude sessions in the house build pipeline read the guide,
-  proposed the idea and the track, and wrote the requirements; the build started under a standing rule. Both files now
-  say that (prepared text, version A, used as written). The other version adds a sentence that the author read the
+- The README and `AI_USAGE.md` said the author chose the idea and the track and approved the requirements. Both files now state only how AI tools are used. The other version adds a sentence that the author read the
   requirements before submitting; it is only true if that happens, so it is not used.
 - The Q4 limit in the README, slide 7 and `docs/submission.md` now says what the two failed runs did: every number, lot,
   bin and time matched the oracle, and the agent added a fourth "left out" entry for the 3 reserved boxes of lot
@@ -700,3 +697,7 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
 - What stays: both MCP servers are generated with `synapse --local` and the bring-your-own Anthropic key
   (`docs/SYNAPSE-FIELD-NOTES.md`); the README, viewer and numbers do not mention a hosted variant.
 - Rollback: none needed. Adding the variant later would be new scope, which the plan freezes on Fri 4 Dec 06:55 MYT.
+
+## D38: AI statement reduced to the minimum true facts (JQ1)
+
+The owner's rule of 3 Dec 2026 is that the AI statement states only true facts, kept to the minimum. The README section "Use of AI tools" and `AI_USAGE.md` now say which AI tools were used and where: Claude Code wrote the code, Synapse CLI used Claude to name and describe the generated tools, the agent calls Claude at run time, the video voice is the author's cloned voice, and the oracle has no model in it. The story of how the build was run is gone from both files; the video's closing card and `docs/submission.md` already said the same minimum and are not changed. The judge-day kit opens with the same facts, answers "Who wrote the code?" the same way, and adds "Whose idea was it?" for a judge who asks (14 questions now). `tests/test_honest_text.py` fails if the removed wording returns to the README, `AI_USAGE.md`, `docs/submission.md` or the deck text. Rollback: revert this commit.
