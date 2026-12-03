@@ -655,7 +655,8 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
 
 - `.github/workflows/ci.yml` runs on every push to `main` and every pull request: Python 3.12, the pinned
   `requirements.txt`, `python -m pytest tests -q`, then `bash demo/run.sh --replay` with an empty `ANTHROPIC_API_KEY`.
-- No secrets, `permissions: contents: read`, 15-minute timeout. The model is never called: unit tests use fake
+- Actions `checkout@v7` and `setup-python@v7` (Node 24; v4/v5 warned that Node 20 is deprecated). No secrets,
+  `permissions: contents: read`, 15-minute timeout. The model is never called: unit tests use fake
   clients and the replay serves recorded tool calls to freshly seeded databases.
 - Checked first in a `git archive` copy with a fresh virtual env and no key: 235 tests passed, replay
   "12/12 tool results identical · oracle PASS".
