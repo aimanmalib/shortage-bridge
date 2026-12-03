@@ -98,8 +98,8 @@ ms = "Q1: median 30.7 saat, kira-kira USD 0.17 setiap larian. Purata semua 40 la
 
 [[faq]]
 q = "Can I try it without an API key?"
-say = "Yes. demo/run.sh --replay builds fresh databases, starts both apps and both generated servers, sends every recorded tool call again and compares each result byte for byte. It ends with 12/12 tool results identical and an oracle pass. The recorded runs are also in the viewer."
-ms = "Boleh. demo/run.sh --replay memainkan semula setiap panggilan alat terakam dan membandingnya bait demi bait; hasilnya 12/12 sama dan oracle PASS."
+say = "Yes. demo/run.sh --replay builds fresh databases, starts both apps and both generated servers, sends every recorded tool call again and compares each result byte for byte. It ends with 12/12 tool results identical and an oracle pass. The recorded runs are also in the viewer. The Synapse rebuild needs no key either: the README section \"The Synapse steps without a key\" has the eight commands."
+ms = "Boleh. demo/run.sh --replay memainkan semula setiap panggilan alat terakam dan membandingnya bait demi bait; hasilnya 12/12 sama dan oracle PASS. Binaan semula Synapse juga tanpa kunci: lapan arahan dalam bahagian README \"The Synapse steps without a key\"."
 
 [[faq]]
 q = "What is out of scope?"

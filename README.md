@@ -159,6 +159,23 @@ same as before. The answer then changes for a real reason: one lot that counted 
 the usable quantity drops and the work order is no longer fully covered. The oracle, which reads the hold table directly,
 expects exactly that.
 
+### The Synapse steps without a key
+
+The agent needs an Anthropic key, and so does `--smart-names`. The Synapse part of the live update does not. In a throwaway copy, with Node.js 20 or newer and Synapse CLI:
+
+```sh
+T=$(mktemp -d) && cp -r systems patches "$T/" && cd "$T/systems/plant-b-inventory"
+export SYNAPSE_TELEMETRY=0
+E='GET /api/items,GET /api/items/{code}/stock,GET /api/items/{code}/reservations,GET /api/shipping/cutoffs'
+synapse -y build --local --auto --provider ollama --endpoints "$E"                                              # 4 tools
+(cd "$T" && patch -p1 < patches/plant-b-quality-holds.patch)                                                    # plant B ships the endpoint
+synapse -y build --local --auto --provider ollama --endpoints "$E,GET /api/items/{code}/quality-holds"            # stops: Endpoints Not Found
+synapse -y build --local --auto --discover --provider ollama --endpoints "$E,GET /api/items/{code}/quality-holds" # 5 tools
+grep -c '^@mcp.tool' synapse_auto_server*.py
+```
+
+`--provider ollama` only passes the CLI's provider check. Auto mode without `--smart-names` calls no model, so this runs with no key and without Ollama installed. The tool names then come from the handler functions (`item_quality_holds`), not from the smart names in the committed servers. Measured on Synapse CLI 0.1.9: 8 endpoints and 4 tools before the patch, "Endpoints Not Found" without `--discover`, 9 endpoints and 5 tools with it.
+
 ## Add an endpoint of your own
 
 [`patches/plant-b-inbound.patch`](patches/plant-b-inbound.patch) is a second example, written the way you would write

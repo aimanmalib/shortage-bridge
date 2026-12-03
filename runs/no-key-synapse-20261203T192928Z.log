@@ -1,0 +1,143 @@
+# JQ3: README 'The Synapse steps without a key', eight lines run verbatim in a clean clone (git clone of HEAD f4aee00), cwd outside the repo
+# env: ANTHROPIC_API_KEY and SYNAPSE_API_KEY unset, SYNAPSE_TELEMETRY=0, Node v22.23.5, Synapse CLI 0.1.9, no Ollama installed
+# started 20261203T192928Z
+++ mktemp -d
++ T=/tmp/tmp.ztDtM2NTR3
++ cp -r systems patches /tmp/tmp.ztDtM2NTR3/
++ cd /tmp/tmp.ztDtM2NTR3/systems/plant-b-inventory
++ export SYNAPSE_TELEMETRY=0
++ SYNAPSE_TELEMETRY=0
++ E='GET /api/items,GET /api/items/{code}/stock,GET /api/items/{code}/reservations,GET /api/shipping/cutoffs'
++ synapse -y build --local --auto --provider ollama --endpoints 'GET /api/items,GET /api/items/{code}/stock,GET /api/items/{code}/reservations,GET /api/shipping/cutoffs'
+  i    Local codegen on Ollama (local) — qwen3-coder:30b (generate), llama3.1:8b (triage)
+
+  Build MCP Server (v2)
+  ────────────────────────
+
+  i    Mode  local — auto flow
+  [working]  Scanning codebase  0s
+  ✓  Extracted 8 endpoint(s) and 0 function(s)  0s
+  ✓   Session  sess_3171d195_mx7y7ywc_d88a47
+  i    Language  python / fastapi
+  i    Detected  8 endpoints (fastapi)
+
+  Generating
+  ────────────────────────
+
+
+  ✓  MCP Server Ready
+  local auto-mode server — passthrough tools
+
+  Tool        plant-b-inventory
+  Language    python
+  Output      synapse_auto_server_2.py
+  Session     sess_3171d195_mx7y7ywc_d88a47
+
+  Required env vars:
+    !  ENDPOINT_BASE_URL
+
+  Add to your MCP client:
+
+    {
+      "mcpServers": {
+        "plant-b-inventory": {
+          "command": "python",
+          "args": [
+            "/tmp/tmp.ztDtM2NTR3/systems/plant-b-inventory/synapse_auto_server_2.py"
+          ],
+          "env": {
+            "ENDPOINT_BASE_URL": ""
+          }
+        }
+      }
+    }
+
+  →  pip install mcp
+  →  python synapse_auto_server_2.py
+
+  ✦  Ready. Point your client at the config above.
+
++ cd /tmp/tmp.ztDtM2NTR3
++ patch -p1
+patching file systems/plant-b-inventory/app.py
++ synapse -y build --local --auto --provider ollama --endpoints 'GET /api/items,GET /api/items/{code}/stock,GET /api/items/{code}/reservations,GET /api/shipping/cutoffs,GET /api/items/{code}/quality-holds'
+  i    Local codegen on Ollama (local) — qwen3-coder:30b (generate), llama3.1:8b (triage)
+
+  Build MCP Server (v2)
+  ────────────────────────
+
+  i    Mode  local — auto flow
+  ✓   Session  sess_3171d195_mx7y7zvc_524c78
+  i    Discover  Using the endpoints discovered on Dec 3, 2026, 7:29 PM (8 endpoint(s)). Run synapse build --discover to rescan.
+  i    Language  python / fastapi
+  i    Detected  8 endpoints (fastapi)
+  ╭─────────────────────────────────────────────────────────────────────╮
+  │  ✖  Endpoints Not Found                                            │
+  │                                                                     │
+  │  No detected endpoint matches: GET /api/items/{code}/quality-holds  │
+  │                                                                     │
+  │  Use "METHOD /path", "/path" or a tool name. Detected:              │
+  │    GET    /api/items                     list_items                 │
+  │    GET    /api/items/{code}/stock        item_stock                 │
+  │    GET    /api/items/{code}/reservations item_reservations          │
+  │    GET    /api/shipping/cutoffs          shipping_cutoffs           │
+  │    POST   /api/adjustments               post_adjustment            │
+  │    DELETE /api/lots/{id}                 delete_lot                 │
+  │    GET    /api/admin/audit               admin_audit                │
+  │    GET    /api/admin/stats               admin_stats                │
+  ╰─────────────────────────────────────────────────────────────────────╯
++ synapse -y build --local --auto --discover --provider ollama --endpoints 'GET /api/items,GET /api/items/{code}/stock,GET /api/items/{code}/reservations,GET /api/shipping/cutoffs,GET /api/items/{code}/quality-holds'
+  i    Local codegen on Ollama (local) — qwen3-coder:30b (generate), llama3.1:8b (triage)
+
+  Build MCP Server (v2)
+  ────────────────────────
+
+  i    Mode  local — auto flow
+  [working]  Scanning codebase  0s
+  ✓  Extracted 9 endpoint(s) and 0 function(s)  0s
+  ✓   Session  sess_3171d195_mx7y80n7_f71237
+  i    Language  python / fastapi
+  i    Detected  9 endpoints (fastapi)
+
+  Generating
+  ────────────────────────
+
+
+  ✓  MCP Server Ready
+  local auto-mode server — passthrough tools
+
+  Tool        plant-b-inventory
+  Language    python
+  Output      synapse_auto_server_3.py
+  Session     sess_3171d195_mx7y80n7_f71237
+
+  Required env vars:
+    !  ENDPOINT_BASE_URL
+
+  Add to your MCP client:
+
+    {
+      "mcpServers": {
+        "plant-b-inventory": {
+          "command": "python",
+          "args": [
+            "/tmp/tmp.ztDtM2NTR3/systems/plant-b-inventory/synapse_auto_server_3.py"
+          ],
+          "env": {
+            "ENDPOINT_BASE_URL": ""
+          }
+        }
+      }
+    }
+
+  →  pip install mcp
+  →  python synapse_auto_server_3.py
+
+  ✦  Ready. Point your client at the config above.
+
++ grep -c '^@mcp.tool' synapse_auto_server_2.py synapse_auto_server_3.py synapse_auto_server.py
+synapse_auto_server_2.py:4
+synapse_auto_server_3.py:5
+synapse_auto_server.py:4
++ echo T=/tmp/tmp.ztDtM2NTR3
+T=/tmp/tmp.ztDtM2NTR3
