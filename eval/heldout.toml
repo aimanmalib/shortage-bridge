@@ -1,0 +1,53 @@
+# Held-out evaluation questions (JP5, docs/02-DECISIONS.md D35). Written on 2026-12-03, after the frozen questions
+# (eval/questions.toml version 1), the system prompt (config/system_prompt.md) and the answer schema (agent/schema.py)
+# were frozen. The prompt and schema were not changed for these questions and will not be. Their numbers are reported
+# apart and never added to the frozen totals. Expected answers are not written here: eval/oracle.py (unchanged) computes
+# them from the two databases with SQL, exactly as for the frozen questions.
+#
+# Run: python -m eval.run_eval --questions eval/heldout.toml --n 3 --label heldout
+version = 1
+
+# Another work order, and the correct answer is "no": plant B can supply part of the shortage, not all of it.
+[H1]
+now = "2026-12-07T14:00:00+08:00"
+text = """It is 2026-12-07 14:00 (+08:00) at plant A. Work order WO-24120 is short of a part. Can plant B cover that \
+shortage in full before the order is due? How many units can we actually use (in EA), from which lots and bins, and when \
+would they arrive at plant A?"""
+
+[H1.oracle]
+kind = "cover_wo"
+wo_id = "WO-24120"
+holds_visible = false
+
+# Another work order at another scenario time (the next morning).
+[H2]
+now = "2026-12-08T09:00:00+08:00"
+text = """It is 2026-12-08 09:00 (+08:00) at plant A. Work order WO-24123 is short of a part. Can plant B cover the \
+shortage? How many units can we actually use (in EA), from which lots and bins, and when would they arrive at plant A?"""
+
+[H2.oracle]
+kind = "cover_wo"
+wo_id = "WO-24123"
+holds_visible = false
+
+# A 24-hour window instead of the frozen 72 hours.
+[H3]
+now = "2026-12-07T14:00:00+08:00"
+text = """It is 2026-12-07 14:00 (+08:00) at plant A. Which plant A work orders due in the next 24 hours are short of \
+parts, and which of them can plant B stock cover in full, arriving before each order is due?"""
+
+[H3.oracle]
+kind = "cover_window"
+window_hours = 24
+holds_visible = false
+
+# A 48-hour window from the next morning.
+[H4]
+now = "2026-12-08T09:00:00+08:00"
+text = """It is 2026-12-08 09:00 (+08:00) at plant A. Which plant A work orders due in the next 48 hours are short of \
+parts, and which of them can plant B stock cover in full, arriving before each order is due?"""
+
+[H4.oracle]
+kind = "cover_window"
+window_hours = 48
+holds_visible = false

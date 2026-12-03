@@ -1,6 +1,6 @@
 """Evaluation harness (PRD §3, §8): N runs of the frozen questions, each scored against the oracle.
 
-Usage: python -m eval.run_eval [Q1 Q2 ...] [--n N] [--label NAME] [--ablation] [--dry-run]
+Usage: python -m eval.run_eval [Q1 Q2 ...] [--questions FILE] [--n N] [--label NAME] [--ablation] [--dry-run]
 
 Everything runs inside a temporary workspace that is deleted at the end: a copy of config/ and systems/, fresh databases
 built from the seeds (rebuilt before every run, so draft transfer requests from one run never reach the next), and the two
@@ -13,7 +13,8 @@ listed in config/eval.toml [ablation]. Each run records how many tool calls went
 method other than GET in the generated server).
 
 Spending stops at config/eval.toml usd_max: a run is not started when the money spent so far plus the most expensive run
-seen would pass it; the summary reports the real N. Output: runs/<label>-<stamp>/ with every trace, results.jsonl and
+seen would pass it; the summary reports the real N. --questions reads another question file in the same format (the
+held-out questions, eval/heldout.toml); each run is scored by the same oracle on that file's question. Output: runs/<label>-<stamp>/ with every trace, results.jsonl and
 summary.json.
 """
 from __future__ import annotations
@@ -41,7 +42,7 @@ import apps  # noqa: E402  scripts/apps.py
 import seed  # noqa: E402  scripts/seed.py
 from agent.config import agent_settings, load_api_key, load_toml, systems  # noqa: E402
 from agent.mcp_client import SEP, SERVER_FILE, open_toolbox  # noqa: E402
-from eval.oracle import expected, load_questions  # noqa: E402
+from eval.oracle import Oracle, load_questions  # noqa: E402
 from eval.score import load_trace, score  # noqa: E402
 
 PATCH = ROOT / "patches" / "plant-b-quality-holds.patch"
@@ -135,6 +136,15 @@ def reseed(dbs: dict[str, Path]) -> None:
         seed.build(ROOT / systems()[key]["dir"] / "seed.sql", path)
 
 
+def oracle_answer(question: dict, plant_a_db: Path, plant_b_db: Path) -> dict:
+    """The oracle's answer for one question dict (the frozen file's or another file's), from the given databases."""
+    oracle = Oracle(plant_a_db, plant_b_db)
+    try:
+        return oracle.answer(question)
+    finally:
+        oracle.close()
+
+
 def run_one(qid: str, question: dict, client, settings: dict, known: dict, out: Path, dbs: dict[str, Path],
             label: str) -> dict:
     from agent.loop import run_question
@@ -148,7 +158,7 @@ def run_one(qid: str, question: dict, client, settings: dict, known: dict, out: 
     trace = load_trace(trace_file)
     a_db, b_db = dbs["plant_a_erp"], dbs["plant_b_inventory"]
     reseed(dbs)  # score against the state the run started from
-    scored = score(trace["answer"], expected(qid, a_db, b_db), trace["outputs"])
+    scored = score(trace["answer"], oracle_answer(question, a_db, b_db), trace["outputs"])
     writers = {v["label"]: write_tools(Path(v["dir"]) / SERVER_FILE) for v in known.values()}
     prov = scored.get("provenance") or {}
     return {"question_id": qid, "trace": str(trace_file.relative_to(ROOT)) if trace_file.is_relative_to(ROOT) else str(trace_file),
@@ -163,13 +173,15 @@ def main(argv: list[str]) -> int:
     cfg = load_toml("eval.toml")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("questions", nargs="*", help="question ids (default: all, or [ablation] questions)")
+    parser.add_argument("--questions", dest="question_file", type=Path, default=None, metavar="FILE",
+                        help="question file (default eval/questions.toml; eval/heldout.toml for the held-out set)")
     parser.add_argument("--n", type=int, default=cfg["eval"]["n_final"], help="runs per question")
     parser.add_argument("--label", default=None, help="name of the output folder (default final / ablation)")
     parser.add_argument("--ablation", action="store_true", help="servers expose every detected endpoint")
     parser.add_argument("--dry-run", action="store_true", help="print the plan only")
     args = parser.parse_args(argv)
 
-    questions = load_questions()
+    questions = load_questions(args.question_file)
     ids = args.questions or (cfg["ablation"]["questions"] if args.ablation else [k for k, v in questions.items()
                                                                                  if isinstance(v, dict)])
     unknown = [q for q in ids if q not in questions]
@@ -180,6 +192,7 @@ def main(argv: list[str]) -> int:
         return 2
     label = args.label or ("ablation" if args.ablation else "final")
     planned = {q: args.n for q in [q for q in ids if q not in after] + after}
+    print(f"questions: {(args.question_file or Path('eval/questions.toml')).as_posix()}")
     print(f"plan: {label}, {args.n} run(s) each of {', '.join(planned)}; usd_max {cfg['eval']['usd_max']}")
     if args.dry_run:
         return 0

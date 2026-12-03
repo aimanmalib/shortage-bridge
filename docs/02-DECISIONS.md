@@ -662,3 +662,16 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
   "12/12 tool results identical · oracle PASS".
 - The README badge was added only after the first run on `main` finished green.
 - Rollback: delete the workflow and the badge line in the README.
+
+## D35: Held-out questions (JP5)
+
+- `eval/heldout.toml` (version 1) holds four questions written after the frozen set, the system prompt and the answer
+  schema were frozen: H1 another work order whose correct answer is "no" (plant B can supply part of the shortage, not
+  all), H2 another work order at another scenario time, H3 a 24-hour window, H4 a 48-hour window from the next morning.
+- Recorded before the first run: written 2026-12-03T09:18:58Z, sha256 `f4596c3bc04dd52a319f9f3d144bcf325913f1de25e2af9750f9fbb158a93575`.
+- The unchanged `eval/oracle.py` scores them: `eval/run_eval.py --questions FILE` loads another question file and scores
+  each run with `Oracle.answer` on that file's question (identical to `expected()` for the frozen questions; tested).
+- `config/system_prompt.md`, `agent/schema.py`, `eval/score.py` and `eval/questions.toml` are not touched for them.
+  Their numbers are reported apart and never added to the 40 frozen runs; failures are reported with the reason from
+  the trace.
+- Rollback: delete the held-out section from `eval/results.md` and the README; the frozen numbers do not change.
