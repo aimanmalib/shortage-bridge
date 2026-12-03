@@ -26,6 +26,12 @@ scenario is inspired by 2nd Brain Labs' post
 ["The Part Was on a Shelf the Whole Time"](https://2ndbrainlabs.ai/blog/the-part-was-on-a-shelf). This is an independent entry, not affiliated with 2nd Brain Labs, and all
 data in it is fictional.
 
+## Why this problem is real
+
+The scenario is not mine. Praveen Yalavarty, founder of 2nd Brain Labs, wrote it down in ["The Part Was on a Shelf the Whole Time"](https://2ndbrainlabs.ai/blog/the-part-was-on-a-shelf). An automotive OEM told him a plant can run short of a critical part while another facility has it on a shelf, and that finding it "can take days". Siemens' [True Cost of Downtime 2024](https://assets.new.siemens.com/siemens/assets/api/uuid:1b43afb5-2d07-47f7-9eb7-893fe7d0bc59/TCOD-2024_original.pdf) report puts one hour of downtime at a large automotive plant at USD 2.3 million (page 3).
+
+This repository is the smallest version of that problem I could check end to end: two systems, one cross-reference table, boxes against single units, a one-way revision rule, reserved stock, dock cutoffs and a quality hold. The post names the different data models and the stock already committed to someone else. The units, the revision rule, the cutoffs and the hold are added by this project. All data is fictional, and nothing here claims to save that money.
+
 ## From the post to the build
 
 The scenario comes from Praveen Yalavarty's post [The Part Was on a Shelf the Whole Time](https://2ndbrainlabs.ai/blog/the-part-was-on-a-shelf). This table maps what the post says to what this repository does.
@@ -326,3 +332,6 @@ sama memberi jawapan baharu (`demo/live_update.sh inbound` ialah contoh kedua). 
 melaraskan stok tidak pernah menjadi alat. Semua data dalam repo ini rekaan. Jalankan: `demo/run.sh --no-build` dengan
 kunci API anda sendiri dalam `.env`, atau `demo/run.sh --replay` tanpa kunci untuk menghantar semula setiap panggilan alat
 larian Q1 yang terakam dan menyemak bahawa hasilnya sama.
+Senario ini datang daripada catatan Praveen Yalavarty (2nd Brain Labs); laporan Siemens *True Cost of Downtime 2024*
+(hlm. 3) meletakkan kos sejam henti operasi di kilang automotif besar pada USD 2.3 juta. Repo ini tidak mendakwa
+menjimatkan wang itu.

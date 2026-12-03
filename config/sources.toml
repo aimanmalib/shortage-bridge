@@ -1,0 +1,21 @@
+# External sources that public text may quote (README "Why this problem is real", deck slide 2).
+# A number that does not come from eval/results.md may appear in that text only if it is in the `title`, `author`,
+# `page` or `quote` of an entry here. tests/test_sources.py checks this, and that every link in that README section
+# is listed below. Adding a source = a new [[source]] entry with the exact quote and the page it is on.
+
+[[source]]
+id = "2bl-post"
+author = "Praveen Yalavarty, founder of 2nd Brain Labs"
+title = "The Part Was on a Shelf the Whole Time"
+url = "https://2ndbrainlabs.ai/blog/the-part-was-on-a-shelf"
+quote = "can take days"
+checked = "2026-12-03: GET 200 text/html"
+
+[[source]]
+id = "siemens-tcod-2024"
+author = "Siemens"
+title = "True Cost of Downtime 2024"
+url = "https://assets.new.siemens.com/siemens/assets/api/uuid:1b43afb5-2d07-47f7-9eb7-893fe7d0bc59/TCOD-2024_original.pdf"
+page = 3
+quote = "An hour's downtime in a large Automotive plant now costs $2.3 million an hour"
+checked = "2026-12-03: GET 200 application/pdf"

@@ -12,7 +12,7 @@
   ]
  },
  {
-  "text": "Vibe-a-thon with 2nd Brain Labs · Track 3\nHow real the use case is\nThe part was on a shelf the whole time\nA critical work order on line 2 at plant A is short of a brake part, due tomorrow at 06:00.\nThe same part, at a compatible revision, sits on a rack at plant B. Nobody at plant A can see it.\nPlant B has its own item codes, counts in boxes of 12, spells revisions differently, and has promised some boxes to its own orders.\nThe only table linking the two part numbers lives inside plant A's ERP.\nPlant A and plant B, from the viewer: the agent sits between two systems with no shared link",
+  "text": "Vibe-a-thon with 2nd Brain Labs · Track 3\nHow real the use case is\nThe part was on a shelf the whole time\nA critical work order on line 2 at plant A is short of a brake part, due tomorrow at 06:00.\nThe same part, at a compatible revision, sits on a rack at plant B. Nobody at plant A can see it.\nPlant B has its own item codes, counts in boxes of 12, spells revisions differently, and has promised some boxes to its own orders.\nThe only table linking the two part numbers lives inside plant A's ERP.\nPlant A and plant B, from the viewer: the agent sits between two systems with no shared link\n\nSiemens, True Cost of Downtime 2024, p. 3: one hour of downtime at a large automotive plant costs USD 2.3 million",
   "links": []
  },
  {
@@ -20,7 +20,7 @@
   "links": []
  },
  {
-  "text": "Vibe-a-thon with 2nd Brain Labs · Track 3\nCombine both systems correctly\nOne answer that needs both plants\nFinds the link in plant A's cross-reference table and converts boxes to units.\nApplies one-way revision rules: an older lot at plant B is excluded, with the reason.\nLeaves out boxes already reserved, and adds dock cutoffs to lane transit for a real arrival time.\nEvery number in the answer points to the tool call that produced it; an oracle in plain SQL checks it.\nA recorded Q1 run: calls to plant A and plant B on the left, the answer and its evidence on the right",
+  "text": "Vibe-a-thon with 2nd Brain Labs · Track 3\nCombine both systems correctly\nOne answer that needs both plants\nFinds the link in plant A's cross-reference table and converts boxes to units.\nApplies one-way revision rules: an older lot at plant B is excluded, with the reason.\nLeaves out boxes already reserved, and adds dock cutoffs to lane transit for a real arrival time.\nEvery number in the answer points to the tool call that produced it; an oracle in plain SQL checks it.\nA recorded Q1 run: plant A calls, the cross-reference row opened, then plant B calls",
   "links": []
  },
  {

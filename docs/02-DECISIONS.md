@@ -574,3 +574,26 @@ Undo: plant B could return to Flask only with a Synapse release that templates `
 - Not a frozen-question change: `eval/questions.toml` stays at version 1; the draft question lives apart.
 - Rollback: set `trace = ""` in `config/eval.toml [draft]` (the section disappears from results.md, the README and the
   viewer), run `python -m eval.report` and `python -m scripts.build_viewer_data`, or revert the commit.
+
+## D30: A sourced reason the problem is real (JP2)
+
+- README gets `## Why this problem is real` after the opening problem paragraphs and before "From the post to the
+  build", with the text prepared in the pre-submission review (T2) word for word. It links the 2nd Brain Labs post and
+  Siemens' *True Cost of Downtime 2024* PDF. Both links were fetched once on 3 Dec 2026: the post answered 200
+  `text/html`, the PDF 200 `application/pdf`. The figure is the report's own sentence on page 3 ("An hour's downtime in
+  a large Automotive plant now costs $2.3 million an hour"); it is a general downtime cost, and the section says the
+  project claims no savings.
+- `config/sources.toml` lists each outside source (id, author, title, URL, page, exact quote, when checked).
+  `tests/test_sources.py` allows a number in that README section, or in a deck line that names a source, only when it
+  appears in a listed source, requires every link in the section to be a listed source, and rejects savings claims in
+  the README, deck and submission text. Sabotage cases (2.3 → 3.2, page 3 → 7, an unlisted link, a savings sentence)
+  are part of the test. Adding a source means a new `[[source]]` entry, not a code change.
+- Deck slide 2 gets one footer line: "Siemens, True Cost of Downtime 2024, p. 3: one hour of downtime at a large
+  automotive plant costs USD 2.3 million". The deck's number sources now include `config/sources.toml`.
+- While the deck was rebuilt, two images were cropped (image files only, no generator change): slide 4 shows turns 3–4
+  of the Q1 trace with the cross-reference row open (`deck/img/q1-trace-crossref.png`, 650 × 630 from the old
+  1200 × 1000 image, about 1.8 times larger on the slide), and slide 8 uses the phone screenshot cut just below the
+  first button (`deck/img/phone-ms-top.png`) so the second button no longer shows half cut. Slide 5 stays: its two
+  cards span the full width, so a crop would not enlarge them. The unused `deck/img/q1-trace.png` is removed.
+- The Bahasa Melayu section gets the same fact in one sentence.
+- Rollback: revert the commit and rebuild the deck with `python3 -P -E ~/hackathon/pakej dek ~/shortage-bridge`.

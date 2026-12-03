@@ -5,7 +5,8 @@
   "sumber": [
     "README.md",
     "eval/results.md",
-    "docs/ENDPOINTS.md"
+    "docs/ENDPOINTS.md",
+    "config/sources.toml"
   ],
   "tema": [
     "viewer/viewer.css",
@@ -32,7 +33,10 @@
         "The only table linking the two part numbers lives inside plant A's ERP."
       ],
       "gambar": "img/two-plants.png",
-      "kapsyen": "Plant A and plant B, from the viewer: the agent sits between two systems with no shared link"
+      "kapsyen": "Plant A and plant B, from the viewer: the agent sits between two systems with no shared link",
+      "kaki": [
+        "Siemens, True Cost of Downtime 2024, p. 3: one hour of downtime at a large automotive plant costs USD 2.3 million"
+      ]
     },
     {
       "jenis": "biasa",
@@ -55,8 +59,8 @@
         "Leaves out boxes already reserved, and adds dock cutoffs to lane transit for a real arrival time.",
         "Every number in the answer points to the tool call that produced it; an oracle in plain SQL checks it."
       ],
-      "gambar": "img/q1-trace.png",
-      "kapsyen": "A recorded Q1 run: calls to plant A and plant B on the left, the answer and its evidence on the right"
+      "gambar": "img/q1-trace-crossref.png",
+      "kapsyen": "A recorded Q1 run: plant A calls, the cross-reference row opened, then plant B calls"
     },
     {
       "jenis": "biasa",
@@ -118,7 +122,7 @@
         "Live update: demo/live_update.sh, then demo/reset.sh to undo.",
         "Code, traces and decision records: https://github.com/aimanmalib/shortage-bridge"
       ],
-      "gambar": "../docs/screens/iphone13-dark-ms-top.png",
+      "gambar": "img/phone-ms-top.png",
       "kapsyen": "The viewer on a phone, in Bahasa Melayu"
     }
   ]
