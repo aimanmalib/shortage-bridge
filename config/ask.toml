@@ -21,8 +21,10 @@ per_ip_per_hour = 5
 per_day = 60
 # Model spend over the service's whole life, in USD, from the cost each run reports. Reaching it closes asking.
 usd_total = 15.0
-# A run starts only while at least this much is unspent (one run has never cost more; eval/results.md).
-usd_reserve = 1.0
+# One run may cost at most this much: it is stopped once its model responses add up to it, and a run starts only while
+# this much is still unspent, so the total above cannot be passed by more than one response. The dearest recorded run
+# cost about a third of it (eval/results.md).
+usd_per_run = 1.0
 # Questions waiting behind the one that is running. One runs at a time: the plant apps use fixed ports.
 queue_max = 3
 # A run that takes longer is stopped and reported as failed.

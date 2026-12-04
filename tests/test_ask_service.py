@@ -180,7 +180,7 @@ def test_closed_and_full_are_said_plainly(tmp_path):
         hold.set()
 
 
-def test_a_run_that_breaks_is_reported_and_charged_as_the_reserve(tmp_path):
+def test_a_run_that_breaks_is_reported_and_charged_the_per_run_cap(tmp_path):
     cfg = copy.deepcopy(CFG)
     cfg["limits"]["long_poll_s"] = 2
 
@@ -193,7 +193,25 @@ def test_a_run_that_breaks_is_reported_and_charged_as_the_reserve(tmp_path):
         events = follow(client, made.json()["run_id"])
     assert events[-1] == {"type": "failed", "reason": "error", "n": 1}
     assert "model unreachable" not in json.dumps(events)
-    assert limits.state["usd_spent"] == pytest.approx(cfg["limits"]["usd_reserve"])
+    assert limits.state["usd_spent"] == pytest.approx(cfg["limits"]["usd_per_run"])
+
+
+def test_a_run_whose_responses_pass_the_per_run_cap_is_stopped(tmp_path):
+    cfg = copy.deepcopy(CFG)
+    cfg["limits"].update(long_poll_s=2, usd_per_run=0.05)  # the recorded Q4 run cost about 0.28
+    seen = {}
+
+    async def dear(manager, run):
+        run.task = asyncio.create_task(asyncio.sleep(60))  # stands for the agent loop, still working
+        await play_recording(manager, run)
+        seen.update(cancelled=run.task.cancelled() or run.task.cancelling() > 0, stopped=run.stopped, spent=run.spent)
+        return run.spent
+
+    limits = Limits(cfg["limits"], tmp_path / "usage.json", tmp_path / "STOP")
+    with TestClient(create_app(cfg, RunManager(cfg, limits, tmp_path, execute=dear))) as client:
+        follow(client, client.post("/api/ask/runs", json={"question_id": "Q4"}, headers=VIA_CDN).json()["run_id"])
+    assert seen["stopped"] == "cost" and seen["cancelled"] and seen["spent"] >= 0.05
+    assert limits.state["usd_spent"] == pytest.approx(seen["spent"])
 
 
 def test_the_real_run_is_the_same_loop_and_oracle_as_the_evaluation():

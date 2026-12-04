@@ -72,7 +72,7 @@ def test_everybody_together_stops_at_the_daily_number_and_reopens_next_utc_day(l
 
 
 def test_the_budget_closes_asking_before_it_is_overspent(limits):
-    total, reserve = CFG["limits"]["usd_total"], CFG["limits"]["usd_reserve"]
+    total, reserve = CFG["limits"]["usd_total"], CFG["limits"]["usd_per_run"]
     limits.spend(total - reserve - 0.01)
     assert limits.check(VISITOR) is None
     limits.spend(0.02)
@@ -80,9 +80,9 @@ def test_the_budget_closes_asking_before_it_is_overspent(limits):
     assert limits.remaining(VISITOR)["budget"] is False
 
 
-def test_a_run_without_a_price_is_charged_as_the_reserve(limits):
+def test_a_run_without_a_price_is_charged_the_per_run_cap(limits):
     limits.spend(None)
-    assert limits.usd_left() == pytest.approx(CFG["limits"]["usd_total"] - CFG["limits"]["usd_reserve"])
+    assert limits.usd_left() == pytest.approx(CFG["limits"]["usd_total"] - CFG["limits"]["usd_per_run"])
 
 
 def test_the_stop_file_and_the_switch_close_asking(limits, tmp_path):
@@ -113,6 +113,14 @@ def test_an_unreadable_counter_file_does_not_reopen_the_budget(tmp_path):
 def test_configured_limits_are_the_agreed_ones_and_make_sense():
     lim = CFG["limits"]
     assert (lim["per_ip_per_hour"], lim["per_day"], lim["usd_total"]) == (5, 60, 15.0)
-    assert 0 < lim["usd_reserve"] < lim["usd_total"] and lim["queue_max"] >= 1
+    assert 0 < lim["usd_per_run"] < lim["usd_total"] and lim["queue_max"] >= 1
     assert 0 < lim["question_min_chars"] < lim["question_max_chars"] <= 1000
     assert lim["long_poll_s"] < 100  # the CDN ends a request that is silent for 100 s
+
+
+def test_one_ipv6_connection_is_one_visitor_whatever_address_it_picks(limits):
+    per_hour = CFG["limits"]["per_ip_per_hour"]
+    for n in range(per_hour):
+        assert ask(limits, f"2001:db8:aa:bb::{n + 1:x}") is None
+    assert limits.check("2001:db8:aa:bb:ffff::9").reason == "visitor"   # same /64
+    assert limits.check("2001:db8:aa:cc::1") is None                    # another /64

@@ -78,6 +78,13 @@ class Limits:
         os.replace(tmp, self.path)
 
     def _visitor(self, ip: str) -> str:
+        """One bucket per IPv4 address and per IPv6 /64 (a single home or phone connection owns a whole /64)."""
+        try:
+            address = ipaddress.ip_address(ip)
+            if isinstance(address, ipaddress.IPv6Address) and not address.ipv4_mapped:
+                ip = str(ipaddress.ip_network(f"{address}/64", strict=False).network_address)
+        except ValueError:
+            pass
         return hashlib.sha256((self.state["salt"] + ip).encode()).hexdigest()[:20]
 
     def _today(self) -> str:
@@ -97,7 +104,7 @@ class Limits:
         """None when this visitor may ask now."""
         if not self.open():
             return Refusal("closed")
-        if self.usd_left() < float(self.cfg["usd_reserve"]):
+        if self.usd_left() < float(self.cfg["usd_per_run"]):
             return Refusal("budget")
         if self.state["days"].get(self._today(), 0) >= int(self.cfg["per_day"]):
             return Refusal("day")
@@ -119,12 +126,13 @@ class Limits:
         self._save()
 
     def spend(self, usd: float | None) -> None:
-        """Add a finished run's cost. A run without a price (a model missing from the price list) costs the reserve."""
-        cost = float(self.cfg["usd_reserve"]) if usd is None else float(usd)
+        """Add a finished run's cost. A run without a price (a model missing from the price list) is charged the
+        per-run cap."""
+        cost = float(self.cfg["usd_per_run"]) if usd is None else float(usd)
         self.state["usd_spent"] = round(float(self.state["usd_spent"]) + cost, 6)
         self._save()
 
     def remaining(self, ip: str) -> dict:
-        return {"open": self.open(), "budget": self.usd_left() >= float(self.cfg["usd_reserve"]),
+        return {"open": self.open(), "budget": self.usd_left() >= float(self.cfg["usd_per_run"]),
                 "visitor": max(0, int(self.cfg["per_ip_per_hour"]) - len(self._recent(ip))),
                 "day": max(0, int(self.cfg["per_day"]) - self.state["days"].get(self._today(), 0))}

@@ -44,6 +44,7 @@
  "ask.st_checking": "The agent has answered. The oracle is checking.",
  "ask.st_done": "Done in {seconds} s with {calls} tool calls. This run cost USD {usd}.",
  "ask.st_failed_timeout": "The run took longer than {seconds} s and was stopped.",
+ "ask.st_failed_cost": "The run reached the spending cap for one question and was stopped.",
  "ask.st_failed_error": "The run stopped with an error on our side. Ask again, or open the recorded runs.",
  "ask.st_lost": "The connection to the run was lost. Reload the page and ask again.",
  "ask.turn": "Turn {n}",

@@ -44,6 +44,7 @@
  "ask.st_checking": "Ejen sudah menjawab. Oracle sedang menyemak.",
  "ask.st_done": "Siap dalam {seconds} s dengan {calls} panggilan alat. Larian ini menelan USD {usd}.",
  "ask.st_failed_timeout": "Larian mengambil lebih daripada {seconds} s dan dihentikan.",
+ "ask.st_failed_cost": "Larian mencapai had belanja bagi satu soalan dan dihentikan.",
  "ask.st_failed_error": "Larian terhenti kerana ralat di pihak kami. Tanya sekali lagi, atau buka larian terakam.",
  "ask.st_lost": "Sambungan ke larian terputus. Muat semula halaman dan tanya sekali lagi.",
  "ask.turn": "Giliran {n}",

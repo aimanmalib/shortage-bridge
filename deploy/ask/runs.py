@@ -47,6 +47,9 @@ class Run:
     events: list[dict] = field(default_factory=list)
     done: bool = False
     changed: asyncio.Condition = field(default_factory=asyncio.Condition)
+    spent: float = 0.0                 # model cost of this run so far, from its responses
+    task: asyncio.Task | None = None   # the agent loop, so a run that passes the per-run cap can be stopped
+    stopped: str | None = None         # why the service stopped it, when it did
 
     @property
     def scored(self) -> bool:
@@ -167,17 +170,22 @@ async def run_for_real(manager: "RunManager", run: Run) -> float | None:
         follower = asyncio.create_task(manager.follow(run, stop_following))
         try:
             await asyncio.to_thread(apps.start, None, ws, app_env(dbs))
-            result = await asyncio.wait_for(
-                run_question(run.question_id, run.text, manager.client(), agent_settings(), trace_dir=run.folder,
-                             opener=opener, label="ask-live"), timeout=float(manager.limits.cfg["run_timeout_s"]))
-            usd = result.usd
+            run.task = asyncio.create_task(run_question(
+                run.question_id, run.text, manager.client(), agent_settings(), trace_dir=run.folder, opener=opener,
+                label="ask-live"))
+            usd = (await asyncio.wait_for(run.task, timeout=float(manager.limits.cfg["run_timeout_s"]))).usd
         except asyncio.TimeoutError:
-            usd = None  # unknown spend: charged as the reserve
-            await manager.publish(run, {"type": "failed", "reason": "timeout"})
+            run.stopped = "timeout"
+        except asyncio.CancelledError:
+            if run.stopped is None:  # the service itself is shutting down
+                raise
         finally:
             stop_following.set()
             await follower
             await asyncio.to_thread(apps.stop)
+        if run.stopped is not None:
+            usd = run.spent  # what its responses cost before it was stopped
+            await manager.publish(run, {"type": "failed", "reason": run.stopped})
         trace_file = next(iter(sorted(run.folder.glob("ask-*.jsonl"))), None)
         if trace_file is not None:
             fresh_databases()  # the oracle reads the state the run started from
@@ -275,6 +283,11 @@ class RunManager:
                     if event is None:
                         continue
                     calls += event["type"] == "call"
+                    if event["type"] == "turn":
+                        run.spent += float(event.get("usd") or 0.0)
+                        if run.spent >= float(self.limits.cfg["usd_per_run"]) and run.task and not run.task.done():
+                            run.stopped = "cost"
+                            run.task.cancel()
                     if event["type"] == "tools":
                         for server in event["servers"]:
                             known = self.committed.get(server["label"])
@@ -309,7 +322,7 @@ class RunManager:
                 usd = await self.execute(self, run)
             except Exception as exc:  # the page gets a plain reason; the detail goes to the service log
                 print(f"ask run {run.id} failed: {type(exc).__name__}: {exc}", file=sys.stderr, flush=True)
-                usd = None  # the model may have been asked already: charged as the reserve
+                usd = run.spent or None  # what its responses cost so far; nothing known = charged as the per-run cap
                 await self.publish(run, {"type": "failed", "reason": "error"})
             finally:
                 self.limits.spend(usd)

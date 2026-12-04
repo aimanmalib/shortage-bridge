@@ -334,6 +334,7 @@
     var run = S.run;
     S.busy = false; paintButton();
     if (run.failed === "timeout") setStatus("bad", "ask.st_failed_timeout", { seconds: S.cfg.limits.run_timeout_s });
+    else if (run.failed === "cost") setStatus("bad", "ask.st_failed_cost");
     else if (run.failed || !run.end) setStatus("bad", "ask.st_failed_error");
     else setStatus(run.verdict && run.verdict.answered ? "done" : "bad", "ask.st_done", { seconds: number(run.end.wall_s, 1),
       calls: run.end.tool_calls, usd: run.end.usd === null || run.end.usd === undefined ? "—" : number(run.end.usd, 2) });

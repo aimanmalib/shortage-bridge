@@ -32,7 +32,7 @@ def used_keys() -> set[str]:
     keys = set(re.findall(r'data-i18n(?:-aria)?="([^"]+)"', html)) | set(re.findall(r'"((?:ask|runs|nav)\.[a-z_]+)"', js))
     keys |= {f"ask.refused_{r}" for r in REFUSALS} | {f"ask.group_{g}" for g in ("frozen", "heldout")}
     keys |= {f"ask.verdict_{k}{tail}" for k in ("pass", "fail", "none", "unscored") for tail in ("", "_note")}
-    keys |= {"ask.st_failed_timeout", "ask.st_failed_error", "system.A", "system.B"}
+    keys |= {"ask.st_failed_timeout", "ask.st_failed_cost", "ask.st_failed_error", "system.A", "system.B"}
     return {k for k in keys if not k.endswith("_")}  # "ask.refused_" + reason and friends are listed above
 
 
@@ -73,7 +73,7 @@ def test_the_page_has_words_for_every_reason_the_service_gives():
     given = set(re.findall(r'Refusal\("(\w+)"', source))
     assert given == set(REFUSALS) - {"network"}
     failed = set(re.findall(r'"type": "failed", "reason": "(\w+)"', source))
-    assert failed == {"timeout", "error"}
+    assert failed == {"error"} and 'run.stopped = "timeout"' in source and 'run.stopped = "cost"' in source
 
 
 def test_every_control_is_at_least_44px_and_a_small_one_is_caught():
