@@ -111,7 +111,7 @@
         "Ten runs per question is a small sample. With the first system prompt, Q4 passed 8 of 10: in both misses every number, lot, bin and time matched the oracle, and the agent added a \"left out\" entry for the 3 reserved boxes of a lot it was already using. System prompt v2 says a lot in use is never left out, and Q4 then passed 10 of 10. The earlier runs stay in eval/results.md.",
         "Both plants are small sample apps with fictional data: 40 parts at plant A and 25 items at plant B.",
         "Plant B was meant to be Flask; Synapse CLI 0.1.9 left Flask path segments as text, so plant B runs on FastAPI with its own conventions.",
-        "Asking new questions needs your own Anthropic API key."
+        "The hosted Ask it live page answers a few questions per visitor; beyond that, asking needs your own Anthropic API key."
       ]
     },
     {
@@ -119,9 +119,9 @@
       "tajuk": "Try it",
       "kriteria": "Judging",
       "poin": [
-        "Recorded runs, no install, English and Bahasa Melayu: https://shortage-bridge.sasateguh.com/",
-        "Run it: clone the repo, then demo/run.sh starts both plants, builds both servers and asks Q1 with your key.",
-        "Live update: demo/live_update.sh, then demo/reset.sh to undo.",
+        "Ask the agent yourself, no install and no key: https://shortage-bridge.sasateguh.com/ask",
+        "Recorded runs, English and Bahasa Melayu: https://shortage-bridge.sasateguh.com/",
+        "Run it: clone the repo; demo/run.sh asks Q1 with your key, demo/live_update.sh adds the endpoint, and demo/live_update.sh --replay needs no key.",
         "Code, traces and decision records: https://github.com/aimanmalib/shortage-bridge"
       ],
       "gambar": "img/phone-ms-top.png",
