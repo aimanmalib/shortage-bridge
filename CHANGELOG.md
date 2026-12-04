@@ -1,7 +1,33 @@
 # Changelog
 
 All notable changes to this project are written here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-The tag `v1.0.0` marks the version entered in the Vibe-a-thon with 2nd Brain Labs.
+The tag `v1.0.0` marks the version entered in the Vibe-a-thon with 2nd Brain Labs; `v1.0.1` adds the fixes made after
+a review of the judge's path (decisions D46 and D47 in `docs/02-DECISIONS.md`).
+
+## [v1.0.1] - 2026-12-05
+
+Fixes after a review of the judge's path. No plant source, generated server, prompt, answer schema, question, oracle or
+score changes.
+
+### Fixed
+
+- `demo/reset.sh` checks the plant sources with the venv Python and `hashlib` instead of `sha256sum`, which macOS does
+  not have, so the demo runs on Linux, macOS and WSL (`tests/test_demo_portable.py`).
+- `demo/run.sh` refuses a Python older than 3.12 with one sentence naming the version found, before any `.venv` is made.
+- `opentelemetry-api` is pinned at 1.45.2: 1.46.0, pulled in by `anthropic`, made FastAPI raise TypeError on every
+  request, so a fresh install failed tests.
+- Ask it live prices its fallback model `claude-opus-4-8` (official pricing page), so a run it answers is counted at its
+  cost instead of the per-run cap. The limits in `config/ask.toml` are unchanged.
+
+### Changed
+
+- The viewer's first hero button is "Ask it live"; "Open a recorded run" is the second. An empty `links.ask` hides the
+  first button, so there is no dead link.
+- Ask it live: with Q4 picked, "Run the live update here" makes Synapse CLI 0.1.9 (no key) build plant B's MCP server
+  before and after the quality-holds patch in the run's temporary copy, shows each line it prints, then asks Q4 with the
+  new tool. Switch: `config/ask.toml [live_update] enabled`.
+- Dependabot opens no update pull requests while the entry is judged.
+- The About text in `docs/submission.md` is the shorter first-person text prepared for the form.
 
 ## [v1.0.0] - 2026-12-04
 

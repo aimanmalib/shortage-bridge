@@ -807,6 +807,9 @@ window closes with tag v1.0.1. No feature, plant source, generated server, promp
   words), "Open a recorded run" is the outlined second button and "Read the code" a text link; on phones the two buttons
   stack at full width. An empty `links.ask` hides the first button and the recorded run becomes primary again, so there
   is never a dead link. The README and viewer screenshots are retaken.
+- JR6: the live update a judge can run on the hosted page is recorded separately as D47.
+- Close: the window ends with tag `v1.0.1` and a `[v1.0.1]` section in `CHANGELOG.md`; no commit follows the tag until the
+  results are out.
 - Rollback: `git revert` of the JR commits and `bash deploy/ask/deploy.sh --undur` for the hosted page, `bash deploy/deploy.sh --undur` for the viewer.
 
 ## D47: Judges can run the live update on the hosted page (JR6)
