@@ -113,7 +113,7 @@ deploy() {
   cp "$CTX/deploy/ask/dockerignore" "$CTX/.dockerignore"
   ! find "$CTX" -name '.env' -o -name '*.sqlite' | grep -q . || fail "the staged context holds a .env or a database"
   step "build $NAME:$tag"
-  # The base image is pinned and already on this host: build locally rather than on the remote builder.
+  # Both base images (python:3.12-slim, node:22-bookworm-slim for Synapse) are already on this host: build locally.
   BINA_IMEJ_LOKAL="${BINA_IMEJ_LOKAL:-1}" "$HOME/bin/bina-imej.sh" -t "$NAME:$tag" -f "$CTX/deploy/ask/Dockerfile" "$CTX" 2>&1 | tail -3
   docker image inspect "$NAME:$tag" >/dev/null 2>&1 || fail "image $NAME:$tag missing after build"
 

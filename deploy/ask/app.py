@@ -109,7 +109,8 @@ def create_app(cfg: dict | None = None, manager: RunManager | None = None) -> Fa
             "fields": [name for name in ANSWER_FIELDS if name not in ("evidence", "narrative")],
             "limits": {k: lim[k] for k in ("per_ip_per_hour", "per_day", "question_min_chars", "question_max_chars",
                                             "run_timeout_s", "keep_runs_hours")},
-            "remaining": limits.remaining(visitor(request), manager.busy()), "busy": manager.busy()})
+            "remaining": limits.remaining(visitor(request), manager.busy()), "busy": manager.busy(),
+            "live_update": manager.live_update()})
 
     @app.post("/api/ask/runs")
     async def ask(request: Request):
@@ -117,14 +118,14 @@ def create_app(cfg: dict | None = None, manager: RunManager | None = None) -> Fa
         if body is None:
             return reply({"reason": "question"}, 400)
         ip = visitor(request)
-        outcome = manager.submit(body.get("question_id"), body.get("text"), ip)
+        outcome = manager.submit(body.get("question_id"), body.get("text"), ip, body.get("live_update", False))
         if isinstance(outcome, Refusal):
             status = 400 if outcome.reason == "question" else 429
             extra = {"Retry-After": str(outcome.retry_after_s)} if outcome.retry_after_s else None
             return reply({"reason": outcome.reason, "retry_after_s": outcome.retry_after_s,
                           "remaining": limits.remaining(ip, manager.busy())}, status, extra)
         return reply({"run_id": outcome.id, "ahead": outcome.events[0]["ahead"], "question_id": outcome.question_id,
-                      "question": outcome.text, "remaining": limits.remaining(ip, manager.busy())}, 201)
+                      "question": outcome.text, "live_build": outcome.live_build, "remaining": limits.remaining(ip, manager.busy())}, 201)
 
     @app.get("/api/ask/runs/{run_id}/events")
     async def events(run_id: str, after: int = 0):

@@ -58,3 +58,14 @@ trusted_proxies = [
 ids = ["Q1", "Q2", "Q3", "Q4", "H1", "H2", "H3", "H4"]
 # Put in front of a visitor's own question when they leave the box ticked: the scenario's clock, so "today" means something.
 scenario_prefix = "It is 2026-12-07 14:00 (+08:00) at plant A."
+
+[live_update]
+# true offers "Run the live update here" with a question asked after the live update (Q4): instead of the server Synapse
+# wrote when the update was recorded, Synapse builds plant B's server twice in the run's copy, before and after the patch,
+# while the page shows every line it prints (deploy/ask/live_build.py, docs/02-DECISIONS.md D47). false = the page and the
+# API are as in v1.0.0. The build has no key: auto mode, no --smart-names, and the provider flag only passes the CLI's check.
+enabled = true
+command = "synapse"
+provider = "ollama"
+# Lines of Synapse output sent to the page per build; the rest is still read, not shown.
+lines_max = 80
