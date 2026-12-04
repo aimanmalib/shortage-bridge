@@ -549,6 +549,9 @@
       a.hidden = !url;
       if (url) a.href = url;
     });
+    // Hero: "Ask it live" leads; when that page is taken down (links.ask = "") the recorded run becomes the main button again.
+    var heroAsk = document.querySelector(".hero [data-link=ask]"), heroRuns = document.querySelector('.hero a[href="#runs"]');
+    if (heroAsk && heroRuns) { heroRuns.classList.toggle("btn-primary", heroAsk.hidden); heroRuns.classList.toggle("btn-line", !heroAsk.hidden); }
     document.querySelectorAll("[data-path]").forEach(function (a) { a.href = links.repo + "/" + a.getAttribute("data-path"); });
     $("video-len").textContent = links.video_seconds ? " " + links.video_seconds + " s" : "";
   }

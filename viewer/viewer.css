@@ -99,6 +99,9 @@ main, .foot { max-width: var(--max); margin: 0 auto; padding: 0 clamp(16px, 4vw,
 .btn-primary:hover { background: var(--ink); color: var(--bg); }
 .btn-line { border-color: var(--ink); }
 .btn-line:hover { background: var(--ink); color: var(--bg); }
+.actions { align-items: center; }
+.actions [hidden] { display: none; }
+.actions .text-link { color: var(--ink); text-decoration: underline; padding: 10px calc(var(--u) * 1); }
 
 /* Browser frame around the replay */
 .frame { margin: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); box-shadow: var(--shadow);
@@ -275,7 +278,9 @@ main, .foot { max-width: var(--max); margin: 0 auto; padding: 0 clamp(16px, 4vw,
   .hero .kinetic { order: 0; }
   .hero .frame { order: 1; }
   .hero .lede { order: 2; margin-top: 0; }
-  .hero .actions { order: 3; margin-top: 0; }
+  .hero .actions { order: 3; margin-top: 0; flex-direction: column; align-items: stretch; }
+  .hero .actions .btn { justify-content: center; max-width: 100%; }
+  .hero .actions .text-link { align-self: flex-start; padding-left: 0; }
 }
 @media (max-width: 420px) {
   .topbar { justify-content: flex-start; }

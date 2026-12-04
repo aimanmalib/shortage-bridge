@@ -803,4 +803,8 @@ window closes with tag v1.0.1. No feature, plant source, generated server, promp
 - JR5c: the About section of `docs/submission.md` is replaced by the shorter first-person text prepared for the form.
 - JR3 (later): `opentelemetry-api` is pinned at 1.45.2. Release 1.46.0 (a transitive dependency of `anthropic`) changed
   `get_logger`, and FastAPI 0.165's request telemetry then raises TypeError, so a fresh `pip install` failed 12 tests on CI.
-- Rollback: `git revert` of the JR commits and `bash deploy/ask/deploy.sh --undur` for the hosted page.
+- JR2: the viewer's first hero button is "Ask it live" (primary, to `config/viewer.toml links.ask`, Malay = the top bar's
+  words), "Open a recorded run" is the outlined second button and "Read the code" a text link; on phones the two buttons
+  stack at full width. An empty `links.ask` hides the first button and the recorded run becomes primary again, so there
+  is never a dead link. The README and viewer screenshots are retaken.
+- Rollback: `git revert` of the JR commits and `bash deploy/ask/deploy.sh --undur` for the hosted page, `bash deploy/deploy.sh --undur` for the viewer.

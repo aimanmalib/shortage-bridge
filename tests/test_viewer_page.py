@@ -100,3 +100,32 @@ def test_phone_hero_puts_the_replay_above_the_long_paragraph():
     assert order[".hero .kinetic"] < order[".hero .frame"] < order[".hero .lede"]
     cfg = tomllib.loads((ROOT / "config" / "viewer.toml").read_text(encoding="utf-8"))
     assert 0 < cfg["shots"]["frame_top_max"] <= 1
+
+
+def hero_buttons(html: str) -> list[str]:
+    hero = re.search(r'<section class="hero"[^>]*>(.*?)</section>', html, re.S).group(1)
+    return [a for a in re.findall(r"<a\b([^>]*)>", hero) if re.search(r'class="[^"]*\bbtn\b', a)]
+
+
+def test_hero_leads_with_ask_it_live():
+    """JR2: the first hero button is the primary "Ask it live" to config links.ask, the second the outlined recorded run;
+    Malay uses the top bar's words. An empty links.ask hides the first and viewer.js makes the recorded run primary again."""
+    html = (VIEWER / "index.html").read_text(encoding="utf-8")
+    first, second = hero_buttons(html)[:2]
+    assert "btn-primary" in first and 'data-link="ask"' in first and 'data-i18n="hero.cta_ask"' in first
+    assert 'href="#runs"' in second and "btn-line" in second and "btn-primary" not in second
+    en = json.loads((VIEWER / "locales" / "en.json").read_text(encoding="utf-8"))
+    ms = json.loads((VIEWER / "locales" / "ms.json").read_text(encoding="utf-8"))
+    assert en["hero.cta_ask"] == "Ask it live" and ms["hero.cta_ask"] == ms["bar.ask"]
+    assert en["hero.cta_watch"] == "Open a recorded run"
+    js = (VIEWER / "viewer.js").read_text(encoding="utf-8")
+    assert 'heroRuns.classList.toggle("btn-primary", heroAsk.hidden)' in js
+    assert ".actions [hidden] { display: none; }" in (VIEWER / "viewer.css").read_text(encoding="utf-8")
+
+
+def test_sabotage_old_hero_order_is_caught():
+    html = (VIEWER / "index.html").read_text(encoding="utf-8")
+    old = re.sub(r'\s*<a class="btn btn-primary" data-link="ask"[^>]*></a>', "", html).replace('class="btn btn-line" href="#runs"',
+                                                                                                'class="btn btn-primary" href="#runs"')
+    first = hero_buttons(old)[0]
+    assert not ('data-link="ask"' in first and "btn-primary" in first)
