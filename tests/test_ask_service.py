@@ -37,7 +37,12 @@ async def play_recording(manager: RunManager, run) -> float | None:
     stop.set()
     await follower
     await manager.publish(run, {"type": "verdict", "scored": run.scored, "answered": True, "passed": True})
-    return 0.25
+    return run.spent
+
+
+def recorded_cost(question_id: str) -> float:
+    end = json.loads(RECORDED[question_id].read_text(encoding="utf-8").splitlines()[-1])
+    return float(end["usd"])
 
 
 @pytest.fixture
@@ -123,7 +128,7 @@ def test_asking_a_prepared_question_streams_the_run_and_counts_it(service):
     assert [e["n"] for e in events] == list(range(len(events)))
     new = next(s for e in events if e["type"] == "tools" for s in e["servers"] if s["label"] == "B")["new_tools"]
     assert new == ["get_item_quality_holds"]  # marked against the committed server's tool list
-    assert manager.limits.state["usd_spent"] == pytest.approx(0.25)
+    assert manager.limits.state["usd_spent"] == pytest.approx(recorded_cost("Q4"))  # added response by response
     trace = client.get(f"/api/ask/runs/{made.json()['run_id']}/trace")
     assert trace.status_code == 200 and trace.text.splitlines()[0].startswith('{"ts"')
 
@@ -176,24 +181,114 @@ def test_closed_and_full_are_said_plainly(tmp_path):
         (tmp_path / "STOP").write_text("")
         closed = client.post("/api/ask/runs", json={"question_id": "Q3"}, headers=VIA_CDN)
         assert closed.status_code == 429 and closed.json()["reason"] == "closed"
-        assert client.get("/api/ask/health").json() == {"ok": True, "open": False}
+        health = client.get("/api/ask/health").json()
+        assert health["ok"] is True and health["open"] is False and set(health) == {"ok", "open", "budget", "day", "spent_share", "failing"}
         hold.set()
 
 
-def test_a_run_that_breaks_is_reported_and_charged_the_per_run_cap(tmp_path):
+def broken_service(tmp_path, execute, **limits_override):
     cfg = copy.deepcopy(CFG)
-    cfg["limits"]["long_poll_s"] = 2
+    cfg["limits"].update(long_poll_s=2, **limits_override)
+    limits = Limits(cfg["limits"], tmp_path / "usage.json", tmp_path / "STOP")
+    manager = RunManager(cfg, limits, tmp_path, execute=execute)
+    return cfg, limits, manager
 
+
+def test_a_run_that_breaks_before_any_response_is_reported_and_costs_nothing(tmp_path):
     async def breaks(manager, run):
         raise RuntimeError("model unreachable")
 
-    limits = Limits(cfg["limits"], tmp_path / "usage.json", tmp_path / "STOP")
-    with TestClient(create_app(cfg, RunManager(cfg, limits, tmp_path, execute=breaks))) as client:
-        made = client.post("/api/ask/runs", json={"question_id": "Q1"}, headers=VIA_CDN)
-        events = follow(client, made.json()["run_id"])
-    assert events[-1] == {"type": "failed", "reason": "error", "n": 1}
-    assert "model unreachable" not in json.dumps(events)
-    assert limits.state["usd_spent"] == pytest.approx(cfg["limits"]["usd_per_run"])
+    cfg, limits, manager = broken_service(tmp_path, breaks)
+    with TestClient(create_app(cfg, manager)) as client:
+        first = follow(client, client.post("/api/ask/runs", json={"question_id": "Q1"}, headers=VIA_CDN).json()["run_id"])
+        assert client.get("/api/ask/health").json()["failing"] is False  # one broken run is not a pattern
+        follow(client, client.post("/api/ask/runs", json={"question_id": "Q1"}, headers=VIA_CDN).json()["run_id"])
+        assert client.get("/api/ask/health").json()["failing"] is True
+    assert first[-1] == {"type": "failed", "reason": "error", "n": 1}
+    assert "model unreachable" not in json.dumps(first)
+    assert limits.state["usd_spent"] == 0.0
+
+
+def test_a_run_cut_short_has_already_been_charged_for_its_responses(tmp_path):
+    async def dies_late(manager, run):
+        await play_recording(manager, run)
+        raise RuntimeError("container going down")
+
+    cfg, limits, manager = broken_service(tmp_path, dies_late)
+    with TestClient(create_app(cfg, manager)) as client:
+        follow(client, client.post("/api/ask/runs", json={"question_id": "Q1"}, headers=VIA_CDN).json()["run_id"])
+    assert limits.state["usd_spent"] == pytest.approx(recorded_cost("Q1"))  # not 0 and not the cap
+
+
+def test_the_budget_keeps_room_for_runs_already_admitted(tmp_path):
+    hold = asyncio.Event()
+
+    async def never_ends(manager, run):
+        await hold.wait()
+        return 0.0
+
+    cfg, limits, manager = broken_service(tmp_path, never_ends)
+    limits.spend(cfg["limits"]["usd_total"] - 1.5 * cfg["limits"]["usd_per_run"])  # room for one run, not for two
+    with TestClient(create_app(cfg, manager)) as client:
+        assert client.post("/api/ask/runs", json={"question_id": "Q1"}, headers=VIA_CDN).status_code == 201
+        second = client.post("/api/ask/runs", json={"question_id": "Q2"}, headers=VIA_CDN)
+        assert second.status_code == 429 and second.json()["reason"] == "budget"
+        assert client.get("/api/ask/health").json()["budget"] is False
+        hold.set()
+
+
+def test_one_failed_write_of_the_counter_does_not_stop_later_questions(tmp_path, monkeypatch):
+    cfg, limits, manager = broken_service(tmp_path, play_recording)
+    real, calls = limits.spend, {"n": 0}
+
+    def flaky(usd):
+        calls["n"] += 1
+        if calls["n"] <= 3:
+            raise OSError("No space left on device")
+        real(usd)
+
+    monkeypatch.setattr(limits, "spend", flaky)
+    with TestClient(create_app(cfg, manager)) as client:
+        first = follow(client, client.post("/api/ask/runs", json={"question_id": "Q1"}, headers=VIA_CDN).json()["run_id"])
+        second = follow(client, client.post("/api/ask/runs", json={"question_id": "Q4"}, headers=VIA_CDN).json()["run_id"])
+        assert client.get("/api/ask/health").json()["ok"] is True
+    assert first[-1]["type"] == "verdict" and second[-1]["type"] == "verdict"
+
+
+def test_a_finished_run_is_still_readable_after_a_restart_and_its_trace_hides_local_detail(tmp_path):
+    cfg, limits, manager = broken_service(tmp_path, play_recording)
+    with TestClient(create_app(cfg, manager)) as client:
+        run_id = client.post("/api/ask/runs", json={"question_id": "Q4"}, headers=VIA_CDN).json()["run_id"]
+        before = follow(client, run_id)
+    again = RunManager(cfg, Limits(cfg["limits"], tmp_path / "usage.json", tmp_path / "STOP"), tmp_path, execute=play_recording)
+    with TestClient(create_app(cfg, again)) as client:
+        body = client.get(f"/api/ask/runs/{run_id}/events?after=0").json()
+        assert body["done"] is True and body["events"] == before
+        trace = client.get(f"/api/ask/runs/{run_id}/trace").text
+        assert "/tmp/" not in trace and '"server": "systems/plant-b-inventory/synapse_auto_server.py"' in trace
+        for odd in ("..", "../usage", "a" * 40, "x.y"):
+            assert client.get(f"/api/ask/runs/{odd}/events").status_code == 404
+    # A run the service was stopped in the middle of: no end marker, so it is shown as failed, not as still running.
+    (tmp_path / "runs" / run_id / "done").unlink()
+    cut = RunManager(cfg, limits, tmp_path, execute=play_recording).get(run_id)
+    assert cut.done and cut.events[-1]["type"] == "failed"
+
+
+def test_only_small_json_from_this_site_is_accepted(service):
+    client, _ = service
+    ok = {"question_id": "Q1"}
+    assert client.post("/api/ask/runs", content=json.dumps(ok), headers={**VIA_CDN, "content-type": "text/plain"}).status_code == 400
+    assert client.post("/api/ask/runs", json=ok, headers={**VIA_CDN, "origin": "https://evil.example"}).status_code == 400
+    assert client.post("/api/ask/runs", json={"text": "x" * 5000}, headers=VIA_CDN).status_code == 400
+    same = client.post("/api/ask/runs", json=ok, headers={**VIA_CDN, "origin": "http://testserver"})
+    assert same.status_code == 201
+    follow(client, same.json()["run_id"])
+
+
+def test_an_error_reaches_the_page_as_its_kind_only():
+    shown = public_event({"event": "end", "ok": False, "error": "AuthenticationError: invalid x-api-key (request_id req_123)"}, 0, 100)
+    assert shown["error"] == "AuthenticationError"
+    assert public_event({"event": "end", "ok": True, "error": None}, 0, 100)["error"] is None
 
 
 def test_a_run_whose_responses_pass_the_per_run_cap_is_stopped(tmp_path):

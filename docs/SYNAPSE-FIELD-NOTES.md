@@ -122,6 +122,30 @@ python3 -c 'import hashlib, json, os; print(json.load(open(".synapse/surface_cac
 `demo/live_update.sh` runs this check (`scripts/live_updates.py cache-here`) and builds once before the patch when it
 fails, so step 3 always starts from a scan of the folder it runs in ([D23](02-DECISIONS.md)).
 
+## 9. A path argument is written into the URL as it is
+
+A generated tool builds its URL with an f-string, for example `/parts/{part_no}`, and does not encode the argument. The
+HTTP library then resolves `..`, so a value such as `../admin/audit-log` asks for `/admin/audit-log`: a route that was
+never passed to `--endpoints` and is not a tool. Only the HTTP method of the tool is available this way, so through
+these servers that means other GET routes. Found on 4 Dec 2026 while reviewing the hosted Ask it live page.
+
+Reproduce (no key; the first line needs no app at all):
+
+```bash
+.venv/bin/python -c 'import requests; print(requests.Request("GET", "http://127.0.0.1:8710/parts/../admin/audit-log").prepare().url)'
+bash scripts/seed.sh && .venv/bin/python scripts/apps.py start plant_a_erp
+ENDPOINT_BASE_URL=http://127.0.0.1:8710 .venv/bin/python -c 'import sys; sys.path.insert(0, "systems/plant-a-erp"); import synapse_auto_server as s; print(s.get_part_with_stock("../admin/audit-log"))'
+.venv/bin/python scripts/apps.py stop
+```
+
+Result: the first line prints `http://127.0.0.1:8710/admin/audit-log`, and the tool function returns plant A's audit
+log instead of a part.
+
+What this project does: the generated files are not edited. The agent's MCP client reads which arguments each tool
+puts into its URL and refuses a value there that is not a plain identifier, before the server is called
+(`agent/mcp_client.py`, `tests/test_path_arguments.py`, [D43](02-DECISIONS.md)). None of the 2670 tool calls in the
+recorded runs is affected. A generator that percent-encoded path arguments would make the check unnecessary. Not filed.
+
 ## Draft report for note 1 (not filed)
 
 This is a draft. Nobody has posted it to the Synapse repository; the author decides whether to file it.

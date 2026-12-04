@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 from contextlib import AsyncExitStack
@@ -23,6 +24,41 @@ SEP = "__"
 
 
 LOG_DIR = ROOT / "state" / "logs"
+
+# A generated server puts a path argument into its URL as it is (`/parts/{part_no}`), and the HTTP library then resolves
+# `..`: `part_no="../admin/audit-log"` answered with plant A's admin log, a route that is not a tool (measured,
+# docs/02-DECISIONS.md D43). Path arguments are identifiers, so the client refuses anything else before the server sees it.
+_TOOL_HEAD = re.compile(r'@mcp\.tool\(name="([^"]+)"')
+_URL_LINE = re.compile(r'url = f"\{os\.environ\["ENDPOINT_BASE_URL"\]\}([^"]*)"')
+_PLACEHOLDER = re.compile(r"\{(\w+)\}")
+_PLAIN = re.compile(r"[A-Za-z0-9._~-]+")
+REFUSED = "refused: a value that goes into the URL path must be a plain identifier (letters, digits, . _ ~ -)"
+
+
+def path_arguments(server_text: str) -> dict[str, set[str]]:
+    """Tool name -> the argument names a generated server writes into the URL path."""
+    found: dict[str, set[str]] = {}
+    current = None
+    for line in server_text.splitlines():
+        if match := _TOOL_HEAD.search(line):
+            current = match.group(1)
+        elif current and (match := _URL_LINE.search(line)):
+            found[current] = set(_PLACEHOLDER.findall(match.group(1)))
+            current = None
+    return found
+
+
+def unsafe_path_values(args: dict, names: set[str]) -> list[str]:
+    """Names of path arguments whose value is not a plain identifier. A missing argument is left to the server."""
+    bad = []
+    for name in sorted(names):
+        value = args.get(name)
+        if value is None:
+            continue
+        plain = isinstance(value, (str, int)) and not isinstance(value, bool) and _PLAIN.fullmatch(str(value))
+        if not plain or set(str(value)) <= {"."}:
+            bad.append(name)
+    return bad
 
 
 def server_params(system: dict) -> StdioServerParameters:
@@ -62,6 +98,7 @@ class Toolbox:
     sessions: dict[str, ClientSession] = field(default_factory=dict)
     tools: list[dict] = field(default_factory=list)
     listing: list[dict] = field(default_factory=list)
+    path_args: dict[str, set[str]] = field(default_factory=dict)  # prefixed tool name -> arguments that go into the URL
 
     def owner(self, name: str) -> tuple[str, str]:
         label, sep, tool = name.partition(SEP)
@@ -75,6 +112,9 @@ class Toolbox:
             label, tool = self.owner(name)
         except KeyError:
             return ToolCall(call_id, name, "?", args, f"unknown tool {name}", True, 0)
+        bad = unsafe_path_values(args, self.path_args.get(name, set()))
+        if bad:
+            return ToolCall(call_id, name, label, args, f"argument {', '.join(bad)} {REFUSED}", True, 0)
         try:
             result = await self.sessions[label].call_tool(tool, args)
             text, is_error = result_text(result), bool(result.isError)
@@ -108,6 +148,9 @@ async def open_toolbox(stack: AsyncExitStack, keys: list[str] | None = None, kno
         listed = (await session.list_tools()).tools
         box.sessions[system["label"]] = session
         box.tools.extend(to_api_tool(system["label"], t) for t in listed)
+        server_text = (ROOT / system["dir"] / SERVER_FILE).read_text(encoding="utf-8")
+        for tool, names in path_arguments(server_text).items():
+            box.path_args[f"{system['label']}{SEP}{tool}"] = names
         box.listing.append({"system": key, "label": system["label"], "server": f"{system['dir']}/{SERVER_FILE}",
                             "server_sha256": server_sha256(system), "tools": sorted(t.name for t in listed)})
     return box

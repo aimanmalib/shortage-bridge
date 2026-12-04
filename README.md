@@ -124,7 +124,7 @@ cp .env.example .env            # put your ANTHROPIC_API_KEY in .env
 demo/run.sh --no-build          # venv, seed both plants, start both apps, ask Q1, score it against the oracle
 ```
 
-No key yet? `demo/run.sh --replay` needs Python 3.12 only: it replays the tool calls of a recorded run against fresh
+No key yet? `demo/run.sh --replay` needs Python 3.12 only (the Q4 and live-update replays also use git): it replays the tool calls of a recorded run against fresh
 databases and the generated servers (`demo/run.sh --replay Q2` or `demo/run.sh --replay runs/<folder>/ask-Q2-<stamp>.jsonl`
 picks another run). `demo/live_update.sh --replay` replays the live update the same way; see
 [Replay the live update without a key](#replay-the-live-update-without-a-key).
@@ -264,8 +264,8 @@ python3 -m http.server --directory viewer 8719   # then open http://127.0.0.1:87
 - Each question gets its own temporary copy of both plants: fresh databases from the seeds, both apps, both Synapse-generated MCP servers. The copy is deleted when the run ends, so a draft transfer request never outlives its run.
 - The run is [`agent/loop.py`](agent/loop.py), the loop the command line and the evaluation use. A prepared question is then scored by the same SQL oracle. A question of your own has no oracle; the page says so and reports only whether each value traces to the tool result it cites.
 - Q4 is asked after the live update: its copy gets the quality-holds patch and the server Synapse wrote for it, so plant B has 5 tools and the page marks the new one.
-- The limits are in [`config/ask.toml`](config/ask.toml): 5 questions an hour for one visitor, 60 a day for everyone, and USD 15 of model spend in total, counted from the cost each run reports. A single run is stopped at USD 1. When a limit is reached the page says which one and points to the recorded runs. One question runs at a time.
-- A visitor is counted by a salted hash of their address; the address is not stored. A question and its trace stay on the server for 72 hours.
+- The limits are in [`config/ask.toml`](config/ask.toml): 5 questions an hour for one visitor, 60 a day for everyone, and USD 15 of model spend in total, counted from the cost of each model response as it arrives. A single run is stopped at USD 1, and a question is accepted only while USD 1 is unspent for it and for each question already waiting. When a limit is reached the page says which one and points to the recorded runs. One question runs at a time.
+- A visitor is counted by a salted hash of their address; the address is not stored. A question and its trace stay on the server for 72 hours, so a finished run survives a reload of the page, and are then deleted.
 - The service is [`deploy/ask/`](deploy/ask): a small API in its own container, capped at one CPU. The key is given to the container when it starts and is not in the image. `bash deploy/ask/deploy.sh --buang` takes it down and leaves the viewer as it was.
 
 ![Ask it live after a real Q4 run: plant A's tool calls in the left lane, plant B's in the right lane with its new fifth tool marked, the agent's turns between them, and the answer card showing Oracle PASS with each value linked to its tool call](docs/screens/ask-desktop-done.png)
@@ -336,6 +336,9 @@ From [`eval/results.md`](eval/results.md) (model `claude-opus-5-5`, N = 10 runs 
   plant A's ERP; the release endpoint is not a tool.
 - Stock adjustments, deletes and admin endpoints are listed under `not_exposed` in `config/endpoints.toml` and never
   reach Synapse. Tests fail if one of them appears in the exposed list or in a generated server.
+- A tool argument that goes into a URL path must be a plain identifier. The generated servers write it into the URL as
+  it is, so `../admin/audit-log` as a part number used to reach a route that is not a tool. `agent/mcp_client.py` now
+  refuses such a value before the server sees it ([field note 9](docs/SYNAPSE-FIELD-NOTES.md#9-a-path-argument-is-written-into-the-url-as-it-is), [D43](docs/02-DECISIONS.md)).
 - The all-endpoints comparison runs in a temporary copy of both databases that is deleted afterwards.
 - The hosted Ask it live service runs every question in its own temporary copy too, and stops at the limits in
   `config/ask.toml`.
@@ -356,7 +359,7 @@ More in [`SECURITY.md`](SECURITY.md).
 - A demo run is one sample. The model can still make a mistake, which is why the pass rate is measured over many runs
   and reported per question, failures included.
 - The hosted [Ask it live](#ask-it-live) page answers a few questions per visitor on the author's key. Anything beyond
-  that, and every run on your own machine, needs your own Anthropic API key.
+  that, and asking a new question on your own machine, needs your own Anthropic API key. The replays need none.
 - The plant apps have no authentication and listen on `127.0.0.1` only.
 
 ## Use of AI tools

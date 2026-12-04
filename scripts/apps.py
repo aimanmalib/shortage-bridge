@@ -68,6 +68,16 @@ def wait_for(host: str, port: int, up: bool, timeout: float) -> bool:
     return listening(host, port) == up
 
 
+SECRET_ENDINGS = ("_API_KEY", "_TOKEN", "_SECRET", "_PASSWORD")
+
+
+def app_environment(extra: dict[str, str] | None = None) -> dict[str, str]:
+    """What a plant app is started with: this process's environment without anything named like a credential (the apps
+    never call a model, so they get no key), plus `extra`."""
+    kept = {k: v for k, v in os.environ.items() if not k.upper().endswith(SECRET_ENDINGS)}
+    return {**kept, **(extra or {})}
+
+
 def start(keys: list[str] | None = None, root: Path = ROOT, env: dict[str, str] | None = None) -> dict[str, int]:
     """Start the apps; returns {key: pid}. Raises RuntimeError (after stopping what it started) on any failure."""
     known, cfg = systems(), settings()
@@ -83,7 +93,7 @@ def start(keys: list[str] | None = None, root: Path = ROOT, env: dict[str, str] 
             log = (LOG_DIR / f"{system['label']}.log").open("ab")
             proc = subprocess.Popen(
                 [sys.executable, "-m", "uvicorn", "app:app", "--host", host, "--port", str(port)],
-                cwd=Path(root) / system["dir"], env={**os.environ, **(env or {})}, stdout=log, stderr=subprocess.STDOUT,
+                cwd=Path(root) / system["dir"], env=app_environment(env), stdout=log, stderr=subprocess.STDOUT,
                 stdin=subprocess.DEVNULL, start_new_session=True)
             log.close()
             started[key] = proc.pid

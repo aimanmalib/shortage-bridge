@@ -12,11 +12,13 @@ ASK_STATIC=viewer .venv/bin/python -m uvicorn deploy.ask.app:create_app --factor
 """
 from __future__ import annotations
 
+import json
 import os
 import sys
 import tomllib
 from contextlib import asynccontextmanager
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
@@ -28,7 +30,7 @@ if str(ROOT) not in sys.path:
 from agent.config import agent_settings, load_api_key  # noqa: E402
 from agent.schema import FIELDS as ANSWER_FIELDS  # noqa: E402
 from deploy.ask.limits import Limits, Refusal, client_ip  # noqa: E402
-from deploy.ask.runs import Run, RunManager  # noqa: E402
+from deploy.ask.runs import Run, RunManager, public_trace  # noqa: E402
 
 BODY_MAX = 4096
 HEADERS = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
@@ -67,11 +69,36 @@ def create_app(cfg: dict | None = None, manager: RunManager | None = None) -> Fa
         return client_ip(request.headers, peer, cfg["client_ip"])
 
     def find(run_id: str) -> Run | None:
-        return manager.runs.get(run_id)
+        return manager.get(run_id)
+
+    async def small_json(request: Request) -> dict | None:
+        """The request body as a JSON object, or None. The size is refused from the header before anything is read, and
+        reading stops at the limit. Only application/json from this site's own pages: a form or a cross-site script
+        cannot make a visitor's browser ask a question."""
+        declared = request.headers.get("content-length", "")
+        kind = request.headers.get("content-type", "").split(";")[0].strip().lower()
+        origin = request.headers.get("origin")
+        if not declared.isdigit() or int(declared) > BODY_MAX or kind != "application/json":
+            return None
+        if origin and urlsplit(origin).netloc != request.headers.get("host", ""):
+            return None
+        raw = b""
+        async for chunk in request.stream():
+            raw += chunk
+            if len(raw) > BODY_MAX:
+                return None
+        try:
+            body = json.loads(raw)
+        except ValueError:
+            return None
+        return body if isinstance(body, dict) else None
 
     @app.get("/api/ask/health")
     async def health():
-        return reply({"ok": True, "open": limits.open()})
+        """For the container's health check and the scheduled check: is the worker alive, may a visitor ask, how much
+        of the budget is gone, and did the last runs end on an error. No visitor data."""
+        return reply({"ok": manager.alive(), "open": limits.open(), "budget": limits.budget_for(manager.busy()),
+                      "day": limits.day_left(), "spent_share": limits.spent_share(), "failing": manager.broken_streak >= 2})
 
     @app.get("/api/ask/config")
     async def config(request: Request):
@@ -82,18 +109,12 @@ def create_app(cfg: dict | None = None, manager: RunManager | None = None) -> Fa
             "fields": [name for name in ANSWER_FIELDS if name not in ("evidence", "narrative")],
             "limits": {k: lim[k] for k in ("per_ip_per_hour", "per_day", "question_min_chars", "question_max_chars",
                                             "run_timeout_s", "keep_runs_hours")},
-            "remaining": limits.remaining(visitor(request)), "busy": manager.busy()})
+            "remaining": limits.remaining(visitor(request), manager.busy()), "busy": manager.busy()})
 
     @app.post("/api/ask/runs")
     async def ask(request: Request):
-        raw = await request.body()
-        if len(raw) > BODY_MAX:
-            return reply({"reason": "question"}, 400)
-        try:
-            body = await request.json()
-        except ValueError:
-            body = None
-        if not isinstance(body, dict):
+        body = await small_json(request)
+        if body is None:
             return reply({"reason": "question"}, 400)
         ip = visitor(request)
         outcome = manager.submit(body.get("question_id"), body.get("text"), ip)
@@ -101,9 +122,9 @@ def create_app(cfg: dict | None = None, manager: RunManager | None = None) -> Fa
             status = 400 if outcome.reason == "question" else 429
             extra = {"Retry-After": str(outcome.retry_after_s)} if outcome.retry_after_s else None
             return reply({"reason": outcome.reason, "retry_after_s": outcome.retry_after_s,
-                          "remaining": limits.remaining(ip)}, status, extra)
+                          "remaining": limits.remaining(ip, manager.busy())}, status, extra)
         return reply({"run_id": outcome.id, "ahead": outcome.events[0]["ahead"], "question_id": outcome.question_id,
-                      "question": outcome.text, "remaining": limits.remaining(ip)}, 201)
+                      "question": outcome.text, "remaining": limits.remaining(ip, manager.busy())}, 201)
 
     @app.get("/api/ask/runs/{run_id}/events")
     async def events(run_id: str, after: int = 0):
@@ -119,7 +140,7 @@ def create_app(cfg: dict | None = None, manager: RunManager | None = None) -> Fa
         path = manager.trace_file(run) if run else None
         if path is None:
             return reply({"reason": "unknown_run"}, 404)
-        return Response(path.read_bytes(), media_type="application/x-ndjson",
+        return Response(public_trace(path), media_type="application/x-ndjson",
                         headers={**HEADERS, "Content-Disposition": f'attachment; filename="{path.name}"'})
 
     static = os.environ.get("ASK_STATIC")

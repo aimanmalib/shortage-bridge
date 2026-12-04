@@ -76,7 +76,10 @@ container (`deploy/ask/`, routed at `/api/ask/`).
    databases, applies the live update when the question follows it, starts both apps, and calls
    `agent.loop.run_question`, the same function the command line and the evaluation call.
 3. The agent writes its trace as usual. The service reads that file as it grows and turns each line into an event; the
-   page asks for the events after the last one it has. The model's reasoning blocks and local paths are left out.
+   page asks for the events after the last one it has. Events leave out the model's reasoning blocks, local paths and
+   the text of an error. Each priced response is added to the spending counter as it is read.
 4. When the run ends the oracle scores a prepared question against the copy's databases. The copy is deleted.
 
-The service holds no plant data between runs. Its state is one counter file and the traces of recent runs.
+The service holds no plant data between runs. Its state is one counter file and, for each recent run, its events and
+its trace, so a finished run can still be read after a reload or a restart until it is pruned. The downloadable trace
+is the agent's own file with an error shortened to its kind and server paths shortened to the repository path.

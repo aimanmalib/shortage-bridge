@@ -34,3 +34,11 @@ There is no tagged release yet.
   one of eight prepared questions or their own. Each question runs on fresh copies of both databases; tool calls appear
   as they happen, and the oracle scores the prepared questions. Limits per visitor, per day and in total spend are
   values in the config file.
+
+### Fixed
+
+- A tool argument that goes into a URL path must be a plain identifier: `../admin/...` as a part number or item code
+  reached routes that are not tools, because the generated servers do not encode path arguments. The MCP client now
+  refuses such a value before the server is called.
+- Ask it live: spending is counted response by response and leaves room for questions already accepted; oversized or
+  cross-site requests are refused; the worker survives a failed run; finished runs stay readable after a restart.

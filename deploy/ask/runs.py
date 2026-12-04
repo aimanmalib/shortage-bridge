@@ -6,12 +6,18 @@ plant apps, both Synapse-generated MCP servers, then the same agent loop the CLI
 (eval.replay.prepare_update). The copy is deleted when the run ends, so a draft transfer request never outlives it.
 
 The page follows a run by asking for the events after the last one it has (RunManager.wait_events). Events are built
-from the agent's own trace file as it grows; the model's reasoning blocks and local folder names are left out.
+from the agent's own trace file as it grows; the model's reasoning blocks, local folder names and raw error text are
+left out. Every event is also written to the run's folder, so a finished run stays readable after a restart until it
+is pruned (config/ask.toml keep_runs_hours).
+
+Money: each priced response is added to the usage counter as it is read, so a run that is cut short (a stop, a crash, a
+restart) has still been charged for what it used.
 """
 from __future__ import annotations
 
 import asyncio
 import json
+import re
 import secrets
 import shutil
 import sys
@@ -35,6 +41,9 @@ from eval.score import load_trace, provenance, score  # noqa: E402
 
 ADHOC = "adhoc"
 FOLLOW_S = 0.15
+PRUNE_EVERY_S = 600
+RUN_ID = re.compile(r"[A-Za-z0-9_-]{8,32}")
+EVENTS_FILE, META_FILE, DONE_FILE = "events.jsonl", "meta.json", "done"
 
 
 @dataclass
@@ -47,7 +56,10 @@ class Run:
     events: list[dict] = field(default_factory=list)
     done: bool = False
     changed: asyncio.Condition = field(default_factory=asyncio.Condition)
-    spent: float = 0.0                 # model cost of this run so far, from its responses
+    spent: float = 0.0                 # model cost of this run so far, from its priced responses
+    charged: float = 0.0               # how much of it has reached the usage counter
+    unpriced: bool = False             # a response came from a model with no price: the run is charged the cap
+    broken: bool = False               # it ended on an error (not a stop for time or cost)
     task: asyncio.Task | None = None   # the agent loop, so a run that passes the per-run cap can be stopped
     stopped: str | None = None         # why the service stopped it, when it did
 
@@ -114,10 +126,31 @@ def public_event(event: dict, calls_so_far: int, output_max: int) -> dict | None
     if kind == "final_answer":
         return {"type": "answer", "answer": event.get("answer"), "problems": event.get("problems") or []}
     if kind == "end":
-        return {"type": "end", "ok": bool(event.get("ok")), "error": event.get("error"), "usd": event.get("usd"),
+        return {"type": "end", "ok": bool(event.get("ok")), "error": short_error(event.get("error")), "usd": event.get("usd"),
                 "wall_s": event.get("wall_s"), "tool_calls": event.get("tool_calls"), "usage": event.get("usage"),
                 "models": event.get("models")}
     return None
+
+
+def short_error(error: object) -> str | None:
+    """An error as the page may see it: its kind, without the message (which can carry request ids or account notes)."""
+    return str(error).split(":", 1)[0][:80] if error else None
+
+
+def public_trace(path: Path) -> bytes:
+    """The agent's trace for download: every line as written, except that an error keeps only its kind and a server's
+    path keeps only the part inside the repository."""
+    lines = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        event = json.loads(line)
+        if event.get("event") == "end":
+            event["error"] = short_error(event.get("error"))
+        if event.get("event") == "tools_list":
+            for server in event.get("servers", []):
+                text = str(server.get("server", ""))
+                server["server"] = text[text.find("systems/"):] if "systems/" in text else Path(text).name
+        lines.append(json.dumps(event))
+    return ("\n".join(lines) + "\n").encode("utf-8")
 
 
 def verdict(question: dict | None, trace_file: Path, plant_a_db: Path, plant_b_db: Path) -> dict:
@@ -160,6 +193,9 @@ async def run_for_real(manager: "RunManager", run: Run) -> float | None:
                 seed.build(Path(known[key]["dir"]) / "seed.sql", path)
 
         fresh_databases()
+        busy = [k for k, v in systems().items() if apps.listening(v["host"], v["port"])]
+        if busy:  # before anything is started: this run must never stop a plant app it did not start
+            raise RuntimeError(f"plant port(s) already in use: {', '.join(busy)}")
         await manager.publish(run, {"type": "preparing", "update": update[0] if update else None})
 
         async def opener(stack, keys):
@@ -169,22 +205,24 @@ async def run_for_real(manager: "RunManager", run: Run) -> float | None:
         stop_following = asyncio.Event()
         follower = asyncio.create_task(manager.follow(run, stop_following))
         try:
-            await asyncio.to_thread(apps.start, None, ws, app_env(dbs))
-            run.task = asyncio.create_task(run_question(
-                run.question_id, run.text, manager.client(), agent_settings(), trace_dir=run.folder, opener=opener,
-                label="ask-live"))
-            usd = (await asyncio.wait_for(run.task, timeout=float(manager.limits.cfg["run_timeout_s"]))).usd
-        except asyncio.TimeoutError:
-            run.stopped = "timeout"
-        except asyncio.CancelledError:
-            if run.stopped is None:  # the service itself is shutting down
-                raise
+            try:
+                await asyncio.to_thread(apps.start, None, ws, app_env(dbs))
+                run.task = asyncio.create_task(run_question(
+                    run.question_id, run.text, manager.client(), agent_settings(), trace_dir=run.folder, opener=opener,
+                    label="ask-live"))
+                usd = (await asyncio.wait_for(run.task, timeout=float(manager.limits.cfg["run_timeout_s"]))).usd
+            except asyncio.TimeoutError:
+                run.stopped = "timeout"
+            except asyncio.CancelledError:
+                if run.stopped is None:  # the service itself is shutting down
+                    raise
+            finally:
+                stop_following.set()
+                await follower
         finally:
-            stop_following.set()
-            await follower
             await asyncio.to_thread(apps.stop)
         if run.stopped is not None:
-            usd = run.spent  # what its responses cost before it was stopped
+            usd = None if run.unpriced else run.spent  # what its responses cost before it was stopped
             await manager.publish(run, {"type": "failed", "reason": run.stopped})
         trace_file = next(iter(sorted(run.folder.glob("ask-*.jsonl"))), None)
         if trace_file is not None:
@@ -203,6 +241,7 @@ class RunManager:
         self.runs: dict[str, Run] = {}
         self.waiting: deque[Run] = deque()
         self.current: Run | None = None
+        self.broken_streak = 0  # runs in a row that ended on an error: the scheduled check reports two or more
         self._wake = asyncio.Event()
         self._worker: asyncio.Task | None = None
         self._client = None
@@ -222,6 +261,9 @@ class RunManager:
     def busy(self) -> int:
         return len(self.waiting) + (self.current is not None)
 
+    def alive(self) -> bool:
+        return self._worker is not None and not self._worker.done()
+
     def submit(self, question_id: object, text: object, ip: str) -> Run | Refusal:
         """Accept a question (it is counted against the limits now) or say why not."""
         if isinstance(question_id, str) and question_id in self.catalog:
@@ -230,20 +272,40 @@ class RunManager:
             qid, asked = ADHOC, clean_text(text, self.limits.cfg)
             if asked is None:
                 return Refusal("question")
-        refusal = self.limits.check(ip)
+        refusal = self.limits.check(ip, admitted=self.busy())
         if refusal is not None:
             return refusal
         if len(self.waiting) >= int(self.limits.cfg["queue_max"]):
             return Refusal("busy", 60)
-        self.prune()
         run_id = secrets.token_urlsafe(9)
         run = Run(run_id, qid, asked, self.runs_dir / run_id, self.now())
         run.folder.mkdir(parents=True, exist_ok=True)
+        (run.folder / META_FILE).write_text(json.dumps({"question_id": qid, "text": asked, "created": run.created}) + "\n",
+                                            encoding="utf-8")
         self.limits.admit(ip)
         self.runs[run.id] = run
-        run.events.append({"type": "queued", "ahead": self.busy(), "n": 0})
+        self._record(run, {"type": "queued", "ahead": self.busy()})
         self.waiting.append(run)
         self._wake.set()
+        return run
+
+    def get(self, run_id: str) -> Run | None:
+        """A run by its id: one this process holds, or a finished one read back from its folder (after a restart)."""
+        if run_id in self.runs:
+            return self.runs[run_id]
+        folder = self.runs_dir / run_id
+        if not RUN_ID.fullmatch(run_id) or not (folder / EVENTS_FILE).is_file():
+            return None
+        try:
+            meta = json.loads((folder / META_FILE).read_text(encoding="utf-8"))
+            events = [json.loads(line) for line in (folder / EVENTS_FILE).read_text(encoding="utf-8").splitlines() if line]
+        except (OSError, ValueError):
+            return None
+        run = Run(run_id, meta.get("question_id", ADHOC), meta.get("text", ""), folder, float(meta.get("created", 0)),
+                  events=events, done=True)
+        if not (folder / DONE_FILE).exists():  # the service stopped while it ran: say so instead of leaving it open
+            run.events.append({"type": "failed", "reason": "error", "n": len(run.events)})
+        self.runs[run_id] = run
         return run
 
     async def wait_events(self, run: Run, after: int, wait_s: float) -> tuple[list[dict], bool]:
@@ -260,15 +322,36 @@ class RunManager:
         return next(iter(sorted(run.folder.glob("ask-*.jsonl"))), None)
 
     # ---- the worker's side -----------------------------------------------------------------------------------------
+    def _record(self, run: Run, event: dict) -> None:
+        numbered = {**event, "n": len(run.events)}
+        run.events.append(numbered)
+        if event.get("type") == "failed" and event.get("reason") == "error" or event.get("type") == "end" and event.get("error"):
+            run.broken = True
+        try:
+            with (run.folder / EVENTS_FILE).open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(numbered) + "\n")
+        except OSError as exc:  # the page still gets the event from memory
+            print(f"ask run {run.id}: event not written: {exc}", file=sys.stderr, flush=True)
+
     async def publish(self, run: Run, event: dict) -> None:
         async with run.changed:
-            run.events.append({**event, "n": len(run.events)})
+            self._record(run, event)
             run.changed.notify_all()
+
+    def charge(self, run: Run, usd: float) -> None:
+        """Add part of a run's cost to the usage counter now. A counter that cannot be written must not stop the run."""
+        if usd <= 0:
+            return
+        run.charged += usd
+        try:
+            self.limits.spend(usd)
+        except OSError as exc:
+            print(f"ask run {run.id}: usage counter not written: {exc}", file=sys.stderr, flush=True)
 
     async def follow(self, run: Run, stop: asyncio.Event) -> None:
         """Publish the agent's trace lines as they are written, until `stop` is set and the file is read to its end."""
         offset, calls = 0, 0
-        output_max = int(self.limits.cfg["output_max_chars"])
+        output_max, cap = int(self.limits.cfg["output_max_chars"]), float(self.limits.cfg["usd_per_run"])
         while True:
             last = stop.is_set()
             trace = self.trace_file(run)
@@ -284,8 +367,12 @@ class RunManager:
                         continue
                     calls += event["type"] == "call"
                     if event["type"] == "turn":
-                        run.spent += float(event.get("usd") or 0.0)
-                        if run.spent >= float(self.limits.cfg["usd_per_run"]) and run.task and not run.task.done():
+                        if event.get("usd") is None:
+                            run.unpriced = True
+                        else:
+                            run.spent += float(event["usd"])
+                            self.charge(run, float(event["usd"]))
+                        if run.spent >= cap and run.task and not run.task.done():
                             run.stopped = "cost"
                             run.task.cancel()
                     if event["type"] == "tools":
@@ -312,27 +399,42 @@ class RunManager:
         while True:
             if not self.waiting:
                 self._wake.clear()
-                await self._wake.wait()
+                try:
+                    await asyncio.wait_for(self._wake.wait(), timeout=PRUNE_EVERY_S)
+                except asyncio.TimeoutError:
+                    self.prune()
                 continue
             run = self.current = self.waiting.popleft()
-            for ahead, other in enumerate(self.waiting, 1):
-                await self.publish(other, {"type": "queued", "ahead": ahead})
-            usd: float | None = 0.0
             try:
-                usd = await self.execute(self, run)
-            except Exception as exc:  # the page gets a plain reason; the detail goes to the service log
-                print(f"ask run {run.id} failed: {type(exc).__name__}: {exc}", file=sys.stderr, flush=True)
-                usd = run.spent or None  # what its responses cost so far; nothing known = charged as the per-run cap
-                await self.publish(run, {"type": "failed", "reason": "error"})
+                await self._run(run)
+            except Exception as exc:  # nothing one run does may end the worker: later questions still have to run
+                print(f"ask run {run.id}: {type(exc).__name__}: {exc}", file=sys.stderr, flush=True)
             finally:
-                self.limits.spend(usd)
                 self.current = None
+                self.broken_streak = self.broken_streak + 1 if run.broken else 0
+                try:
+                    (run.folder / DONE_FILE).touch()
+                except OSError:
+                    pass
                 async with run.changed:
                     run.done = True
                     run.changed.notify_all()
 
+    async def _run(self, run: Run) -> None:
+        for ahead, other in enumerate(list(self.waiting), 1):
+            await self.publish(other, {"type": "queued", "ahead": ahead})
+        try:
+            usd = await self.execute(self, run)
+        except Exception as exc:  # the page gets a plain reason; the detail goes to the service log
+            print(f"ask run {run.id} failed: {type(exc).__name__}: {exc}", file=sys.stderr, flush=True)
+            usd = None if run.unpriced else run.spent  # a run that broke before any response has cost nothing
+            await self.publish(run, {"type": "failed", "reason": "error"})
+        # Whatever the responses read so far did not cover: the rest of a known total, or the cap when no price is known.
+        total = float(self.limits.cfg["usd_per_run"]) if usd is None else float(usd)
+        self.charge(run, total - run.charged)
+
     def prune(self) -> None:
-        """Forget finished runs older than keep_runs_hours and delete their files."""
+        """Forget finished runs older than keep_runs_hours and delete their files (questions and traces with them)."""
         cutoff = self.now() - float(self.limits.cfg["keep_runs_hours"]) * 3600
         for run_id in [k for k, r in self.runs.items() if r.done and r.created < cutoff]:
             del self.runs[run_id]

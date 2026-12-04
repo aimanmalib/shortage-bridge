@@ -32,6 +32,8 @@
 .ask-row { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 1.5) calc(var(--u) * 3); }
 .ask-btn { font: inherit; font-weight: 750; cursor: pointer; min-height: 52px; padding: 0 calc(var(--u) * 4); }
 .ask-btn[disabled] { background: var(--ink); color: var(--bg); cursor: progress; }
+.ask-btn.shut { background: var(--line); color: var(--muted); cursor: not-allowed; }
+.qtab[disabled] { cursor: progress; opacity: 0.6; }
 .left { font-size: var(--small); color: var(--muted); max-width: 52ch; }
 .refusal { border-left: 3px solid var(--accent); background: var(--soft); border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   padding: calc(var(--u) * 1.5) calc(var(--u) * 2); max-width: 76ch; }

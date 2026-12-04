@@ -78,8 +78,8 @@ ms = "Mula-mula Flask. Synapse 0.1.9 membiarkan <code> sebagai teks dalam URL, j
 
 [[faq]]
 q = "Can the agent release a transfer or change stock?"
-say = "No. The release, delete, stock adjustment and admin endpoints are listed as not exposed and never reach Synapse, so they are not tools at all. The agent can only read and create a draft transfer request, which a person releases in plant A's ERP. One recorded run asks for a draft: one write call, and the request comes back in draft status. Tests fail if a forbidden endpoint shows up in a generated server."
-ms = "Tidak. Endpoint release, delete, pelarasan stok dan admin tidak pernah sampai ke Synapse, jadi ia bukan alat. Ejen hanya membaca dan boleh membuat draf. Ujian gagal jika endpoint dilarang muncul."
+say = "No. The release, delete, stock adjustment and admin endpoints are listed as not exposed and never reach Synapse, so they are not tools at all. The agent can only read and create a draft transfer request, which a person releases in plant A's ERP. One recorded run asks for a draft: one write call, and the request comes back in draft status. Tests fail if a forbidden endpoint shows up in a generated server. One more thing we found and closed: the generated servers put a path argument into the URL as it is, so a part number like ../admin/audit-log reached an admin route. The client now refuses anything there that is not a plain identifier."
+ms = "Tidak. Endpoint release, delete, pelarasan stok dan admin tidak pernah sampai ke Synapse, jadi ia bukan alat. Ejen hanya membaca dan boleh membuat draf. Ujian gagal jika endpoint dilarang muncul. Satu lagi yang kami jumpa dan tutup: pelayan janaan memasukkan argumen laluan ke dalam URL seadanya, jadi nombor part seperti ../admin/audit-log sampai ke laluan admin. Klien kini menolak apa-apa di situ yang bukan pengecam biasa."
 
 [[faq]]
 q = "What does --discover change?"

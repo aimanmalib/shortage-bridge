@@ -100,11 +100,22 @@ class Limits:
     def usd_left(self) -> float:
         return round(float(self.cfg["usd_total"]) - float(self.state["usd_spent"]), 4)
 
-    def check(self, ip: str) -> Refusal | None:
-        """None when this visitor may ask now."""
+    def budget_for(self, admitted: int = 0) -> bool:
+        """Whether one more run fits: every run already admitted and not finished may still cost a full run."""
+        per_run = float(self.cfg["usd_per_run"])
+        return self.usd_left() - admitted * per_run >= per_run
+
+    def spent_share(self) -> float:
+        return round(float(self.state["usd_spent"]) / float(self.cfg["usd_total"]), 3)
+
+    def day_left(self) -> int:
+        return max(0, int(self.cfg["per_day"]) - self.state["days"].get(self._today(), 0))
+
+    def check(self, ip: str, admitted: int = 0) -> Refusal | None:
+        """None when this visitor may ask now. `admitted` = questions accepted and not finished yet."""
         if not self.open():
             return Refusal("closed")
-        if self.usd_left() < float(self.cfg["usd_per_run"]):
+        if not self.budget_for(admitted):
             return Refusal("budget")
         if self.state["days"].get(self._today(), 0) >= int(self.cfg["per_day"]):
             return Refusal("day")
@@ -132,7 +143,6 @@ class Limits:
         self.state["usd_spent"] = round(float(self.state["usd_spent"]) + cost, 6)
         self._save()
 
-    def remaining(self, ip: str) -> dict:
-        return {"open": self.open(), "budget": self.usd_left() >= float(self.cfg["usd_per_run"]),
-                "visitor": max(0, int(self.cfg["per_ip_per_hour"]) - len(self._recent(ip))),
-                "day": max(0, int(self.cfg["per_day"]) - self.state["days"].get(self._today(), 0))}
+    def remaining(self, ip: str, admitted: int = 0) -> dict:
+        return {"open": self.open(), "budget": self.budget_for(admitted),
+                "visitor": max(0, int(self.cfg["per_ip_per_hour"]) - len(self._recent(ip))), "day": self.day_left()}

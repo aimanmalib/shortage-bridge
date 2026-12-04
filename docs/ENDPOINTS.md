@@ -54,3 +54,11 @@ Measured with Synapse CLI 0.1.9 (details in [`02-DECISIONS.md`](02-DECISIONS.md)
   A's transfer-request models live in `app.py`.
 - Path segments must use `{name}`. Flask's `<name>` stayed in the URL as text, so plant B runs on FastAPI with its own
   conventions (camelCase JSON, `{"error": ...}` bodies, box units) instead of Flask.
+
+## Path arguments
+
+An exposed tool such as `GET /parts/{part_no}` takes its argument as part of the URL path, and the generated server
+writes the value in as it is. The agent's MCP client therefore accepts only a plain identifier there (letters, digits,
+`.`, `_`, `~`, `-`). A value such as `../admin/audit-log` is refused before the server is called, so the routes under
+"Not exposed" cannot be reached through an exposed tool either. See
+[field note 9](SYNAPSE-FIELD-NOTES.md#9-a-path-argument-is-written-into-the-url-as-it-is).

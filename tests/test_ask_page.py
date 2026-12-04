@@ -5,8 +5,12 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
+import subprocess
 import tomllib
 from pathlib import Path
+
+import pytest
 
 from test_deploy import stage_mod
 from test_viewer_page import TOUCH_PX, css_rules, target_px
@@ -32,7 +36,7 @@ def used_keys() -> set[str]:
     keys = set(re.findall(r'data-i18n(?:-aria)?="([^"]+)"', html)) | set(re.findall(r'"((?:ask|runs|nav)\.[a-z_]+)"', js))
     keys |= {f"ask.refused_{r}" for r in REFUSALS} | {f"ask.group_{g}" for g in ("frozen", "heldout")}
     keys |= {f"ask.verdict_{k}{tail}" for k in ("pass", "fail", "none", "unscored") for tail in ("", "_note")}
-    keys |= {"ask.st_failed_timeout", "ask.st_failed_cost", "ask.st_failed_error", "system.A", "system.B"}
+    keys |= {"ask.st_failed_timeout", "ask.st_failed_cost", "ask.st_failed_error", "ask.st_done_unpriced", "system.A", "system.B"}
     return {k for k in keys if not k.endswith("_")}  # "ask.refused_" + reason and friends are listed above
 
 
@@ -162,3 +166,56 @@ def test_both_deploy_scripts_share_one_set_of_swap_and_rollback_functions():
         text = script.read_text(encoding="utf-8")
         assert "source deploy/lib.sh" in text and 'release "$tag"' in text and "--undur) rollback ;;" in text, script.name
         assert not re.search(r"^(hold|wait_healthy|release|rollback)\(\)", text, re.M), script.name
+
+
+def test_review_fixes_in_the_route_the_static_server_and_the_page():
+    route = (DEPLOY / "shortage-bridge-ask.traefik.yaml").read_text(encoding="utf-8")
+    assert "middlewares: [shortage-bridge-ask-small-body]" in route and "maxRequestBodyBytes: 16384" in route
+    nginx = (DEPLOY / "nginx.conf").read_text(encoding="utf-8")
+    assert "absolute_redirect off;" in nginx
+    assert "return 301 /ask;" in re.search(r"location = /ask/ \{(.*?)\}", nginx, re.S).group(1)
+    js = (VIEWER / "ask.js").read_text(encoding="utf-8")
+    assert 'sessionStorage.setItem("sb-ask-run"' in js and "run.end.error" in js and "b.disabled = S.busy" in js
+    assert "innerHTML" not in js.replace("s.innerHTML = ok", "")  # the one use is the fixed check or cross mark
+
+
+HEALTHY = '{"ok":true,"open":true,"budget":true,"day":41,"spent_share":0.12,"failing":false}'
+
+
+@pytest.mark.parametrize("health, word", [
+    (HEALTHY, None),
+    ('{"ok":true,"open":true}', None),                                            # the service before these fields existed
+    (HEALTHY.replace('"budget":true', '"budget":false'), "used up"),
+    (HEALTHY.replace('"day":41', '"day":0'), "question limit"),
+    (HEALTHY.replace('"spent_share":0.12', '"spent_share":0.74'), "0.74 of the model budget"),
+    (HEALTHY.replace('"failing":false', '"failing":true'), "ended on an error"),
+    (HEALTHY.replace('"open":true', '"open":false'), "asking is closed"),
+    (HEALTHY.replace('"ok":true', '"ok":false'), "worker stopped"),
+    ("", "does not answer"),
+])
+def test_the_scheduled_check_is_quiet_when_well_and_says_what_to_do_when_not(tmp_path, health, word):
+    """deploy/ask/check.sh with a stand-in curl, docker and notifier: no network, nothing restarted, nothing sent."""
+    root = tmp_path / "repo"
+    (root / "deploy" / "ask").mkdir(parents=True)
+    shutil.copy(DEPLOY / "ask" / "check.sh", root / "deploy" / "ask" / "check.sh")
+    fake = tmp_path / "bin"
+    fake.mkdir()
+    (tmp_path / "health.json").write_text(health)
+    (fake / "curl").write_text('#!/bin/sh\nfor a in "$@"; do last="$a"; done\ncase "$last" in\n'
+                               '  */api/ask/health) [ -s "$FAKE/health.json" ] || exit 22; cat "$FAKE/health.json" ;;\n'
+                               '  *) echo "<title>Shortage Bridge: ask it live</title>" ;;\nesac\n')
+    (fake / "docker").write_text('#!/bin/sh\necho "$@" >> "$FAKE/docker.log"\n')
+    (fake / "sleep").write_text("#!/bin/sh\nexit 0\n")
+    (fake / "notify").write_text('#!/bin/sh\nprintf "%s|%s\\n" "$2" "$1" >> "$FAKE/sent.log"\n')
+    for tool in fake.iterdir():
+        tool.chmod(0o755)
+    env = {"PATH": f"{fake}:/usr/bin:/bin", "HOME": str(tmp_path), "FAKE": str(tmp_path), "NOTIFY": str(fake / "notify")}
+    for _ in range(2):  # the second run must not repeat the message
+        done = subprocess.run(["bash", str(root / "deploy" / "ask" / "check.sh")], env=env, capture_output=True, text=True, timeout=60)
+        assert done.returncode == 0, done.stderr
+    sent = (tmp_path / "sent.log").read_text().splitlines() if (tmp_path / "sent.log").exists() else []
+    if word is None:
+        assert sent == [] and not (tmp_path / "docker.log").exists()
+    else:
+        assert len(sent) == 1 and sent[0].startswith("warn|") and word in sent[0], sent
+        assert (tmp_path / "docker.log").exists() == (word in ("worker stopped", "does not answer"))

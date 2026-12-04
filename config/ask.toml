@@ -21,9 +21,9 @@ per_ip_per_hour = 5
 per_day = 60
 # Model spend over the service's whole life, in USD, from the cost each run reports. Reaching it closes asking.
 usd_total = 15.0
-# One run may cost at most this much: it is stopped once its model responses add up to it, and a run starts only while
-# this much is still unspent, so the total above cannot be passed by more than one response. The dearest recorded run
-# cost about a third of it (eval/results.md).
+# One run may cost at most this much: it is stopped once its model responses add up to it. A question is accepted only
+# while this much is unspent for it and for every question already accepted, so the total above cannot be passed by
+# more than one response. The dearest recorded run cost about a third of it (eval/results.md).
 usd_per_run = 1.0
 # Questions waiting behind the one that is running. One runs at a time: the plant apps use fixed ports.
 queue_max = 3
@@ -31,7 +31,8 @@ queue_max = 3
 run_timeout_s = 180
 question_min_chars = 12
 question_max_chars = 600
-# Finished runs stay readable on the page for this long, then their files are deleted.
+# Finished runs stay readable on the page for this long (also after a restart), then their files are deleted. The
+# service looks for old runs every ten minutes.
 keep_runs_hours = 72
 # Tool results longer than this are cut on the page (the downloadable trace keeps all of it).
 output_max_chars = 4000

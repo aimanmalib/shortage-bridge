@@ -72,7 +72,12 @@
     if (id !== OWN) { b.setAttribute("data-q", id); b.appendChild(make("span", "id", id)); }
     if (label) b.appendChild(make("span", "", label));
     if (title) b.title = title;
-    b.addEventListener("click", function () { if (!S.busy) { S.pick = id; hideRefusal(); paintPicker(); } });
+    b.disabled = S.busy;
+    b.addEventListener("click", function () {
+      S.pick = id; hideRefusal(); paintPicker();
+      var again = document.querySelector('.qtab[aria-pressed="true"]');  // the buttons were rebuilt: keep the keyboard where it was
+      if (again) again.focus();
+    });
     return b;
   }
   function paintPicker() {
@@ -120,8 +125,10 @@
   }
   function paintButton() {
     $("ask").disabled = S.busy || !S.cfg || S.shut;
+    $("ask").classList.toggle("shut", !!S.shut && !S.busy);
     $("ask-label").textContent = say(S.busy ? "ask.button_busy" : (S.run ? "ask.button_again" : "ask.button"));
   }
+  function setBusy(on) { S.busy = on; paintButton(); if (S.cfg) paintPicker(); }
   function refuse(reason, detail) {
     var lim = S.cfg ? S.cfg.limits : {};
     $("refusal-text").textContent = say("ask.refused_" + reason, {
@@ -143,7 +150,8 @@
 
   /* ---------- the live run: two lanes ---------- */
   function resetRun(id) {
-    S.run = { id: id, next: 0, row: 2, numbers: {}, turnCalls: {}, answer: null, verdict: null, failed: null, fails: 0, end: null };
+    S.run = { id: id, next: 0, row: 2, numbers: {}, turnCalls: {}, answer: null, verdict: null, failed: null, fails: 0, end: null,
+      ahead: 0, heard: Date.now() };
     Array.prototype.slice.call($("lanes").children).forEach(function (n) { if (!n.classList.contains("lane-head")) n.remove(); });
     $("tools-a").textContent = ""; $("tools-b").textContent = "";
     paintAnswer();
@@ -259,13 +267,14 @@
       ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m7.5 12.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
       : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m8.5 8.5 7 7m0-7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
     s.title = say(ok ? "runs.match" : "runs.mismatch");
+    s.appendChild(make("span", "sr", s.title));
     return s;
   }
   function verdictHead(v) {
     var kind = !v.answered ? "none" : !v.scored ? "unscored" : v.passed ? "pass" : "fail";
     var good = kind === "pass" || kind === "unscored";
     var head = make("p", "verdict " + (good ? "ok" : "bad"));
-    head.appendChild(mark(good)); head.lastChild.removeAttribute("title");
+    head.appendChild(mark(good)); head.lastChild.removeAttribute("title"); head.lastChild.querySelector(".sr").remove();
     head.appendChild(make("span", "", say("ask.verdict_" + kind)));
     var note = make("p", "verdict-note", say("ask.verdict_" + kind + "_note", { pct: v.provenance ? number(v.provenance.pct, 1) : "—" }));
     return [head, note];
@@ -313,7 +322,7 @@
   /* ---------- events ---------- */
   function onEvent(e) {
     var run = S.run;
-    if (e.type === "queued") setStatus("running", e.ahead > 0 ? "ask.st_queued" : "ask.st_preparing", { ahead: e.ahead });
+    if (e.type === "queued") { run.ahead = e.ahead; setStatus("running", e.ahead > 0 ? "ask.st_queued" : "ask.st_preparing", { ahead: e.ahead }); }
     else if (e.type === "preparing") setStatus("running", e.update ? "ask.st_preparing_update" : "ask.st_preparing");
     else if (e.type === "start") run.question_id = e.question_id;
     else if (e.type === "tools") { paintTools(e); setStatus("running", "ask.st_tools"); }
@@ -332,29 +341,53 @@
   }
   function finish() {
     var run = S.run;
-    S.busy = false; paintButton();
+    setBusy(false);
     if (run.failed === "timeout") setStatus("bad", "ask.st_failed_timeout", { seconds: S.cfg.limits.run_timeout_s });
     else if (run.failed === "cost") setStatus("bad", "ask.st_failed_cost");
-    else if (run.failed || !run.end) setStatus("bad", "ask.st_failed_error");
-    else setStatus(run.verdict && run.verdict.answered ? "done" : "bad", "ask.st_done", { seconds: number(run.end.wall_s, 1),
-      calls: run.end.tool_calls, usd: run.end.usd === null || run.end.usd === undefined ? "—" : number(run.end.usd, 2) });
+    else if (run.failed || !run.end || run.end.error) setStatus("bad", "ask.st_failed_error");
+    else {
+      var priced = run.end.usd !== null && run.end.usd !== undefined;
+      setStatus(run.verdict && run.verdict.answered ? "done" : "bad", priced ? "ask.st_done" : "ask.st_done_unpriced", {
+        seconds: number(run.end.wall_s, 1), calls: run.end.tool_calls, usd: priced ? number(run.end.usd, 2) : "",
+        model: (run.end.models || []).join(", ") });
+    }
     paintAnswer();
     fetchJSON(API + "/config").then(function (r) { if (r.status === 200) paintLeft(r.body.remaining); }).catch(function () {});
     if (window.innerWidth <= 960 && wasFollowing()) $("answer").scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
   }
+  function lost() { setBusy(false); setStatus("bad", "ask.st_lost"); forget(); }
   function follow() {
     var run = S.run;
     fetchJSON(API + "/runs/" + run.id + "/events?after=" + run.next).then(function (r) {
+      if (r.status === 404) { lost(); return; }
       if (r.status !== 200) throw new Error("events " + r.status);
       run.fails = 0;
+      if (r.body.events.length) run.heard = Date.now();
       r.body.events.forEach(onEvent);
       run.next = r.body.next;
-      if (r.body.done) finish(); else follow();
+      var patience = (S.cfg.limits.run_timeout_s + 90) * 1000 * ((run.ahead || 0) + 1);
+      if (r.body.done) finish();
+      else if (Date.now() - run.heard > patience) lost();
+      else follow();
     }).catch(function () {
       run.fails += 1;
-      if (run.fails > RETRIES) { S.busy = false; paintButton(); setStatus("bad", "ask.st_lost"); return; }
+      if (run.fails > RETRIES) { lost(); return; }
       setTimeout(follow, 800 * run.fails);
     });
+  }
+  /* The run in this tab survives a reload: its id is kept for the tab, and the service replays its events from the start. */
+  function remember(id) { try { sessionStorage.setItem("sb-ask-run", id); } catch (e) {} }
+  function forget() { try { sessionStorage.removeItem("sb-ask-run"); } catch (e) {} }
+  function resume() {
+    var id = null;
+    try { id = sessionStorage.getItem("sb-ask-run"); } catch (e) {}
+    if (!id || !/^[A-Za-z0-9_-]{8,32}$/.test(id)) return;
+    fetchJSON(API + "/runs/" + id + "/events?after=0").then(function (r) {
+      if (r.status !== 200) { forget(); return; }  // pruned, or never finished being written: start clean, say nothing
+      resetRun(id); setBusy(true); setStatus("running", "ask.st_preparing");
+      r.body.events.forEach(onEvent); S.run.next = r.body.next;
+      if (r.body.done) finish(); else follow();
+    }).catch(function () {});
   }
   function ask() {
     if (S.busy || !S.cfg) return;
@@ -362,19 +395,19 @@
     var body = S.pick === OWN ? { text: ownText() } : { question_id: S.pick };
     var lim = S.cfg.limits;
     if (S.pick === OWN && (body.text.length < lim.question_min_chars || body.text.length > lim.question_max_chars)) { refuse("question"); return; }
-    S.busy = true; paintButton();
+    setBusy(true);
     fetchJSON(API + "/runs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (r) {
       if (r.status !== 201) {
-        S.busy = false; paintButton(); paintLeft(r.body.remaining);
+        setBusy(false); paintLeft(r.body.remaining);
         refuse(r.body.reason && S.words["ask.refused_" + r.body.reason] ? r.body.reason : "network", r.body);
         return;
       }
-      resetRun(r.body.run_id); S.run.question_id = r.body.question_id;
+      resetRun(r.body.run_id); S.run.question_id = r.body.question_id; S.run.ahead = r.body.ahead; remember(r.body.run_id);
       paintLeft(r.body.remaining); paintButton();
       setStatus("running", r.body.ahead > 0 ? "ask.st_queued" : "ask.st_preparing", { ahead: r.body.ahead });
       $("live").scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
       follow();
-    }).catch(function () { S.busy = false; paintButton(); refuse("network"); });
+    }).catch(function () { setBusy(false); refuse("network"); });
   }
 
   /* ---------- start ---------- */
@@ -395,6 +428,7 @@
       S.shut = !left.open || !left.budget || left.day < 1;
       paintWords();
       if (S.shut) refuse(!left.open ? "closed" : !left.budget ? "budget" : "day");
+      resume();
     }).catch(function () { $("loading").hidden = true; $("unavailable").hidden = false; });
   }
   start();

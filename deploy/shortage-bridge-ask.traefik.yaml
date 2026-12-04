@@ -9,9 +9,15 @@ http:
       entryPoints: [https]
       service: shortage-bridge-ask-svc
       rule: Host(`shortage-bridge.sasateguh.com`) && PathPrefix(`/api/ask/`)
+      middlewares: [shortage-bridge-ask-small-body]
       tls:
         certResolver: letsencrypt
       priority: 200
+  middlewares:
+    # A question is a few hundred bytes. Anything larger is answered 413 here and never reaches the container.
+    shortage-bridge-ask-small-body:
+      buffering:
+        maxRequestBodyBytes: 16384
   services:
     shortage-bridge-ask-svc:
       loadBalancer:
