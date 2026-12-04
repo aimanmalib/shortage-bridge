@@ -95,6 +95,14 @@ def test_pyproject_is_metadata_only():
         assert word not in desc.lower().split(), f"no '{word}' claim in About"
 
 
+def test_opentelemetry_is_pinned_below_the_release_that_breaks_fastapi():
+    """opentelemetry-api 1.46.0 (pulled in by anthropic) breaks FastAPI 0.165 request telemetry; a fresh install must not get it."""
+    pins = dict(line.split("==", 1) for line in (ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines()
+                if "==" in line and not line.lstrip().startswith("#"))
+    assert pins.get("fastapi") == "0.165.0"
+    assert pins.get("opentelemetry-api") == "1.45.2"
+
+
 def test_every_model_the_agent_may_answer_with_is_priced():
     """The primary and the fallback model both have a price, so no hosted run is counted as unpriced."""
     from agent.loop import cost_usd

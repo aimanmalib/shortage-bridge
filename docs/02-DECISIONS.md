@@ -801,4 +801,6 @@ window closes with tag v1.0.1. No feature, plant source, generated server, promp
 - JR5b: `.github/dependabot.yml` sets `open-pull-requests-limit: 0`, so no update pull request appears while the entry is
   judged.
 - JR5c: the About section of `docs/submission.md` is replaced by the shorter first-person text prepared for the form.
+- JR3 (later): `opentelemetry-api` is pinned at 1.45.2. Release 1.46.0 (a transitive dependency of `anthropic`) changed
+  `get_logger`, and FastAPI 0.165's request telemetry then raises TypeError, so a fresh `pip install` failed 12 tests on CI.
 - Rollback: `git revert` of the JR commits and `bash deploy/ask/deploy.sh --undur` for the hosted page.

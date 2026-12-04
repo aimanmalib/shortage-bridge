@@ -4,6 +4,8 @@ fastapi==0.165.0
 httpx==0.29.0
 # 1.x: the servers Synapse CLI 0.1.9 generates import mcp.server.fastmcp, which mcp 2.x removed (docs/02-DECISIONS.md D8).
 mcp==1.30.0
+# Transitive (anthropic, fastapi): 1.46.0 changed get_logger and FastAPI 0.165's telemetry raises TypeError on every request.
+opentelemetry-api==1.45.2
 pytest==9.2.0
 # Imported by the Synapse-generated MCP servers (systems/*/synapse_auto_server.py).
 requests==2.34.2
