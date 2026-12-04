@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shortage Bridge: ask it live</title>
+<meta name="description" content="Ask the Shortage Bridge agent a question and watch it call both plant systems through their Synapse-generated MCP servers, live, with the answer checked by a SQL oracle.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Shortage Bridge: ask it live">
+<meta property="og:description" content="Not a recording: the agent asks both plants while you watch.">
+<meta property="og:image" content="https://shortage-bridge.sasateguh.com/og.png">
+<meta property="og:url" content="https://shortage-bridge.sasateguh.com/ask">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fffcf6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1010" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/logo-180.png">
+<link rel="preload" href="assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="viewer.css">
+<link rel="stylesheet" href="ask.css">
+<script>
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem("sb-theme"); } catch (e) {}
+    if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
+  })();
+</script>
+</head>
+<body class="ask-page">
+<a class="skip" href="#composer" data-i18n="ask.pick_label"></a>
+<header class="top">
+  <a class="mark" href="./" aria-label="Shortage Bridge">
+    <img src="assets/logo.svg" width="36" height="36" alt="">
+    <span>Shortage Bridge</span>
+  </a>
+  <nav class="nav ask-nav" aria-label="Pages">
+    <a href="./#runs" data-i18n="ask.nav_recorded"></a>
+  </nav>
+  <div class="tools">
+    <button type="button" class="chip-btn" id="lang" data-i18n-aria="nav.switch_lang"><span data-i18n="nav.switch_lang_short"></span></button>
+    <button type="button" class="icon-btn" id="theme" data-i18n-aria="nav.theme">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="ask-head">
+    <h1 class="ask-title" data-i18n="ask.title"></h1>
+    <p class="lede" data-i18n="ask.lede"></p>
+  </section>
+
+  <section class="composer" id="composer" aria-labelledby="pick-label">
+    <h2 class="sr" id="pick-label" data-i18n="ask.pick_label"></h2>
+    <p class="state" id="loading" data-i18n="ask.loading"></p>
+    <div id="picker" hidden>
+      <div class="qgroups" id="qgroups"></div>
+      <p class="qname" id="qname"></p>
+      <p class="qtext" id="qtext"></p>
+      <div class="own" id="own" hidden>
+        <label class="own-label" for="own-text" data-i18n="ask.own_label"></label>
+        <textarea id="own-text" rows="4" spellcheck="true" autocomplete="off"></textarea>
+        <p class="own-meta"><span id="own-count"></span></p>
+        <label class="own-clock"><input type="checkbox" id="own-clock" checked><span><span data-i18n="ask.own_clock"></span> <span class="mono" id="own-prefix"></span></span></label>
+        <p class="qnote" data-i18n="ask.own_hint"></p>
+      </div>
+      <p class="qnote" id="qnote"></p>
+      <div class="ask-row">
+        <button type="button" class="btn btn-primary ask-btn" id="ask"><span id="ask-label" data-i18n="ask.button"></span></button>
+        <p class="left" id="left"></p>
+      </div>
+      <div class="refusal" id="refusal" role="alert" hidden>
+        <p id="refusal-text"></p>
+        <a class="text-link" id="refusal-link" href="./#runs" data-i18n="ask.see_recorded"></a>
+      </div>
+    </div>
+    <div class="refusal" id="unavailable" hidden>
+      <p data-i18n="ask.unavailable"></p>
+      <a class="text-link" href="./#runs" data-i18n="ask.see_recorded"></a>
+    </div>
+  </section>
+
+  <section class="band live" id="live" aria-labelledby="live-title">
+    <h2 id="live-title" data-i18n="ask.live_title"></h2>
+    <p class="status" id="status" role="status" aria-live="polite"><span class="pulse" id="pulse" aria-hidden="true"></span><span id="status-text" data-i18n="ask.st_idle"></span></p>
+    <p class="status-more" id="status-more" hidden><a class="text-link" href="./#runs" data-i18n="ask.see_recorded"></a></p>
+    <div class="trace">
+      <div class="timeline-col">
+        <div class="lanes" id="lanes">
+          <div class="lane-head lane-a"><span class="sys sys-A">A</span><span data-i18n="ask.lane_a"></span><span class="lane-tools" id="tools-a"></span></div>
+          <div class="lane-head lane-mid" data-i18n="ask.lane_agent"></div>
+          <div class="lane-head lane-b"><span class="sys sys-B">B</span><span data-i18n="ask.lane_b"></span><span class="lane-tools" id="tools-b"></span></div>
+        </div>
+        <ul class="toolnote" id="toolnote" hidden></ul>
+      </div>
+      <aside class="answer-col" aria-labelledby="answer-title">
+        <h3 id="answer-title" data-i18n="ask.answer_title"></h3>
+        <div class="answer" id="answer"></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="notes-title">
+    <div class="band-head"><h2 id="notes-title" data-i18n="ask.notes_title"></h2></div>
+    <ul class="limits">
+      <li data-i18n="ask.note_real"></li>
+      <li data-i18n="ask.note_safe"></li>
+      <li id="note-privacy"></li>
+      <li id="note-limits"></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="foot">
+  <img src="assets/logo.svg" width="28" height="28" alt="">
+  <p data-i18n="footer.built"></p>
+  <p data-i18n="footer.fiction"></p>
+</footer>
+<script src="ask.js" defer></script>
+</body>
+</html>

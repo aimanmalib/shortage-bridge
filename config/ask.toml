@@ -1,0 +1,57 @@
+# "Ask it live" (docs/02-DECISIONS.md D42): the hosted page where a visitor asks the real agent a question.
+# Every value that decides who may ask, what it may cost and which questions are offered lives here; the service in
+# deploy/ask/ only reads it. The page's words are in viewer/locales/ask.en.json and ask.ms.json.
+
+[service]
+# false closes asking: the API says so and the page points to the recorded runs.
+enabled = true
+host = "0.0.0.0"
+port = 8090
+# Usage counters and the traces of live runs, relative to the repository (a bind mount in the container).
+state_dir = "state/ask"
+# A file with this name in state_dir closes asking at once, with no deploy: the owner's stop switch.
+stop_file = "STOP"
+# Where the page sends people when asking is closed or a limit is reached.
+recorded_runs_url = "https://shortage-bridge.sasateguh.com/#runs"
+
+[limits]
+# One visitor (by address), in any 60 minutes.
+per_ip_per_hour = 5
+# Everybody together, per day (UTC).
+per_day = 60
+# Model spend over the service's whole life, in USD, from the cost each run reports. Reaching it closes asking.
+usd_total = 15.0
+# A run starts only while at least this much is unspent (one run has never cost more; eval/results.md).
+usd_reserve = 1.0
+# Questions waiting behind the one that is running. One runs at a time: the plant apps use fixed ports.
+queue_max = 3
+# A run that takes longer is stopped and reported as failed.
+run_timeout_s = 180
+question_min_chars = 12
+question_max_chars = 600
+# Finished runs stay readable on the page for this long, then their files are deleted.
+keep_runs_hours = 72
+# Tool results longer than this are cut on the page (the downloadable trace keeps all of it).
+output_max_chars = 4000
+# How long one request for new events may wait before it returns empty.
+long_poll_s = 20
+
+[client_ip]
+# The service sits behind the reverse proxy, which appends the address it saw to X-Forwarded-For. When that address is
+# one of the CDN's (Cloudflare, https://www.cloudflare.com/ips/), the visitor's own address is in `header`; anybody else
+# could have written that header, so it is ignored and the address the proxy saw is used.
+header = "cf-connecting-ip"
+trusted_proxies = [
+  "173.245.48.0/20", "103.21.244.0/22", "103.22.200.0/22", "103.31.4.0/22", "141.101.64.0/18", "108.162.192.0/18",
+  "190.93.240.0/20", "188.114.96.0/20", "197.234.240.0/22", "198.41.128.0/17", "162.158.0.0/15", "104.16.0.0/13",
+  "104.24.0.0/14", "172.64.0.0/13", "131.0.72.0/22",
+  "2400:cb00::/32", "2606:4700::/32", "2803:f800::/32", "2405:b500::/32", "2405:8100::/32", "2a06:98c0::/29",
+  "2c0f:f248::/32",
+]
+
+[questions]
+# Offered as buttons, in this order. Ids come from the question files in config/eval.toml [replay]; each is scored by
+# the oracle. A question typed by the visitor is answered and its provenance is checked, but no oracle scores it.
+ids = ["Q1", "Q2", "Q3", "Q4", "H1", "H2", "H3", "H4"]
+# Put in front of a visitor's own question when they leave the box ticked: the scenario's clock, so "today" means something.
+scenario_prefix = "It is 2026-12-07 14:00 (+08:00) at plant A."

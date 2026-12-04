@@ -5,7 +5,7 @@
 <p align="center"><a href="https://github.com/aimanmalib/shortage-bridge/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/shortage-bridge/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-2f6f4f" alt="Licence: MIT"></a> <img src="https://img.shields.io/badge/python-3.12-3776ab" alt="Python 3.12"> <img src="https://img.shields.io/badge/Synapse%20CLI-0.1.9-e8a23a" alt="Synapse CLI 0.1.9"> <img src="https://img.shields.io/badge/Vibe--a--thon-Track%203-12261f" alt="Vibe-a-thon Track 3"></p>
 
 <p align="center"><b>Find the part that is already on another plant's shelf, by asking two systems that never talked.</b> · <i>Cari part yang sudah ada di rak kilang lain, dengan bertanya kepada dua sistem yang tidak pernah berhubung.</i><br>
-<a href="https://shortage-bridge.sasateguh.com/deck.pdf"><b>deck (PDF, 8 slides)</b></a> · <a href="https://shortage-bridge.sasateguh.com/">viewer</a> · <a href="#judges-in-2-minutes">judges in 2 minutes</a> · <a href="#run-it">run it</a> · <a href="#live-update">live update</a> · <a href="#how-it-works">how it works</a> · <a href="docs/ENDPOINTS.md">endpoints</a> · <a href="#limits">limits</a> · <a href="#documentation">documentation</a> · <a href="CHANGELOG.md">changelog</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
+<a href="https://shortage-bridge.sasateguh.com/deck.pdf"><b>deck (PDF, 8 slides)</b></a> · <a href="https://shortage-bridge.sasateguh.com/ask"><b>ask it live</b></a> · <a href="https://shortage-bridge.sasateguh.com/">viewer</a> · <a href="#judges-in-2-minutes">judges in 2 minutes</a> · <a href="#run-it">run it</a> · <a href="#live-update">live update</a> · <a href="#how-it-works">how it works</a> · <a href="docs/ENDPOINTS.md">endpoints</a> · <a href="#limits">limits</a> · <a href="#documentation">documentation</a> · <a href="CHANGELOG.md">changelog</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 <p align="center">In the final evaluation 40 of 40 answers matched an independent SQL oracle, and every number in an answer points to the tool call it came from. After one <code>synapse build --discover</code>, plant B went from 4 tools to 5 and the same question got a different, correct answer.</p>
@@ -52,9 +52,12 @@ Not built: replenishment with the supplier and the logistics handoff, which the 
 
 ## Judges in 2 minutes
 
-1. Open the recorded-run viewer at <https://shortage-bridge.sasateguh.com/>: pick Q1, follow the tool calls between plant A
+1. Ask it yourself at <https://shortage-bridge.sasateguh.com/ask>, with no key and nothing to install: pick Q1 or Q4, or
+   write your own question, and watch the agent call both plants' tools as it works. The oracle's verdict arrives with
+   the answer. A visitor gets a few questions an hour; see [Ask it live](#ask-it-live).
+2. Open the recorded-run viewer at <https://shortage-bridge.sasateguh.com/>: pick Q1, follow the tool calls between plant A
    and plant B, and click any value in the answer to see the call it came from.
-2. Check the recordings without a key: `demo/live_update.sh --replay`. In a temporary copy it builds fresh databases,
+3. Check the recordings without a key: `demo/live_update.sh --replay`. In a temporary copy it builds fresh databases,
    starts both apps, opens both generated MCP servers and sends every tool call of that Q1 run again. Then it applies
    the live update's patch, opens the server Synapse wrote for it and does the same for Q4. Both recorded answers are
    scored against the oracle. A result that differs from the recording is printed and the exit code is 1. Some of its
@@ -76,12 +79,12 @@ Not built: replenishment with the supplier and the logistics handoff, which the 
 
    `demo/run.sh --replay` replays one run: Q1, or `Q2`, `Q3`, `Q4` or a trace file after it.
 
-3. Run it yourself with your own Anthropic API key: `cp .env.example .env`, add the key, then `demo/run.sh --no-build`.
+4. Run it yourself with your own Anthropic API key: `cp .env.example .env`, add the key, then `demo/run.sh --no-build`.
    It asks Q1 and scores the answer against the oracle.
-4. Watch the live update: `demo/live_update.sh` adds plant B's quality-holds endpoint, rebuilds without and then with
+5. Watch the live update: `demo/live_update.sh` adds plant B's quality-holds endpoint, rebuilds without and then with
    `--discover`, and asks again; `demo/reset.sh` undoes it. `demo/live_update.sh inbound` does the same with a second
    endpoint the system prompt never mentions.
-5. Check the numbers in [`eval/results.md`](eval/results.md), failures included, and the safety line in
+6. Check the numbers in [`eval/results.md`](eval/results.md), failures included, and the safety line in
    [`docs/ENDPOINTS.md`](docs/ENDPOINTS.md).
 
 ## What Track 3 asks, and where to see it
@@ -241,7 +244,7 @@ To add your own endpoint to plant B:
 the answer with each value linked to the call it came from, the check against the oracle (failed runs included), and
 the tool list and answer before and after the live update. It also carries "How it works", "What Track 3 asks" (each
 requirement linked to where it can be checked) and "Limits", and a top bar with the deck and the source code; the
-video link appears there once `config/viewer.toml` has its URL. It reads `viewer/data/`, which
+video link appears there once `config/viewer.toml` has its URL. The top bar also links to [Ask it live](#ask-it-live). It reads `viewer/data/`, which
 `python -m scripts.build_viewer_data` builds from `runs/` (it scores every run again and stops if a verdict differs from
 `results.jsonl`). It never calls a model. The interface is in English and Bahasa Melayu (`viewer/locales/`).
 
@@ -253,6 +256,25 @@ python3 -m http.server --directory viewer 8719   # then open http://127.0.0.1:87
 ```
 
 ![Recorded-run viewer: the hero replays a real run as packets between plant A, the agent and plant B](docs/screens/desktop-light-top.png)
+
+## Ask it live
+
+<https://shortage-bridge.sasateguh.com/ask> is the same agent, not a recording. A visitor picks one of the eight prepared questions (Q1 to Q4 and the held-out H1 to H4) or writes their own, and the page shows each tool call as it happens: plant A's calls on one side, plant B's on the other, then the answer with every value linked to the call it came from.
+
+- Each question gets its own temporary copy of both plants: fresh databases from the seeds, both apps, both Synapse-generated MCP servers. The copy is deleted when the run ends, so a draft transfer request never outlives its run.
+- The run is [`agent/loop.py`](agent/loop.py), the loop the command line and the evaluation use. A prepared question is then scored by the same SQL oracle. A question of your own has no oracle; the page says so and reports only whether each value traces to the tool result it cites.
+- Q4 is asked after the live update: its copy gets the quality-holds patch and the server Synapse wrote for it, so plant B has 5 tools and the page marks the new one.
+- The limits are in [`config/ask.toml`](config/ask.toml): 5 questions an hour for one visitor, 60 a day for everyone, and USD 15 of model spend in total, counted from the cost each run reports. When a limit is reached the page says which one and points to the recorded runs. One question runs at a time.
+- A visitor is counted by a salted hash of their address; the address is not stored. A question and its trace stay on the server for 72 hours.
+- The service is [`deploy/ask/`](deploy/ask): a small API in its own container, capped at one CPU. The key is given to the container when it starts and is not in the image. `bash deploy/ask/deploy.sh --buang` takes it down and leaves the viewer as it was.
+
+![Ask it live after a real Q4 run: plant A's tool calls in the left lane, plant B's in the right lane with its new fifth tool marked, the agent's turns between them, and the answer card showing Oracle PASS with each value linked to its tool call](docs/screens/ask-desktop-done.png)
+
+To open the same page on your machine with your own key in `.env`:
+
+```sh
+ASK_STATIC=viewer .venv/bin/python -m uvicorn deploy.ask.app:create_app --factory --port 8790   # then http://127.0.0.1:8790/ask
+```
 
 ## How it works
 
@@ -315,6 +337,8 @@ From [`eval/results.md`](eval/results.md) (model `claude-opus-5-5`, N = 10 runs 
 - Stock adjustments, deletes and admin endpoints are listed under `not_exposed` in `config/endpoints.toml` and never
   reach Synapse. Tests fail if one of them appears in the exposed list or in a generated server.
 - The all-endpoints comparison runs in a temporary copy of both databases that is deleted afterwards.
+- The hosted Ask it live service runs every question in its own temporary copy too, and stops at the limits in
+  `config/ask.toml`.
 - Your API key stays in `.env`, which git ignores, and is never written to `runs/`. Synapse telemetry is off
   (`SYNAPSE_TELEMETRY=0`) in every script.
 
@@ -331,7 +355,8 @@ More in [`SECURITY.md`](SECURITY.md).
   filters.
 - A demo run is one sample. The model can still make a mistake, which is why the pass rate is measured over many runs
   and reported per question, failures included.
-- Nothing in this repository calls a model on your behalf: asking new questions needs your own Anthropic API key.
+- The hosted [Ask it live](#ask-it-live) page answers a few questions per visitor on the author's key. Anything beyond
+  that, and every run on your own machine, needs your own Anthropic API key.
 - The plant apps have no authentication and listen on `127.0.0.1` only.
 
 ## Use of AI tools
@@ -350,6 +375,7 @@ kept as it happened, with no squashing.
 |---|---|
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | The pieces, one question step by step, scoring, the live update |
 | [`docs/ENDPOINTS.md`](docs/ENDPOINTS.md) | Every exposed endpoint and why; what is not exposed |
+| [`config/ask.toml`](config/ask.toml) | The hosted Ask it live page: questions offered, limits, the stop switch |
 | [`docs/SYNAPSE-FIELD-NOTES.md`](docs/SYNAPSE-FIELD-NOTES.md) | What we measured about Synapse CLI 0.1.9, each with a command to repeat it |
 | [`docs/deck.pdf`](docs/deck.pdf) | The pitch deck, 8 slides, also hosted at <https://shortage-bridge.sasateguh.com/deck.pdf>; built from [`deck/kandungan.json`](deck/kandungan.json) |
 | [`docs/02-DECISIONS.md`](docs/02-DECISIONS.md) | Decisions and measurements, in order |
@@ -375,6 +401,8 @@ melaraskan stok tidak pernah menjadi alat. Semua data dalam repo ini rekaan. Jal
 kunci API anda sendiri dalam `.env`, atau `demo/run.sh --replay` tanpa kunci untuk menghantar semula setiap panggilan alat
 larian Q1 yang terakam dan menyemak bahawa hasilnya sama. `demo/live_update.sh --replay` memainkan semula kemas kini
 langsung dengan cara yang sama (Q1, tampalan dan pelayan yang dijana Synapse untuknya, kemudian Q4), juga tanpa kunci.
+Juri boleh bertanya sendiri di <https://shortage-bridge.sasateguh.com/ask>: ejen yang sama menjawab secara langsung atas
+salinan segar kedua-dua pangkalan data, dengan had beberapa soalan bagi setiap pelawat.
 Senario ini datang daripada catatan Praveen Yalavarty (2nd Brain Labs); laporan Siemens *True Cost of Downtime 2024*
 (hlm. 3) meletakkan kos sejam henti operasi di kilang automotif besar pada USD 2.3 juta. Repo ini tidak mendakwa
 menjimatkan wang itu.

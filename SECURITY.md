@@ -23,6 +23,16 @@ It reaches only the maintainer. Don't open a public issue for a security problem
 - The plant apps listen on `127.0.0.1` only and have no authentication. They are sample systems for a demo; don't expose
   them to a network.
 
+## The hosted Ask it live page
+
+- <https://shortage-bridge.sasateguh.com/ask> runs the agent on the author's key, so it is limited: the numbers are in
+  `config/ask.toml` (per visitor, per day, and a total spend). The key is handed to the container when it starts; it is
+  not in the image or the repository, and no response contains it.
+- Every question runs in a temporary copy of both plants that is deleted afterwards. The only write the agent can make
+  is a draft transfer request inside that copy.
+- A visitor is counted by a salted hash of their address. The question and the run's trace are kept for the hours set
+  in `config/ask.toml`, then deleted. Don't put personal data in a question.
+
 ## Supported versions
 
 Only the latest commit on `main`.

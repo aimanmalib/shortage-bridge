@@ -24,38 +24,17 @@ MEMORY="${SB_MEMORY:-128m}"
 HEALTH_WAIT_S="${HEALTH_WAIT_S:-60}"
 PUBLIC_TRIES="${PUBLIC_TRIES:-6}"    # a fresh route needs >= 3 x 10 s before it counts as failed
 
-fail() { echo "deploy FAILED: $*" >&2; exit 1; }
-step() { echo "· $*"; }
-label() { docker inspect -f "{{index .Config.Labels \"$2\"}}" "$1" 2>/dev/null || true; }
+CURRENT=deploy/CURRENT_TAG
+PREVIOUS=deploy/PREVIOUS_TAG
+source deploy/lib.sh   # fail, step, label, hold, wait_healthy, release, rollback, free_disk_or_fail, ours_or_fail
 # Read-only root; nginx writes only its pid, temp bodies and cache.
 RUN_FS=(--read-only --tmpfs /tmp --tmpfs /run --tmpfs /var/cache/nginx)
 
-hold() {  # keep the rollback image referenced by a stopped container so host pruning cannot delete it
-  local prev
-  prev=$(cat deploy/PREVIOUS_TAG 2>/dev/null) || { echo "  no PREVIOUS_TAG (first deploy): nothing to hold"; return 0; }
-  docker image inspect "$NAME:$prev" >/dev/null 2>&1 || { echo "WARNING: $NAME:$prev not on disk; --undur will fail" >&2; return 1; }
-  docker rm -fv "$NAME-undur" >/dev/null 2>&1 || true
-  docker create --name "$NAME-undur" --network none --restart no --label sasateguh.peranan=undur \
-    --label "sasateguh.tag=$prev" "$NAME:$prev" >/dev/null
-  echo "  rollback held: $NAME:$prev"
-}
-
 status() {
   echo "live     : $(docker inspect -f '{{.Config.Image}} {{.State.Health.Status}}' "$NAME" 2>/dev/null || echo none)"
-  echo "current  : $(cat deploy/CURRENT_TAG 2>/dev/null || echo -)"
-  echo "previous : $(cat deploy/PREVIOUS_TAG 2>/dev/null || echo -) (holder: $(label "$NAME-undur" sasateguh.tag))"
+  echo "current  : $(cat "$CURRENT" 2>/dev/null || echo -)"
+  echo "previous : $(cat "$PREVIOUS" 2>/dev/null || echo -) (holder: $(label "$NAME-undur" sasateguh.tag))"
   echo "public   : $(curl -s -m 20 -o /dev/null -w '%{http_code}' "$URL/healthz" || echo 000) $URL/healthz"
-}
-
-wait_healthy() {
-  local start h; start=$(date +%s)
-  while :; do
-    h=$(docker inspect -f '{{.State.Health.Status}}' "$1" 2>/dev/null || echo missing)
-    [ "$h" = healthy ] && return 0
-    case "$h" in unhealthy|missing) echo "  $1: $h"; return 1 ;; esac
-    [ $(( $(date +%s) - start )) -lt "$HEALTH_WAIT_S" ] || { echo "  $1: timed out ($h)"; return 1; }
-    sleep 2
-  done
 }
 
 # Run the image without a network and probe it from inside before it replaces anything.
@@ -73,6 +52,8 @@ test_image() {
       get /robots.txt | grep -q "User-agent: WhatsApp"
       get /data/index.json | grep -q "Cache-Control: no-cache"
       get /locales/ms.json >/dev/null
+      get /ask | grep -q "ask.css?v="
+      get /locales/ask.ms.json >/dev/null
       get /og.png >/dev/null
       ! wget -q -O /dev/null http://127.0.0.1:8080/.env 2>/dev/null
     ' || ok=1
@@ -107,30 +88,14 @@ swap_to() {  # $1 = tag; leaves the container healthy and routed, or returns 1
   verify_public
 }
 
-undur() {
-  local prev cur; prev=$(cat deploy/PREVIOUS_TAG 2>/dev/null) || fail "no deploy/PREVIOUS_TAG"
-  docker image inspect "$NAME:$prev" >/dev/null 2>&1 || fail "$NAME:$prev is not on disk"
-  step "roll back to $NAME:$prev"
-  swap_to "$prev" || fail "rollback image $prev is not healthy; see: docker logs $NAME"
-  cur=$(cat deploy/CURRENT_TAG 2>/dev/null || true)
-  echo "$prev" > deploy/CURRENT_TAG
-  [ -n "$cur" ] && echo "$cur" > deploy/PREVIOUS_TAG
-  hold || true
-  echo "rollback done: live $NAME:$prev"
-}
-
 deploy() {
   [ -z "$(git status --porcelain)" ] || fail "working tree is dirty; commit first (the image is built from HEAD)"
   step "disk"
-  local free; free=$(df -BG --output=avail / | tail -1 | tr -dc 0-9)
-  echo "  / free ${free}G (min ${MIN_FREE_GB}G)"
-  [ "$free" -ge "$MIN_FREE_GB" ] || fail "only ${free}G free on /"
+  free_disk_or_fail "$MIN_FREE_GB"
   step "DNS"
   [ -n "$(dig +short "$HOST_NAME" @1.1.1.1)" ] || fail "$HOST_NAME does not resolve; create the record before the route (letsencrypt HTTP-01)"
   step "container name"
-  if docker inspect "$NAME" >/dev/null 2>&1 && [ "$(label "$NAME" sasateguh.projek)" != shortage-bridge ]; then
-    fail "a container named $NAME exists and is not ours"
-  fi
+  ours_or_fail
   python3 "$HOME/ops/rangkaian/semak-alias.py" --senyap >/dev/null 2>&1 || echo "  note: semak-alias reports findings (run it to see them)"
 
   local tag
@@ -149,30 +114,13 @@ deploy() {
   step "test image offline"
   test_image "$tag" || fail "image test failed; live container untouched"
 
-  local live_tag; live_tag=$(label "$NAME" sasateguh.tag)
-  step "swap to $NAME:$tag"
-  if ! swap_to "$tag"; then
-    echo "deploy FAILED after the swap" >&2
-    docker logs --tail 20 "$NAME" 2>&1 | sed 's/^/  | /' >&2 || true
-    if [ -n "$live_tag" ] && docker image inspect "$NAME:$live_tag" >/dev/null 2>&1; then
-      step "auto rollback to $NAME:$live_tag"
-      swap_to "$live_tag" || echo "auto rollback also failed; see: docker logs $NAME" >&2
-    fi
-    exit 1
-  fi
-  [ -n "$live_tag" ] && echo "$live_tag" > deploy/PREVIOUS_TAG
-  echo "$tag" > deploy/CURRENT_TAG
-  hold || echo "  live, but no rollback image held" >&2
-  docker images "$NAME" --format '{{.Tag}}' \
-    | grep -vxF -e "$tag" -e "$(cat deploy/PREVIOUS_TAG 2>/dev/null || echo "$tag")" \
-    | sed "s/^/$NAME:/" | xargs -r docker rmi >/dev/null 2>&1 || true
-  echo "deploy done: $NAME:$tag"
+  release "$tag"
   status
 }
 
 case "${1:-}" in
   "") deploy ;;
-  --undur) undur ;;
+  --undur) rollback ;;
   --status) status ;;
   --pegang) hold ;;
   *) echo "usage: bash deploy/deploy.sh [--undur|--status|--pegang]" >&2; exit 2 ;;

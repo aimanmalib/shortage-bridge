@@ -25,6 +25,8 @@ systems/*/.synapse/discover/
 # deploy host state (read by the rollback cron)
 deploy/CURRENT_TAG
 deploy/PREVIOUS_TAG
+deploy/ASK_CURRENT_TAG
+deploy/ASK_PREVIOUS_TAG
 video/work/
 video/out/
 video/*.mp4

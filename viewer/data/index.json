@@ -60,6 +60,7 @@
  ],
  "final_folder": "runs/final-20261201T180214Z",
  "links": {
+  "ask": "https://shortage-bridge.sasateguh.com/ask",
   "deck": "https://shortage-bridge.sasateguh.com/deck.pdf",
   "repo": "https://github.com/aimanmalib/shortage-bridge",
   "video": "",

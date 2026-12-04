@@ -235,7 +235,7 @@ main, .foot { max-width: var(--max); margin: 0 auto; padding: 0 clamp(16px, 4vw,
 .bar-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; text-decoration: none; color: var(--ink); }
 .bar-link[hidden] { display: none; }
 .bar-link:hover span:first-of-type { text-decoration: underline; }
-.bar-video svg { color: var(--accent); }
+.bar-video svg, .bar-ask svg { color: var(--accent); }
 .bar-len { font-family: var(--mono); font-weight: 500; color: var(--muted); font-size: var(--small); }
 
 /* How it works: three steps in the order they happen, joined by one rule. Not cards. */

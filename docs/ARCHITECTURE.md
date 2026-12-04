@@ -32,7 +32,9 @@ flowchart LR
 | `agent/` | MCP client (official `mcp` SDK, stdio), the tool loop and the strict `final_answer` schema. |
 | `eval/` | Frozen questions, the independent oracle, scoring with machine-checked provenance, and the N-run harness. |
 | `demo/` | `run.sh` for judges, `live_update.sh` and `reset.sh` for the live update. |
-| `runs/` | Traces and logs from real runs: every tool call, result, model and token count. |
+| `runs/` | Traces and logs from real runs: every tool call, result, model and token count. `runs/servers/` keeps the server Synapse wrote for the live update, for the replay and for Ask it live. |
+| `viewer/` | The static site: the recorded-run viewer (`index.html`) and the Ask it live page (`ask.html`). |
+| `deploy/` | The hosted site: nginx for the static pages (`deploy.sh`), and `deploy/ask/`, the small API behind Ask it live. |
 
 ## One question, step by step
 
@@ -58,3 +60,23 @@ conversion (boxes × box quantity = EA).
 `demo/live_update.sh` applies the patch, restarts plant B, runs `synapse build --discover` for plant B only, checks that
 plant B gained exactly one tool while the server path and the client configuration hash stayed the same, and asks Q4.
 `demo/reset.sh` undoes it and checks the plant sources against the baseline hashes.
+
+`demo/live_update.sh --replay` shows the same update with no key and without Synapse: it replays the recorded Q1 run,
+applies the patch to a temporary copy, puts the server Synapse wrote for the update (`runs/servers/`) at the usual path
+and replays the recorded Q4 run, comparing every tool result with the recording (`eval/replay.py`).
+
+## Ask it live
+
+`https://shortage-bridge.sasateguh.com/ask` is a static page (`viewer/ask.html`) that talks to a small API in its own
+container (`deploy/ask/`, routed at `/api/ask/`).
+
+1. `POST /api/ask/runs` takes a prepared question id or a visitor's own text. `deploy/ask/limits.py` decides whether it
+   may run: per visitor, per day and by total spend (`config/ask.toml`).
+2. One question runs at a time. `deploy/ask/runs.py` builds a temporary copy of `config/` and `systems/`, seeds fresh
+   databases, applies the live update when the question follows it, starts both apps, and calls
+   `agent.loop.run_question`, the same function the command line and the evaluation call.
+3. The agent writes its trace as usual. The service reads that file as it grows and turns each line into an event; the
+   page asks for the events after the last one it has. The model's reasoning blocks and local paths are left out.
+4. When the run ends the oracle scores a prepared question against the copy's databases. The copy is deleted.
+
+The service holds no plant data between runs. Its state is one counter file and the traces of recent runs.

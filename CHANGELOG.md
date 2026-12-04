@@ -30,3 +30,7 @@ There is no tagged release yet.
   patch in a temporary copy, opens the server Synapse wrote for it (`runs/servers/`, same SHA-256 as in every recorded
   Q4 trace) and replays the recorded Q4 run. `demo/run.sh --replay Q4` and held-out traces replay too; CI runs both
   replays with an empty key.
+- Ask it live (`viewer/ask.html`, `deploy/ask/`, `config/ask.toml`): a hosted page where a visitor asks the real agent
+  one of eight prepared questions or their own. Each question runs on fresh copies of both databases; tool calls appear
+  as they happen, and the oracle scores the prepared questions. Limits per visitor, per day and in total spend are
+  values in the config file.

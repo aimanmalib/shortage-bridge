@@ -1,0 +1,19 @@
+# shortage-bridge.sasateguh.com/api/ask/* → container `shortage-bridge-ask` (deploy/ask/, config/ask.toml [service] port).
+# Everything else on the host stays with the static viewer (deploy/shortage-bridge.traefik.yaml, priority 100), which
+# also serves the page itself at /ask. Installed and removed by deploy/ask/deploy.sh; removing this file alone turns
+# asking off (the page then says so and points to the recorded runs). Same host name as the viewer's router, so no new
+# certificate is requested. The viewer's http router already redirects every path to https.
+http:
+  routers:
+    shortage-bridge-ask:
+      entryPoints: [https]
+      service: shortage-bridge-ask-svc
+      rule: Host(`shortage-bridge.sasateguh.com`) && PathPrefix(`/api/ask/`)
+      tls:
+        certResolver: letsencrypt
+      priority: 200
+  services:
+    shortage-bridge-ask-svc:
+      loadBalancer:
+        servers:
+          - url: http://shortage-bridge-ask:8090

@@ -53,7 +53,8 @@ def test_top_bar_links_come_from_config():
     assert index["links"] == links
     html = (VIEWER / "index.html").read_text(encoding="utf-8")
     bar = re.search(r'<nav class="topbar".*?</nav>', html, re.S).group(0)
-    assert re.findall(r'data-link="(\w+)"', bar) == ["video", "deck", "repo"]
+    assert re.findall(r'data-link="(\w+)"', bar) == ["ask", "video", "deck", "repo"]
+    assert links["ask"] in ("", "https://shortage-bridge.sasateguh.com/ask")  # "" hides the link when asking is taken down
     # The video link starts hidden; the page shows it only when config gives a URL, so there is never a dead link.
     assert re.search(r'data-link="video"[^>]*\bhidden\b', bar)
     assert links["repo"].startswith("https://") and links["deck"] == "https://shortage-bridge.sasateguh.com/deck.pdf"

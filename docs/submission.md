@@ -15,6 +15,7 @@ Find the part that is already on another plant's shelf, by asking two systems th
 Track 3: A copilot that works across two systems
 
 ## Try it
+- Ask it live (the agent answers your question, no key needed): https://shortage-bridge.sasateguh.com/ask
 - Recorded-run viewer: https://shortage-bridge.sasateguh.com/
 - Video: <<youtube>>
 - Repository: https://github.com/aimanmalib/shortage-bridge
@@ -81,7 +82,7 @@ and try the same pattern with a third system.
 - Both plants are small sample apps with fictional data. The point is the shape of the problem, not the scale.
 - Ten runs per question is a small sample. With the first system prompt, Q4 passed 8 of 10: in both misses every number, lot, bin and time matched the oracle, and the agent added a "left out" entry for the 3 reserved boxes of a lot it was already using. System prompt v2 says a lot in use is never left out, and Q4 then passed 10 of 10. The earlier runs stay in eval/results.md.
 - The generator does not turn query parameters into tool arguments, so list tools return everything and the agent filters.
-- Asking new questions needs your own Anthropic API key; the hosted viewer replays recorded runs and calls no model.
+- The hosted Ask it live page answers a few questions per visitor on the author's key; anything beyond that needs your own Anthropic API key. The recorded-run viewer calls no model.
 - The sample apps have no authentication and listen on `127.0.0.1` only.
 
 ## AI disclosure

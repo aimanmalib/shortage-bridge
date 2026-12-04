@@ -1,0 +1,10 @@
+# Copied to the staged context as .dockerignore by deploy/ask/deploy.sh. The context comes from `git archive`, so none of
+# these can be in it; they are listed so a context built any other way still cannot carry a key or local state.
+.env
+.env.*
+state/
+.venv/
+*.sqlite
+*.sqlite3
+*.db
+**/__pycache__/

@@ -32,7 +32,9 @@ host = "127.0.0.1"
 port = 8719
 
 [links]
-# Top bar of the viewer: "Watch the demo · Deck · Source code". An empty value hides that link (no dead links).
+# Top bar of the viewer: "Ask it live · Watch the demo · Deck · Source code". An empty value hides that link (no dead links).
+# The hosted page where a visitor asks the real agent (config/ask.toml); set to "" when that service is taken down.
+ask = "https://shortage-bridge.sasateguh.com/ask"
 repo = "https://github.com/aimanmalib/shortage-bridge"
 deck = "https://shortage-bridge.sasateguh.com/deck.pdf"
 # YouTube URL of the demo video, set once the owner has uploaded it (hantar.json youtube[]); empty = the video link stays hidden.
