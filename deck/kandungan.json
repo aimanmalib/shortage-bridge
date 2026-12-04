@@ -119,6 +119,7 @@
       "tajuk": "Try it",
       "kriteria": "Judging",
       "poin": [
+        "Demo video, 1 min 52 s: https://youtu.be/PspFsmzYKjI",
         "Ask the agent yourself, no install and no key: https://shortage-bridge.sasateguh.com/ask",
         "Recorded runs, English and Bahasa Melayu: https://shortage-bridge.sasateguh.com/",
         "Run it: clone the repo; demo/run.sh asks Q1 with your key, demo/live_update.sh adds the endpoint, and demo/live_update.sh --replay needs no key.",

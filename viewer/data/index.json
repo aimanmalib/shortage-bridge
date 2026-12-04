@@ -63,8 +63,8 @@
   "ask": "https://shortage-bridge.sasateguh.com/ask",
   "deck": "https://shortage-bridge.sasateguh.com/deck.pdf",
   "repo": "https://github.com/aimanmalib/shortage-bridge",
-  "video": "",
-  "video_seconds": 0
+  "video": "https://youtu.be/PspFsmzYKjI",
+  "video_seconds": 112
  },
  "live_update": {
   "after": {

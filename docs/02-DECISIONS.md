@@ -755,3 +755,19 @@ A second reviewer read the service and the page with fresh eyes on the evening o
 - Smaller: the plant apps no longer inherit credential variables; a run never stops plant apps it did not start; an error reaches the page as its kind only; `/ask/` redirects to `/ask`.
 - Left as it is: a visitor with both IPv4 and IPv6 can be counted in two buckets, since the daily and total limits still hold; the model's intermediate reasons for rejecting an answer are shown in English on the Malay page.
 - Rollback: revert this commit and redeploy both containers; or `bash deploy/ask/deploy.sh --undur` for the service alone.
+
+## D44: The demo video link goes everywhere at once (JP4b)
+The author uploaded the demo video to YouTube (Unlisted) and the link is recorded in the entry's submission record. On 4 Dec 2026
+the link was placed in every public surface from one value, `config/viewer.toml [links] video` with `video_seconds = 112` (the file
+is 112.4 s, measured with ffprobe):
+
+- README: the first link under the tagline is "▶ demo video, 1 min 52 s"; the viewer paragraph no longer says the link is coming.
+- Viewer: the top bar shows the video link with its length (data rebuilt; the page code already read these two keys).
+- Deck: slide 8's first bullet is "Demo video, 1 min 52 s: <link>", regenerated with the house deck tool; checks pass, the
+  slide was looked at as an image, nothing overlaps. No number changed.
+- Submission text and kit: the `<<youtube>>` slot is replaced by the link.
+- Tests: `test_every_public_video_link_is_the_configured_video` (README first link, submission text and deck bullet equal the
+  config value and its length) and the kit test now checks that form and viewer carry the same video link; the kit's "open
+  field" count follows the remaining slots instead of a fixed 1. Both were seen red with a wrong value.
+- The phone picture on slide 8 predates the video link in the viewer's top bar; it still shows the real viewer and was left.
+- Rollback: set `video = ""` and `video_seconds = 0`, remove the README link and the slide bullet, regenerate the deck, deploy.

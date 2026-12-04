@@ -36,26 +36,33 @@
   "links": []
  },
  {
-  "text": "Vibe-a-thon with 2nd Brain Labs · Track 3\nJudging\nTry it\nAsk the agent yourself, no install and no key: https://shortage-bridge.sasateguh.com/ask\nRecorded runs, English and Bahasa Melayu: https://shortage-bridge.sasateguh.com/\nRun it: clone the repo; demo/run.sh asks Q1 with your key, demo/live_update.sh adds the endpoint, and demo/live_update.sh --replay needs no key.\nCode, traces and decision records: https://github.com/aimanmalib/shortage-bridge\nThe viewer on a phone, in Bahasa Melayu",
+  "text": "Vibe-a-thon with 2nd Brain Labs · Track 3\nJudging\nTry it\nDemo video, 1 min 52 s: https://youtu.be/PspFsmzYKjI\nAsk the agent yourself, no install and no key: https://shortage-bridge.sasateguh.com/ask\nRecorded runs, English and Bahasa Melayu: https://shortage-bridge.sasateguh.com/\nRun it: clone the repo; demo/run.sh asks Q1 with your key, demo/live_update.sh adds the endpoint, and demo/live_update.sh --replay needs no key.\nCode, traces and decision records: https://github.com/aimanmalib/shortage-bridge\nThe viewer on a phone, in Bahasa Melayu",
   "links": [
+   {
+    "href": "https://youtu.be/PspFsmzYKjI",
+    "x": 168,
+    "y": 277.96875,
+    "w": 457,
+    "h": 43
+   },
    {
     "href": "https://shortage-bridge.sasateguh.com/ask",
     "x": 168,
-    "y": 277.96875,
+    "y": 391.75,
     "w": 654,
     "h": 43
    },
    {
     "href": "https://shortage-bridge.sasateguh.com/",
     "x": 168,
-    "y": 391.75,
+    "y": 505.53125,
     "w": 605,
     "h": 43
    },
    {
     "href": "https://github.com/aimanmalib/shortage-bridge",
     "x": 168,
-    "y": 665.203125,
+    "y": 778.984375,
     "w": 720,
     "h": 43
    }

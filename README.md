@@ -5,7 +5,7 @@
 <p align="center"><a href="https://github.com/aimanmalib/shortage-bridge/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/shortage-bridge/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-2f6f4f" alt="Licence: MIT"></a> <img src="https://img.shields.io/badge/python-3.12-3776ab" alt="Python 3.12"> <img src="https://img.shields.io/badge/Synapse%20CLI-0.1.9-e8a23a" alt="Synapse CLI 0.1.9"> <img src="https://img.shields.io/badge/Vibe--a--thon-Track%203-12261f" alt="Vibe-a-thon Track 3"></p>
 
 <p align="center"><b>Find the part that is already on another plant's shelf, by asking two systems that never talked.</b> · <i>Cari part yang sudah ada di rak kilang lain, dengan bertanya kepada dua sistem yang tidak pernah berhubung.</i><br>
-<a href="https://shortage-bridge.sasateguh.com/deck.pdf"><b>deck (PDF, 8 slides)</b></a> · <a href="https://shortage-bridge.sasateguh.com/ask"><b>ask it live</b></a> · <a href="https://shortage-bridge.sasateguh.com/">viewer</a> · <a href="#judges-in-2-minutes">judges in 2 minutes</a> · <a href="#run-it">run it</a> · <a href="#live-update">live update</a> · <a href="#how-it-works">how it works</a> · <a href="docs/ENDPOINTS.md">endpoints</a> · <a href="#limits">limits</a> · <a href="#documentation">documentation</a> · <a href="CHANGELOG.md">changelog</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
+<a href="https://youtu.be/PspFsmzYKjI"><b>▶ demo video, 1 min 52 s</b></a> · <a href="https://shortage-bridge.sasateguh.com/deck.pdf"><b>deck (PDF, 8 slides)</b></a> · <a href="https://shortage-bridge.sasateguh.com/ask"><b>ask it live</b></a> · <a href="https://shortage-bridge.sasateguh.com/">viewer</a> · <a href="#judges-in-2-minutes">judges in 2 minutes</a> · <a href="#run-it">run it</a> · <a href="#live-update">live update</a> · <a href="#how-it-works">how it works</a> · <a href="docs/ENDPOINTS.md">endpoints</a> · <a href="#limits">limits</a> · <a href="#documentation">documentation</a> · <a href="CHANGELOG.md">changelog</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 <p align="center">In the final evaluation 40 of 40 answers matched an independent SQL oracle, and every number in an answer points to the tool call it came from. After one <code>synapse build --discover</code>, plant B went from 4 tools to 5 and the same question got a different, correct answer.</p>
@@ -243,8 +243,8 @@ To add your own endpoint to plant B:
 [`viewer/`](viewer) is a static page that replays the recorded runs: the question, every tool call coloured by plant,
 the answer with each value linked to the call it came from, the check against the oracle (failed runs included), and
 the tool list and answer before and after the live update. It also carries "How it works", "What Track 3 asks" (each
-requirement linked to where it can be checked) and "Limits", and a top bar with the deck and the source code; the
-video link appears there once `config/viewer.toml` has its URL. The top bar also links to [Ask it live](#ask-it-live). It reads `viewer/data/`, which
+requirement linked to where it can be checked) and "Limits", and a top bar with the demo video, the deck and the
+source code (links from `config/viewer.toml`). The top bar also links to [Ask it live](#ask-it-live). It reads `viewer/data/`, which
 `python -m scripts.build_viewer_data` builds from `runs/` (it scores every run again and stops if a verdict differs from
 `results.jsonl`). It never calls a model. The interface is in English and Bahasa Melayu (`viewer/locales/`).
 

@@ -17,7 +17,7 @@ Track 3: A copilot that works across two systems
 ## Try it
 - Ask it live (the agent answers your question, no key needed): https://shortage-bridge.sasateguh.com/ask
 - Recorded-run viewer: https://shortage-bridge.sasateguh.com/
-- Video: <<youtube>>
+- Video: https://youtu.be/PspFsmzYKjI
 - Repository: https://github.com/aimanmalib/shortage-bridge
 - Pitch deck: https://shortage-bridge.sasateguh.com/deck.pdf
 

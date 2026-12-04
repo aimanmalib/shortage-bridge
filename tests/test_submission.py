@@ -95,6 +95,9 @@ def test_the_kit_lists_the_ten_form_fields_in_order_and_links_match_the_viewer()
     assert (viewer["links"]["repo"], viewer["links"]["deck"]) == (
         links["Github Link of Project:"], links["PPT Link (If any):"])
     assert set(kit.slots("\n".join(str(v) for v in links.values() if v), CFG["slot_pattern"])) <= {"youtube"}
+    video = links["Demo Video Link (If any):"]
+    if not kit.slots(str(video), CFG["slot_pattern"]):  # once uploaded, form and viewer carry the same video link
+        assert video == viewer["links"]["video"] and viewer["links"]["video_seconds"] > 0
 
 
 def test_personal_form_fields_are_never_stored_or_shown():
@@ -106,7 +109,9 @@ def test_personal_form_fields_are_never_stored_or_shown():
     page = kit.render(CFG, "", ":root{--bg:#000}", "<svg></svg>", "config/submission_kit.toml")
     assert page.count('data-copy="f') == 8 and page.count("<textarea") == 8
     assert page.count(kit.html.escape(CFG[CFG["lang"]]["private_note"])) == 2
-    assert page.count('class="field open"') == 1  # the video link, until YouTube exists
+    # A field is marked open exactly while its value is still a slot (the video link until YouTube exists).
+    open_slots = sum(1 for f in CFG["form"] if kit.slots(str(f.get("value", "")), CFG["slot_pattern"]))
+    assert page.count('class="field open"') == open_slots
 
 
 def test_a_private_field_with_a_value_still_shows_nothing():

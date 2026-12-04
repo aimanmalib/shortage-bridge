@@ -141,3 +141,21 @@ def test_a_missing_file_is_never_cached_long():
         if "max-age" in body or where == "= /deck.pdf":
             assert "try_files $uri @missing;" in body, where
     assert 'add_header Cache-Control "no-store" always;' in blocks["@missing"] and "return 404;" in blocks["@missing"]
+
+
+def test_every_public_video_link_is_the_configured_video():
+    import json
+    import tomllib
+    links = tomllib.loads((ROOT / "config" / "viewer.toml").read_text(encoding="utf-8"))["links"]
+    url = links["video"]
+    if not url:  # no upload yet: nothing may point at a video
+        return
+    assert re.fullmatch(r"https://(youtu\.be/|www\.youtube\.com/watch\?v=)[\w-]{11}", url)
+    m, s = divmod(links["video_seconds"], 60)
+    label = f"{m} min {s} s"
+    head = "\n".join((ROOT / "README.md").read_text(encoding="utf-8").splitlines()[:12])
+    first = re.search(r'<a href="([^"]+)"><b>([^<]+)</b></a>', head)
+    assert first.groups() == (url, f"▶ demo video, {label}"), "the video is the first link under the tagline"
+    assert f"- Video: {url}" in (ROOT / "docs" / "submission.md").read_text(encoding="utf-8")
+    slides = json.loads((ROOT / "deck" / "kandungan.json").read_text(encoding="utf-8"))["slaid"]
+    assert slides[-1]["poin"][0] == f"Demo video, {label}: {url}"
