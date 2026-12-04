@@ -2,8 +2,9 @@
 
 One run: a temporary copy of config/ and systems/ (eval.run_eval.make_workspace), fresh databases from the seeds, both
 plant apps, both Synapse-generated MCP servers, then the same agent loop the CLI and the evaluation use
-(agent.loop.run_question) and the same oracle. A question asked after a live update (Q4) gets the update first
-(eval.replay.prepare_update). The copy is deleted when the run ends, so a draft transfer request never outlives it.
+(agent.loop.run_question) and the same oracle. A question asked after a live update (Q4) gets the update first:
+the recorded patch and server (eval.replay.prepare_update), or, when the visitor asks for it and config/ask.toml
+[live_update] allows it, a Synapse build in the copy while the page watches (deploy/ask/live_build.py). The copy is deleted when the run ends, so a draft transfer request never outlives it.
 
 The page follows a run by asking for the events after the last one it has (RunManager.wait_events). Events are built
 from the agent's own trace file as it grows; the model's reasoning blocks, local folder names and raw error text are
@@ -17,6 +18,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import re
 import secrets
 import shutil
@@ -34,6 +36,7 @@ for _extra in (ROOT, ROOT / "scripts"):
         sys.path.insert(0, str(_extra))
 
 from agent.mcp_client import SEP  # noqa: E402
+from deploy.ask import live_build  # noqa: E402
 from deploy.ask.limits import Limits, Refusal  # noqa: E402
 from eval import replay  # noqa: E402
 from eval.oracle import load_questions  # noqa: E402
@@ -62,6 +65,8 @@ class Run:
     broken: bool = False               # it ended on an error (not a stop for time or cost)
     task: asyncio.Task | None = None   # the agent loop, so a run that passes the per-run cap can be stopped
     stopped: str | None = None         # why the service stopped it, when it did
+    live_build: bool = False           # Synapse rebuilds the updated plant's server in this run (Q4 only)
+    baseline: dict[str, list[str]] = field(default_factory=dict)  # plant label -> tools before that build
 
     @property
     def scored(self) -> bool:
@@ -181,9 +186,24 @@ async def run_for_real(manager: "RunManager", run: Run) -> float | None:
     offered = manager.catalog.get(run.question_id)
     question = offered["spec"] if offered else None
     update = replay.update_for(run.question_id) if question and question.get("after_update") else None
+    deadline = time.monotonic() + float(manager.limits.cfg["run_timeout_s"])  # the build counts against the run's time
     with tempfile.TemporaryDirectory(prefix="shortage-ask-") as tmp:
         ws = make_workspace(Path(tmp))
-        if update is not None:
+        if update is not None and run.live_build:
+            await manager.publish(run, {"type": "building", "update": update[0]})
+            home = Path(tmp) / "synapse-home"
+            home.mkdir()
+            try:
+                built = await asyncio.wait_for(
+                    live_build.build(manager.cfg["live_update"], ws, update[0], update[1], home, manager.tool_path,
+                                     lambda event: manager.publish(run, event)),
+                    timeout=deadline - time.monotonic())
+            except asyncio.TimeoutError:  # no model was called yet: the run costs nothing
+                run.stopped = "timeout"
+                await manager.publish(run, {"type": "failed", "reason": run.stopped})
+                return 0.0
+            run.baseline = {systems()[update[1]["system"]]["label"]: built["before_tools"]}
+        elif update is not None:
             replay.prepare_update(ws, update[1])
         known = workspace_systems(ws)
         dbs = {k: ws / "db" / Path(v["db"]).name for k, v in systems().items()}
@@ -210,7 +230,7 @@ async def run_for_real(manager: "RunManager", run: Run) -> float | None:
                 run.task = asyncio.create_task(run_question(
                     run.question_id, run.text, manager.client(), agent_settings(), trace_dir=run.folder, opener=opener,
                     label="ask-live"))
-                usd = (await asyncio.wait_for(run.task, timeout=float(manager.limits.cfg["run_timeout_s"]))).usd
+                usd = (await asyncio.wait_for(run.task, timeout=max(1.0, deadline - time.monotonic()))).usd
             except asyncio.TimeoutError:
                 run.stopped = "timeout"
             except asyncio.CancelledError:
@@ -238,6 +258,7 @@ class RunManager:
         self.runs_dir = state_dir / "runs"
         self.catalog = catalog(cfg["questions"]["ids"])
         self.committed = committed_tools()
+        self.tool_path = os.environ.get("PATH", "")
         self.runs: dict[str, Run] = {}
         self.waiting: deque[Run] = deque()
         self.current: Run | None = None
@@ -264,8 +285,13 @@ class RunManager:
     def alive(self) -> bool:
         return self._worker is not None and not self._worker.done()
 
-    def submit(self, question_id: object, text: object, ip: str) -> Run | Refusal:
-        """Accept a question (it is counted against the limits now) or say why not."""
+    def live_update(self) -> bool:
+        """May a visitor have the live update built during their run? (config/ask.toml [live_update] enabled)"""
+        return bool(self.cfg.get("live_update", {}).get("enabled"))
+
+    def submit(self, question_id: object, text: object, ip: str, live_build: object = False) -> Run | Refusal:
+        """Accept a question (it is counted against the limits now) or say why not. `live_build` is honoured only for a
+        question asked after the live update, and only while config/ask.toml allows it."""
         if isinstance(question_id, str) and question_id in self.catalog:
             qid, asked = question_id, self.catalog[question_id]["text"]
         else:
@@ -279,9 +305,11 @@ class RunManager:
             return Refusal("busy", 60)
         run_id = secrets.token_urlsafe(9)
         run = Run(run_id, qid, asked, self.runs_dir / run_id, self.now())
+        run.live_build = (live_build is True and self.live_update() and qid != ADHOC
+                          and bool(self.catalog[qid]["after_update"]))
         run.folder.mkdir(parents=True, exist_ok=True)
-        (run.folder / META_FILE).write_text(json.dumps({"question_id": qid, "text": asked, "created": run.created}) + "\n",
-                                            encoding="utf-8")
+        (run.folder / META_FILE).write_text(json.dumps({"question_id": qid, "text": asked, "created": run.created,
+                                                        "live_build": run.live_build}) + "\n", encoding="utf-8")
         self.limits.admit(ip)
         self.runs[run.id] = run
         self._record(run, {"type": "queued", "ahead": self.busy()})
@@ -377,7 +405,7 @@ class RunManager:
                             run.task.cancel()
                     if event["type"] == "tools":
                         for server in event["servers"]:
-                            known = self.committed.get(server["label"])
+                            known = run.baseline.get(server["label"]) or self.committed.get(server["label"])
                             server["new_tools"] = [t for t in server["tools"] if t not in known] if known else []
                     await self.publish(run, event)
             if last:

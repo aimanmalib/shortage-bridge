@@ -808,3 +808,21 @@ window closes with tag v1.0.1. No feature, plant source, generated server, promp
   stack at full width. An empty `links.ask` hides the first button and the recorded run becomes primary again, so there
   is never a dead link. The README and viewer screenshots are retaken.
 - Rollback: `git revert` of the JR commits and `bash deploy/ask/deploy.sh --undur` for the hosted page, `bash deploy/deploy.sh --undur` for the viewer.
+
+## D47: Judges can run the live update on the hosted page (JR6)
+
+- Context: the live update (Synapse rebuilds plant B's MCP server after a code change, and the agent answers Q4 with the new
+  tool) could only be replayed from a recording or run locally with Node. Judges asked to trigger it themselves.
+- Decision: with Q4 picked, the Ask it live page offers "Run the live update here". The `ask` image carries Node 22 and
+  Synapse CLI 0.1.9 (the version the repository's servers were built with). In the run's temporary copy the service builds
+  plant B's server before and after `patches/plant-b-quality-holds.patch` (`synapse -y build --local --auto --discover
+  --provider ollama`, no key in that process, no `--smart-names`), streams each line Synapse prints to plant B's lane, then
+  asks Q4 with the server it just built and the oracle checks the answer (`deploy/ask/live_build.py`).
+- Bounds: switch `config/ask.toml [live_update] enabled` (false = the page and API as in v1.0.0); `[limits]` unchanged, and
+  the build counts inside the same run time limit. `systems/`, `patches/`, the generated servers in the repository, the
+  prompt, the schema and the oracle are not touched.
+- Checked before merging: a separate candidate container ran it 3 times, plant B went 4 -> 5 tools each time and Q4 passed
+  the oracle 3/3 (`runs/jr6-live-update-check-20261204T180324Z.log`). Tests use a fake `synapse` (no network).
+- Build: the image is built on the remote builder (`BINA_IMEJ_LOKAL=0`), because the Synapse stage compiles tree-sitter with
+  g++ and a local build would leave that cache on the shared disk.
+- Rollback: `bash deploy/ask/deploy.sh --undur`, or set `enabled = false` and redeploy; `git revert -m 1` of the merge.

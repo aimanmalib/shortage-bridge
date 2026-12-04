@@ -2,13 +2,15 @@
 
     python -m deploy.ask              serve (the container's command)
     python -m deploy.ask --health     exit 0 when the local service answers /api/ask/health (the container's health check)
-    python -m deploy.ask --selftest   no model, no network: build a run's copy with the live update, start both plant
-                                      apps, open both MCP servers, call one argument-free tool on each, stop everything
+    python -m deploy.ask --selftest   no model, no network: build a run's copy with the live update (Synapse builds it
+                                      when config/ask.toml [live_update] is on), start both plant apps, open both MCP
+                                      servers, call one argument-free tool on each, stop everything
 """
 from __future__ import annotations
 
 import asyncio
 import json
+import os
 import sys
 import tempfile
 import urllib.request
@@ -54,7 +56,20 @@ def selftest() -> int:
     name, update = next((n, u) for n, u in replay.live_updates.load().items() if u.get("recorded_server"))
     with tempfile.TemporaryDirectory(prefix="shortage-ask-selftest-") as tmp:
         ws = make_workspace(Path(tmp))
-        replay.prepare_update(ws, update)
+        built = ""
+        live = load_config().get("live_update", {})
+        if live.get("enabled"):  # the image must carry a working Synapse: build the update the way a visitor's run does
+            from deploy.ask import live_build
+
+            async def quiet(_event: dict) -> None:
+                return None
+
+            home = Path(tmp) / "synapse-home"
+            home.mkdir()
+            event = asyncio.run(live_build.build(live, ws, name, update, home, os.environ.get("PATH", ""), quiet))
+            built = f", Synapse built it here: {event['before']} -> {event['after']} tools (new: {', '.join(event['new'])})"
+        else:
+            replay.prepare_update(ws, update)
         known = workspace_systems(ws)
         dbs = {k: ws / "db" / Path(v["db"]).name for k, v in systems().items()}
         for key, path in dbs.items():
@@ -68,7 +83,7 @@ def selftest() -> int:
     if still:
         print(f"selftest FAILED: still listening after stop: {', '.join(still)}", file=sys.stderr)
         return 1
-    print(f"selftest ok (live update '{name}' applied): " + "; ".join(lines) + "; both apps stopped")
+    print(f"selftest ok (live update '{name}' applied{built}): " + "; ".join(lines) + "; both apps stopped")
     return 0
 
 

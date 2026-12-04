@@ -1,0 +1,39 @@
+# JR6 pre-merge check (KP37e): Q4 asked with the live update built in the run, candidate container shortage-bridge-ask:jr6cand-b from branch jr6-live-update (e15d69d + Dockerfile build stage), separate from production; Synapse CLI 0.1.9 in the image, no key in its environment
+# started 20261204T180324Z
+== run 1: Q4, live_build=True
+   $ synapse -y build --local --auto --discover --provider ollama --endpoints "GET /api/items,GET /api/items/{code}/stock,GET /api/items/{code}/reservations,GET /api/shipping/cutoffs"
+     ✓  Extracted 8 endpoint(s) and 0 function(s)  0s
+     ✓  MCP Server Ready
+   $ git apply patches/plant-b-quality-holds.patch
+   $ synapse -y build --local --auto --discover --provider ollama --endpoints "GET /api/items,GET /api/items/{code}/stock,GET /api/items/{code}/reservations,GET /api/shipping/cutoffs,GET /api/items/{code}/quality-holds"
+     ✓  Extracted 9 endpoint(s) and 0 function(s)  0s
+     ✓  MCP Server Ready
+   plant B: 4 -> 5 tools (new: item_quality_holds) in 2.8 s
+   plant B tools in the agent's run: ['item_quality_holds', 'item_reservations', 'item_stock', 'list_items', 'shipping_cutoffs'] new=['item_quality_holds']
+   Oracle: PASS  fields=all
+   run wall 52.4 s (agent 45.215 s), 11 tool calls, cost USD 0.250876, failed=[]
+== run 2: Q4, live_build=True
+   $ synapse -y build --local --auto --discover --provider ollama --endpoints "GET /api/items,GET /api/items/{code}/stock,GET /api/items/{code}/reservations,GET /api/shipping/cutoffs"
+     ✓  Extracted 8 endpoint(s) and 0 function(s)  0s
+     ✓  MCP Server Ready
+   $ git apply patches/plant-b-quality-holds.patch
+   $ synapse -y build --local --auto --discover --provider ollama --endpoints "GET /api/items,GET /api/items/{code}/stock,GET /api/items/{code}/reservations,GET /api/shipping/cutoffs,GET /api/items/{code}/quality-holds"
+     ✓  Extracted 9 endpoint(s) and 0 function(s)  0s
+     ✓  MCP Server Ready
+   plant B: 4 -> 5 tools (new: item_quality_holds) in 2.4 s
+   plant B tools in the agent's run: ['item_quality_holds', 'item_reservations', 'item_stock', 'list_items', 'shipping_cutoffs'] new=['item_quality_holds']
+   Oracle: PASS  fields=all
+   run wall 40.2 s (agent 35.601 s), 13 tool calls, cost USD 0.180004, failed=[]
+== run 3: Q4, live_build=True
+   $ synapse -y build --local --auto --discover --provider ollama --endpoints "GET /api/items,GET /api/items/{code}/stock,GET /api/items/{code}/reservations,GET /api/shipping/cutoffs"
+     ✓  Extracted 8 endpoint(s) and 0 function(s)  0s
+     ✓  MCP Server Ready
+   $ git apply patches/plant-b-quality-holds.patch
+   $ synapse -y build --local --auto --discover --provider ollama --endpoints "GET /api/items,GET /api/items/{code}/stock,GET /api/items/{code}/reservations,GET /api/shipping/cutoffs,GET /api/items/{code}/quality-holds"
+     ✓  Extracted 9 endpoint(s) and 0 function(s)  0s
+     ✓  MCP Server Ready
+   plant B: 4 -> 5 tools (new: item_quality_holds) in 3.2 s
+   plant B tools in the agent's run: ['item_quality_holds', 'item_reservations', 'item_stock', 'list_items', 'shipping_cutoffs'] new=['item_quality_holds']
+   Oracle: PASS  fields=all
+   run wall 42.5 s (agent 35.791 s), 10 tool calls, cost USD 0.171124, failed=[]
+== 3/3 PASS
