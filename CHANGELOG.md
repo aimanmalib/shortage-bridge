@@ -26,3 +26,7 @@ There is no tagged release yet.
 - Recorded-run viewer (`viewer/`): a static page in English and Bahasa Melayu that replays recorded runs, links every
   answer value to its tool call, shows the oracle check and the live update; `scripts/build_viewer_data.py` builds its
   data from `runs/`, and `scripts/viewer_shots.py` checks it in Chromium and WebKit.
+- `demo/live_update.sh --replay`: the live update without a key. It replays the recorded Q1 run, applies the update's
+  patch in a temporary copy, opens the server Synapse wrote for it (`runs/servers/`, same SHA-256 as in every recorded
+  Q4 trace) and replays the recorded Q4 run. `demo/run.sh --replay Q4` and held-out traces replay too; CI runs both
+  replays with an empty key.

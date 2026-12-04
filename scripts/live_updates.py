@@ -26,7 +26,8 @@ CACHE = Path(".synapse") / "surface_cache.json"
 
 
 def load(root: Path = ROOT) -> dict[str, dict]:
-    """name -> {system, patch, endpoints, reseed, ask}, in file order. Names are unique across systems."""
+    """name -> {system, patch, endpoints, reseed, ask, recorded_server}, in file order. Names are unique across systems.
+    `recorded_server` is the Synapse-generated server kept for the no-key replay, or None."""
     endpoints = tomllib.loads((root / "config" / "endpoints.toml").read_text(encoding="utf-8"))
     out: dict[str, dict] = {}
     for system, entry in endpoints.items():
@@ -34,7 +35,8 @@ def load(root: Path = ROOT) -> dict[str, dict]:
             if name in out:
                 raise ValueError(f"live update {name!r} is defined twice")
             out[name] = {"system": system, "patch": update["patch"], "endpoints": list(update["endpoints"]),
-                         "reseed": bool(update.get("reseed", False)), "ask": update["ask"]}
+                         "reseed": bool(update.get("reseed", False)), "ask": update["ask"],
+                         "recorded_server": update.get("recorded_server")}
     return out
 
 

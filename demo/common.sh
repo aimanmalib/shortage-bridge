@@ -12,6 +12,13 @@ fi
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 STARTED_APPS=""
 
+# Create the virtual env on first use (the no-key replays need nothing else).
+ensure_venv() {
+  [ -x "$PY" ] && return 0
+  python3.12 -m venv .venv 2>/dev/null || python3 -m venv .venv
+  "$PY" -m pip install --quiet -r requirements.txt
+}
+
 need_venv() {
   [ -x "$PY" ] || { echo "no .venv: python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt" >&2; exit 2; }
 }

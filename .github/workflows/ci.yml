@@ -1,5 +1,6 @@
-# Unit tests plus the no-key replay demo on every push to main and every pull request.
-# No secrets: the tests use fake clients, and --replay needs no ANTHROPIC_API_KEY (eval/replay.py).
+# Unit tests plus the no-key replays on every push to main and every pull request: one recorded run, then the live
+# update (Q1, the recorded update, Q4). No secrets: the tests use fake clients, and --replay needs no ANTHROPIC_API_KEY
+# and no Synapse (eval/replay.py).
 name: ci
 on:
   push:
@@ -27,3 +28,7 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ""
         run: bash demo/run.sh --replay
+      - name: Replay the live update without a key
+        env:
+          ANTHROPIC_API_KEY: ""
+        run: bash demo/live_update.sh --replay

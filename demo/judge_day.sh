@@ -4,8 +4,8 @@
 #   Act 2  Q1              both apps up, the agent asks the committed Synapse servers, the oracle scores the answer
 #   Act 3  live update     demo/live_update.sh: patch plant B, synapse build without and with --discover, ask Q4
 #   Act 4  reset           demo/reset.sh again, so the next run starts from the same place
-# Without an API key the agent and Synapse cannot run: the script says so and replays the recorded Q1 run instead
-# (demo/run.sh --replay); the recorded live update is in the viewer. Every check that can fail is made before act 1.
+# Without an API key the agent and Synapse cannot run: the script says so and replays the recorded runs instead
+# (demo/live_update.sh --replay: Q1, the recorded update, Q4). Every check that can fail is made before act 1.
 # Usage: demo/judge_day.sh [--dry-run]   (--dry-run: run the checks and print the plan; no app starts, nothing is asked)
 # Exit codes: 0 done · 2 something to install or a key file to fix · 3 a plant port is taken · other = the failing step's.
 # Log: runs/judge-day-<time>.log
@@ -40,7 +40,7 @@ if [ -x "$PY" ] && "$PY" -c 'from agent.config import load_api_key; import sys; 
   say "API key: found (environment or .env; it is not printed)"
 else
   MODE=replay
-  say "API key: not found. The agent and Synapse need one, so this run replays the recorded Q1 run instead."
+  say "API key: not found. The agent and Synapse need one, so this run replays the recorded runs instead (Q1, the live update, Q4)."
   say "  To run live: export ANTHROPIC_API_KEY=... (or put it in .env) and run this script again."
 fi
 
@@ -74,8 +74,9 @@ if [ "$MODE" = live ]; then
         "Act 3  live update: bash demo/live_update.sh (without, then with --discover; asks Q4)"
         "Act 4  reset: bash demo/reset.sh")
 else
-  PLAN=("Q1 replay: bash demo/run.sh --replay (every recorded tool call is sent again and compared; no key)"
-        "Live update: recorded, open ${VIEWER}#update")
+  PLAN=("Replay: bash demo/live_update.sh --replay (Q1, the recorded update, then Q4; every recorded tool call is sent again and compared; no key, Synapse is not run)"
+        "One run only: bash demo/run.sh --replay (Q1), or with Q2, Q3, Q4 or a trace file after it"
+        "The same runs in the viewer: ${VIEWER}#update")
 fi
 banner "Plan ($MODE)"
 for step in "${PLAN[@]}"; do say "$step"; done
@@ -97,11 +98,11 @@ LOG="runs/judge-day-$STAMP.log"
 exec > >(tee -a "$LOG") 2>&1
 
 if [ "$MODE" = replay ]; then
-  banner "Q1, replayed from the recorded run (no API key)"
-  rc=0; bash demo/run.sh --replay || rc=$?
+  banner "Q1, the live update and Q4, replayed from the recorded runs (no API key)"
+  rc=0; bash demo/live_update.sh --replay || rc=$?
   echo
-  echo "The live update needs a key (Synapse and the agent call the model)."
-  echo "Its recorded run is in the viewer: ${VIEWER}#update"
+  echo "Live, with a key, Synapse rebuilds plant B's server and the agent asks the model: export ANTHROPIC_API_KEY and run this script again."
+  echo "The same recorded runs are in the viewer: ${VIEWER}#update"
   echo "log: $LOG"
   exit "$rc"
 fi

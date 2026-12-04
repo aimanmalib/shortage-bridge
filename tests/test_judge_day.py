@@ -77,6 +77,7 @@ def test_dry_run_without_a_key_falls_back_to_the_replay(copy):
     assert out.returncode == 0, out.stdout + out.stderr
     assert "API key: not found" in out.stdout
     assert "Plan (replay)" in out.stdout and "demo/run.sh --replay" in out.stdout
+    assert "demo/live_update.sh --replay" in out.stdout  # no key: Q1, the recorded update, Q4
     viewer = tomllib.loads((ROOT / "config" / "judge_day.toml").read_text(encoding="utf-8"))["viewer_url"]
     assert f"{viewer}#update" in out.stdout
     assert "Act 1" not in out.stdout

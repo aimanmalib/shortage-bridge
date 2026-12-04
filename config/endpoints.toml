@@ -35,11 +35,14 @@ not_exposed = [
 # arrived as new tools. `ask` is then asked: a question id from eval/questions.toml is scored by the oracle; free text is
 # answered but not scored (it is not one of the frozen questions). The first update listed is the default.
 # `demo/reset.sh` undoes whichever update is applied. Add your own the same way (README, "Add an endpoint of your own").
+# `recorded_server` (optional) is the server file Synapse wrote for this update with `synapse build --discover`, kept so
+# `demo/live_update.sh --replay` can open it with no key and no Synapse; its SHA-256 is the one in every recorded Q4 trace.
 [plant_b_inventory.live_update.quality-holds]
 patch = "patches/plant-b-quality-holds.patch"
 endpoints = ["GET /api/items/{code}/quality-holds"]
 reseed = false
 ask = "Q4"
+recorded_server = "runs/servers/plant-b-inventory-after-quality-holds.py"
 
 [plant_b_inventory.live_update.inbound]
 patch = "patches/plant-b-inbound.patch"

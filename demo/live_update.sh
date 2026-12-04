@@ -2,6 +2,9 @@
 # Live update (PRD §4.6, K8): a plant gains an endpoint while the agent and its client configuration stay unchanged.
 # Usage: demo/live_update.sh [NAME]   NAME = a live update in config/endpoints.toml (default: the first, quality-holds;
 #                                     `inbound` is the second example). Undo with demo/reset.sh.
+#        demo/live_update.sh --replay [NAME]   no key, no Synapse: the recorded update replayed in a temporary copy
+#                                     (the question before it, the patch and the server Synapse wrote for it, the same
+#                                     question after it; every tool result compared with the recording, eval/replay.py)
 #   1. apply the update's patch (and rebuild that plant's database when the patch brings new seed data)
 #   2. restart the plant app
 #   3. synapse build WITHOUT --discover: Synapse reuses its last scan, which predates the patch, so the new endpoint is
@@ -13,9 +16,21 @@
 # runs/live-update-<name>-<time>.log.
 set -euo pipefail
 source "$(dirname "$0")/common.sh"
+REPLAY=0; NAMES=()
+for arg in "$@"; do
+  case "$arg" in
+    --replay) REPLAY=1 ;;
+    -*) echo "unknown option $arg (usage: demo/live_update.sh [--replay] [NAME])" >&2; exit 2 ;;
+    *) NAMES+=("$arg") ;;
+  esac
+done
+[ "${#NAMES[@]}" -le 1 ] || { echo "usage: demo/live_update.sh [--replay] [NAME]" >&2; exit 2; }
+if [ "$REPLAY" = 1 ]; then
+  ensure_venv
+  exec "$PY" -m eval.replay --live-update ${NAMES[@]+"${NAMES[@]}"}
+fi
 need_venv; need_synapse
-[ "$#" -le 1 ] || { echo "usage: demo/live_update.sh [NAME]" >&2; exit 2; }
-SETTINGS="$("$PY" scripts/live_updates.py shell ${1:+"$1"})"
+SETTINGS="$("$PY" scripts/live_updates.py shell ${NAMES[@]+"${NAMES[@]}"})"
 eval "$SETTINGS"
 if [ "$DEFAULT" = 1 ]; then LOG="runs/live-update-$STAMP.log"; SUFFIX="-after"
 else LOG="runs/live-update-$NAME-$STAMP.log"; SUFFIX="-after-$NAME"; fi

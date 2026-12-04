@@ -54,17 +54,27 @@ Not built: replenishment with the supplier and the logistics handoff, which the 
 
 1. Open the recorded-run viewer at <https://shortage-bridge.sasateguh.com/>: pick Q1, follow the tool calls between plant A
    and plant B, and click any value in the answer to see the call it came from.
-2. Check the recording without a key: `demo/run.sh --replay`. It builds fresh databases, starts both apps, opens both
-   generated MCP servers and sends every tool call of that Q1 run again, then scores the recorded answer against the
-   oracle. A result that differs from the recording is printed and the exit code is 1. Its last lines on the build host:
+2. Check the recordings without a key: `demo/live_update.sh --replay`. In a temporary copy it builds fresh databases,
+   starts both apps, opens both generated MCP servers and sends every tool call of that Q1 run again. Then it applies
+   the live update's patch, opens the server Synapse wrote for it and does the same for Q4. Both recorded answers are
+   scored against the oracle. A result that differs from the recording is printed and the exit code is 1. Some of its
+   lines on the build host:
 
    ```text
    servers: A: 7 tools, same server file as recorded; B: 4 tools, same server file as recorded
-   ...
-    12. B__list_items {}: identical
-   oracle: PASS (correct True, provenance 100.0%)
    12/12 tool results identical · oracle PASS · runs/final-20261201T180214Z/ask-Q1-20261201T180218798136Z.jsonl
+   ...
+   servers: A: 7 tools, same server file as recorded; B: 5 tools, same server file as recorded
+    10. B__get_item_quality_holds {"code": "KB-30588"}: identical
+   12/12 tool results identical · oracle PASS · runs/final-20261201T180214Z/ask-Q4-20261201T182109917768Z.jsonl
+   ...
+   plant B: 4 tool(s) before, 5 after; new: get_item_quality_holds
+     usable_qty_ea: 360 -> 180
+     left out after the update: L-2611-0412 (Active quality hold QH-2612-004 (piston bore finish out of tolerance))
+   both replays: every tool result identical, oracle PASS
    ```
+
+   `demo/run.sh --replay` replays one run: Q1, or `Q2`, `Q3`, `Q4` or a trace file after it.
 
 3. Run it yourself with your own Anthropic API key: `cp .env.example .env`, add the key, then `demo/run.sh --no-build`.
    It asks Q1 and scores the answer against the oracle.
@@ -81,7 +91,7 @@ Not built: replenishment with the supplier and the logistics handoff, which the 
 | Two separate codebases turned into two MCP servers with Synapse | [`systems/plant-a-erp`](systems/plant-a-erp) and [`systems/plant-b-inventory`](systems/plant-b-inventory), built by [`scripts/build_servers.sh`](scripts/build_servers.sh) |
 | An agent that answers questions needing both | [`agent/`](agent); four frozen questions in [`eval/questions.toml`](eval/questions.toml), Q1 to Q3 need both plants |
 | At least two such questions in the demo | Q1 (cover one critical shortage), Q2 (every short order in the next 72 hours), Q3 (the revision trap) |
-| Add an endpoint, rebuild with `synapse build --discover`, use it straight away | [`demo/live_update.sh`](demo/live_update.sh): without `--discover` Synapse does not find the new endpoint (4 tools); with it plant B goes to 5, then Q4 asks Q1 again. [Add an endpoint of your own](#add-an-endpoint-of-your-own) |
+| Add an endpoint, rebuild with `synapse build --discover`, use it straight away | [`demo/live_update.sh`](demo/live_update.sh): without `--discover` Synapse does not find the new endpoint (4 tools); with it plant B goes to 5, then Q4 asks Q1 again. Without a key: `demo/live_update.sh --replay`. [Add an endpoint of your own](#add-an-endpoint-of-your-own) |
 | Expose only what the agent needs | [`docs/ENDPOINTS.md`](docs/ENDPOINTS.md): 7 tools for plant A, 4 for plant B, nothing that writes stock |
 
 ## What it does
@@ -112,7 +122,9 @@ demo/run.sh --no-build          # venv, seed both plants, start both apps, ask Q
 ```
 
 No key yet? `demo/run.sh --replay` needs Python 3.12 only: it replays the tool calls of a recorded run against fresh
-databases and the generated servers (`demo/run.sh --replay runs/<folder>/ask-Q2-<stamp>.jsonl` picks another run).
+databases and the generated servers (`demo/run.sh --replay Q2` or `demo/run.sh --replay runs/<folder>/ask-Q2-<stamp>.jsonl`
+picks another run). `demo/live_update.sh --replay` replays the live update the same way; see
+[Replay the live update without a key](#replay-the-live-update-without-a-key).
 
 `demo/run.sh` without `--no-build` also regenerates both MCP servers first, which needs Synapse CLI:
 
@@ -133,7 +145,7 @@ Each run writes its full trace, every tool call and result, to `runs/ask-<questi
 
 The whole demo in one command, as it is shown live: `demo/judge_day.sh` resets, asks Q1, applies the live update (asking Q4)
 and resets again, with a heading for each act. It checks the key, Synapse and both ports first and says what to fix;
-without a key it replays the recorded Q1 run instead. `demo/judge_day.sh --dry-run` runs only the checks.
+without a key it replays the recorded runs instead (Q1, the live update, Q4). `demo/judge_day.sh --dry-run` runs only the checks.
 
 ## Live update
 
@@ -158,6 +170,16 @@ After the second build the script checks three things before it asks the questio
 same as before. The answer then changes for a real reason: one lot that counted before is now on an active QA hold, so
 the usable quantity drops and the work order is no longer fully covered. The oracle, which reads the hold table directly,
 expects exactly that.
+
+### Replay the live update without a key
+
+`demo/live_update.sh --replay` needs Python 3.12 and git. It needs no key, no Node.js and no Synapse, and it changes nothing in the repository. It replays the recorded Q1 run, brings a temporary copy to the state after the update, and replays the recorded Q4 run there:
+
+- The patch is applied to the copy of plant B's app, so the new route answers for real.
+- Plant B's server is [`runs/servers/plant-b-inventory-after-quality-holds.py`](runs/servers/plant-b-inventory-after-quality-holds.py), the file `synapse build --discover` wrote for this update. Every recorded Q4 trace wrote down the SHA-256 of the server it used, and a test checks that this file has that hash. Synapse is not run again.
+- Every tool call is sent again and compared byte for byte with the recording. The recorded answer is scored by the oracle, which now reads the hold table.
+
+Measured on the build host on 4 December 2026 with no key set: all 40 runs of the final evaluation and all 12 held-out runs replay with every tool result identical and an oracle PASS, 754 tool calls in total ([`runs/replay-all-20261204T1100Z.log`](runs/replay-all-20261204T1100Z.log)). CI runs `demo/run.sh --replay` and `demo/live_update.sh --replay` on every push, with an empty key.
 
 ### The Synapse steps without a key
 
@@ -351,7 +373,8 @@ demo, kilang B menambah endpoint pegangan QA, `synapse build --discover` mengema
 sama memberi jawapan baharu (`demo/live_update.sh inbound` ialah contoh kedua). Ejen hanya boleh mencipta draf permintaan pindahan; endpoint yang melepaskan, memadam atau
 melaraskan stok tidak pernah menjadi alat. Semua data dalam repo ini rekaan. Jalankan: `demo/run.sh --no-build` dengan
 kunci API anda sendiri dalam `.env`, atau `demo/run.sh --replay` tanpa kunci untuk menghantar semula setiap panggilan alat
-larian Q1 yang terakam dan menyemak bahawa hasilnya sama.
+larian Q1 yang terakam dan menyemak bahawa hasilnya sama. `demo/live_update.sh --replay` memainkan semula kemas kini
+langsung dengan cara yang sama (Q1, tampalan dan pelayan yang dijana Synapse untuknya, kemudian Q4), juga tanpa kunci.
 Senario ini datang daripada catatan Praveen Yalavarty (2nd Brain Labs); laporan Siemens *True Cost of Downtime 2024*
 (hlm. 3) meletakkan kos sejam henti operasi di kilang automotif besar pada USD 2.3 juta. Repo ini tidak mendakwa
 menjimatkan wang itu.

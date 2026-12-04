@@ -19,7 +19,7 @@ deck_file = "shortage-bridge-deck.pdf"
 # The demo, as typed in the terminal.
 command = "bash demo/judge_day.sh"
 check_command = "bash demo/judge_day.sh --dry-run"
-replay_command = "bash demo/run.sh --replay"
+replay_command = "bash demo/live_update.sh --replay"
 reset_command = "bash demo/reset.sh"
 # Speaking pace used to estimate how long the opening takes (words per minute).
 words_per_minute = 130
@@ -98,8 +98,8 @@ ms = "Q1: median 30.7 saat, kira-kira USD 0.17 setiap larian. Purata semua 40 la
 
 [[faq]]
 q = "Can I try it without an API key?"
-say = "Yes. demo/run.sh --replay builds fresh databases, starts both apps and both generated servers, sends every recorded tool call again and compares each result byte for byte. It ends with 12/12 tool results identical and an oracle pass. The recorded runs are also in the viewer. The Synapse rebuild needs no key either: the README section \"The Synapse steps without a key\" has the eight commands."
-ms = "Boleh. demo/run.sh --replay memainkan semula setiap panggilan alat terakam dan membandingnya bait demi bait; hasilnya 12/12 sama dan oracle PASS. Binaan semula Synapse juga tanpa kunci: lapan arahan dalam bahagian README \"The Synapse steps without a key\"."
+say = "Yes. demo/live_update.sh --replay builds fresh databases, starts both apps and both generated servers, and sends every recorded tool call of Q1 again. Then it applies the update's patch, opens the server Synapse wrote for it, and does the same for Q4. Each result is compared byte for byte: 12/12 tool results identical and an oracle pass, both times, with plant B going from 4 tools to 5. The recorded runs are also in the viewer. Synapse itself needs no key either: the README section \"The Synapse steps without a key\" has the eight commands."
+ms = "Boleh. demo/live_update.sh --replay memainkan semula setiap panggilan alat Q1 yang terakam, kemudian memasang tampalan kemas kini dan pelayan yang dijana Synapse untuknya, dan membuat yang sama untuk Q4. Setiap hasil dibanding bait demi bait: 12/12 sama dan oracle PASS, dua-dua kali; alat kilang B 4 jadi 5. Synapse sendiri juga tanpa kunci: lapan arahan dalam bahagian README \"The Synapse steps without a key\"."
 
 [[faq]]
 q = "What is out of scope?"
@@ -130,7 +130,7 @@ acts = [
   "Babak 3: kilang B mendapat endpoint baharu; bina tanpa --discover (alat kekal 4), kemudian dengan --discover (4 jadi 5); Q4 ditanya semula.",
   "Babak 4: reset, semuanya kembali seperti asal.",
 ]
-no_key_note = "Tanpa kunci API, skrip berkata begitu dan memainkan semula larian Q1 terakam."
+no_key_note = "Tanpa kunci API, skrip berkata begitu dan memainkan semula larian terakam: Q1, kemas kini langsung, kemudian Q4."
 share_heading = "Kongsi skrin dalam Google Meet"
 share = [
   "Sebelum sesi: besarkan fon terminal (kira-kira 20 px), matikan notifikasi, tutup tetingkap yang ada data peribadi.",
@@ -182,7 +182,7 @@ acts = [
   "Act 3: plant B gains an endpoint; a build without --discover (still 4 tools), then with --discover (4 become 5); Q4 is asked again.",
   "Act 4: reset, everything back as it was.",
 ]
-no_key_note = "Without an API key the script says so and replays the recorded Q1 run."
+no_key_note = "Without an API key the script says so and replays the recorded runs: Q1, the live update, then Q4."
 share_heading = "Share the screen in Google Meet"
 share = [
   "Before the session: enlarge the terminal font (about 20 px), turn notifications off, close windows with private data.",

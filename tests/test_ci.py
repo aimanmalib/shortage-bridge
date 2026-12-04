@@ -8,7 +8,8 @@ def test_workflow_runs_tests_and_keyless_replay():
     text = CI.read_text(encoding="utf-8")
     assert "python -m pytest tests" in text
     assert "bash demo/run.sh --replay" in text
-    assert 'ANTHROPIC_API_KEY: ""' in text
+    assert "bash demo/live_update.sh --replay" in text  # Q1, the recorded update, Q4 (D41)
+    assert text.count('ANTHROPIC_API_KEY: ""') == 2
 
 
 def test_workflow_has_no_secrets_and_reads_only():
