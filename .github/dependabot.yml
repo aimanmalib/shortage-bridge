@@ -6,6 +6,8 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # no update PRs while the entry is judged
+    open-pull-requests-limit: 0
     groups:
       pip-deps:
         patterns: ["*"]

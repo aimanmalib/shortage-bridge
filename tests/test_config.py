@@ -93,3 +93,13 @@ def test_pyproject_is_metadata_only():
     assert "Vibe-a-thon with 2nd Brain Labs" in desc
     for word in ("first", "only"):
         assert word not in desc.lower().split(), f"no '{word}' claim in About"
+
+
+def test_every_model_the_agent_may_answer_with_is_priced():
+    """The primary and the fallback model both have a price, so no hosted run is counted as unpriced."""
+    from agent.loop import cost_usd
+
+    pricing = load("agent.toml")["pricing"]
+    usage = {"input_tokens": 1_000_000, "output_tokens": 0, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0}
+    assert cost_usd("claude-opus-4-8", usage, pricing) is not None
+    assert cost_usd("claude-opus-5-5", usage, pricing) is not None

@@ -23,59 +23,19 @@ Track 3: A copilot that works across two systems
 
 ## About the project
 <!-- huraian mula -->
-### Inspiration
-A production line stops because one brake part has run out, while the same part, at a compatible revision, sits on a
-rack at a sister plant. Nobody at the first plant can see it. The two plants run different software, use different item
-codes, count in different units and spell revisions differently. The only table that links their part numbers lives
-inside one of the two systems. 2nd Brain Labs' post "The Part Was on a Shelf the Whole Time" describes this problem;
-Shortage Bridge is our attempt to answer it with Synapse.
+I'm Aiman, a solo founder in Malaysia. Shortage Bridge is my Track 3 entry.
 
-### What it does
-A planner at plant A asks a plain question: can plant B cover this shortage, how many units can we actually use, from
-which lots and bins, and when will they arrive? The agent answers by calling plant A's ERP and plant B's inventory
-system, each through its own MCP server that Synapse CLI generated from the unchanged application code.
+A line at plant A is 360 units short of a brake piston. Plant B has the same part on a rack, under another item code, counted in boxes of 12. Some boxes are an older revision and some are already reserved. The two plants run different software, and the only table that links their part numbers sits inside plant A's ERP.
 
-To get the answer right it has to find the item link in plant A's cross-reference table, convert plant B's boxes into
-single units, accept a newer revision but never an older one, leave out boxes that plant B has already promised to its
-own orders, and work out the arrival time from plant B's dock cutoffs and the lane between the plants. The answer comes
-back in a strict schema, and every number in it points to the tool call that produced it.
+I left both apps as they were. Synapse CLI 0.1.9 read each codebase and wrote an MCP server for it: 7 tools for plant A and 4 for plant B. Endpoints that release, delete, adjust stock or administer were never given to Synapse, so they are not tools.
 
-During the demo, plant B's team adds an endpoint that lists quality holds. `synapse build --discover` updates the same
-server, plant B goes from 4 tools to 5, and the next question uses the new tool with no change to the agent. The answer
-changes for a real reason: one lot that counted before is now on hold.
+A Claude agent asks both servers and answers with a quantity, lots, bins and an arrival time. Each number points to the tool call it came from. A separate oracle in plain SQL checks the answer. In the final evaluation 40 of 40 runs passed. So did 12 of 12 runs on four questions written after the prompt was frozen.
 
-### How we built it
-Plant A is a FastAPI app and plant B is a separate FastAPI app with its own conventions, both on SQLite with fictional
-data. Synapse CLI turned each one into an MCP server. Plant A exposes 7 tools and plant B 4; endpoints that release
-transfers, delete orders, adjust stock or administer the system are never given to Synapse, so they do not exist as
-tools. The agent is Python using the official MCP and Anthropic SDKs with `claude-opus-5-5`; it lists the tools again
-for every question, which is why a new endpoint is picked up without a restart.
+For the live update, plant B adds a quality-hold endpoint. One synapse build --discover takes plant B from 4 tools to 5, with the same server file and client config. The same question then returns 180 units instead of 360, because one lot is on hold.
 
-Correctness is measured, not claimed. An independent oracle written in plain SQL reads both databases and computes the
-right answer for each of four frozen questions. A run passes only if every structured field equals the oracle's and every
-cited number appears in the output of the call it cites.
+You can ask the agent yourself, with no key, at https://shortage-bridge.sasateguh.com/ask.
 
-### Challenges we ran into
-Plant B was first written in Flask. Synapse found its routes, but the generated tools kept Flask's path placeholders as
-literal text, so the agent could not pass an item code. Plant B moved to FastAPI with deliberately different naming
-instead. The first live answer also had the right numbers and no evidence, because the model could not see the tool call
-ids; each tool result now starts with its call id.
-
-### Accomplishments that we're proud of
-Over the full evaluation, 40 of 40 runs passed the oracle (100 %) with 100.0 % provenance, and the agent made 0 calls to
-an endpoint that writes. One separate recorded run asks for a draft transfer request: it passed the Q1 oracle,
-made 1 write call and the request came back in draft status for a planner to release. Q1 to Q3 need both plants; Q4 comes after the live update. The first system prompt passed 38 of
-40, with two Q4 misses; the evaluation that found them also showed what to fix. Giving the agent every endpoint instead
-of the selected ones still passed, 30 of 30, but cost 53191 input tokens per run against 34326.
-
-### What we learned
-Fewer, well-chosen tools matter more for cost than for accuracy here, and the safety line is easiest to hold when the
-dangerous endpoints never become tools at all. Measuring against an oracle changed how we built the agent: every
-failure pointed to a specific missing step.
-
-### What's next
-Pass query parameters through as tool arguments once the generator supports them, add authentication to the sample apps,
-and try the same pattern with a third system.
+All data is fictional. Built with Claude Code. The video voice is a clone of my own.
 <!-- huraian akhir -->
 
 ## Limitations
