@@ -35,5 +35,5 @@ while IFS=$'\t' read -r key dir <&3; do
     echo "$key server differs from the committed one:" >&2; git diff --stat -- "$server" >&2; exit 1
   fi
 done 3< <("$PY" scripts/live_updates.py dirs)
-sha256sum -c --quiet tests/baseline_sha256.txt && echo "plant sources match the baseline"
+check_sha256 tests/baseline_sha256.txt && echo "plant sources match the baseline"
 "$PY" scripts/check_update.py snapshot

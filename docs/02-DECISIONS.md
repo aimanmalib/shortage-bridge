@@ -783,3 +783,22 @@ the freeze is made now rather than at the latest allowed time (Saturday 5 Decemb
 - After the tag the repository is frozen until results are announced: no commits, no pushes, no Dependabot merges. The
   runner gate refuses any commit that descends from the tag or is dated after the freeze time.
 - Rollback: none planned. A blocking fault found after the tag is reported to the owner instead of fixed in the repository.
+
+## D46: Fixes after the freeze for judges (v1.0.1) (JR3, JR5)
+
+A review of the judge's path after the v1.0.0 freeze found faults a judge would meet on their own machine and in the
+hosted page. They are fixed in a narrow window (commits naming a JR row, before Saturday 5 December 08:30 MYT) and the
+window closes with tag v1.0.1. No feature, plant source, generated server, prompt, schema, question, oracle or score changes.
+
+- JR3: `demo/reset.sh` checked the plant sources with `sha256sum`, which macOS does not have. `demo/common.sh` now has
+  `check_sha256`, which reads the same `tests/baseline_sha256.txt` with the venv Python and `hashlib`, so one code path
+  runs on Linux, macOS and WSL. `ensure_venv` refuses a Python older than 3.12 (macOS ships 3.9) with one sentence and
+  exit 2, before any `.venv` exists. `tests/test_demo_portable.py` covers both; putting `sha256sum` back turns it red.
+- JR5a: the hosted page uses a server-side fallback model, `claude-opus-4-8`, which had no price in `config/agent.toml`, so
+  a run it answered was counted at the per-run cap instead of its cost. Its price from the official pricing page is added
+  (input 5.00, output 25.00, cache write 6.25, cache read 0.50 USD per million tokens). `[limits]` in `config/ask.toml` is
+  unchanged.
+- JR5b: `.github/dependabot.yml` sets `open-pull-requests-limit: 0`, so no update pull request appears while the entry is
+  judged.
+- JR5c: the About section of `docs/submission.md` is replaced by the shorter first-person text prepared for the form.
+- Rollback: `git revert` of the JR commits and `bash deploy/ask/deploy.sh --undur` for the hosted page.

@@ -12,11 +12,46 @@ fi
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 STARTED_APPS=""
 
-# Create the virtual env on first use (the no-key replays need nothing else).
+# Create the virtual env on first use (the no-key replays need nothing else). Needs Python 3.12 or newer: an older
+# python3 (macOS ships 3.9) is refused with one sentence before any .venv is created.
 ensure_venv() {
   [ -x "$PY" ] && return 0
-  python3.12 -m venv .venv 2>/dev/null || python3 -m venv .venv
+  local base="" cand ver major minor rest
+  for cand in python3.12 python3; do
+    if command -v "$cand" >/dev/null 2>&1; then base="$cand"; break; fi
+  done
+  ver=""
+  [ -z "$base" ] || ver="$("$base" -c 'import sys; print("%d.%d.%d" % sys.version_info[:3])' 2>/dev/null || true)"
+  major="${ver%%.*}"; rest="${ver#*.}"; minor="${rest%%.*}"
+  if ! [[ "$major" =~ ^[0-9]+$ && "$minor" =~ ^[0-9]+$ ]] || [ "$major" -lt 3 ] || { [ "$major" -eq 3 ] && [ "$minor" -lt 12 ]; }; then
+    echo "This demo needs Python 3.12 or newer and found ${ver:+Python $ver}${ver:-no working python3}; install Python 3.12 or newer (for example: brew install python@3.12) and run it again." >&2
+    exit 2
+  fi
+  "$base" -m venv .venv
   "$PY" -m pip install --quiet -r requirements.txt
+}
+
+# Check files against a list of "<sha256>  <path>" lines (the form of tests/baseline_sha256.txt) with the venv Python,
+# so the same check runs on Linux, macOS and WSL without a platform hash tool. Prints each file that differs or is missing.
+check_sha256() {
+  "$PY" - "$1" <<'CHECK'
+import hashlib, re, sys
+bad = 0
+for line in open(sys.argv[1], encoding="utf-8"):
+    if not line.strip():
+        continue
+    m = re.match(r"^([0-9a-fA-F]{64}) [ *](.+)$", line.rstrip("\n"))
+    if not m:
+        print(f"unreadable line: {line.rstrip()}", file=sys.stderr); bad += 1; continue
+    want, path = m.group(1).lower(), m.group(2)
+    try:
+        got = hashlib.sha256(open(path, "rb").read()).hexdigest()
+    except OSError:
+        print(f"{path}: missing", file=sys.stderr); bad += 1; continue
+    if got != want:
+        print(f"{path}: differs from the baseline", file=sys.stderr); bad += 1
+sys.exit(1 if bad else 0)
+CHECK
 }
 
 need_venv() {
