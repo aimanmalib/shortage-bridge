@@ -8,6 +8,8 @@ from __future__ import annotations
 import asyncio
 import copy
 import hashlib
+import json
+import re
 import sys
 import tomllib
 from pathlib import Path
@@ -136,3 +138,18 @@ def test_the_switch_and_the_question_decide_whether_a_run_builds(tmp_path):
 def test_the_limits_are_those_of_v1_0_0():
     assert CFG["limits"]["run_timeout_s"] == 180 and CFG["limits"]["usd_per_run"] == 1.0
     assert CFG["limits"]["usd_total"] == 15.0 and CFG["limits"]["per_day"] == 60
+
+
+def test_the_page_offers_the_build_only_with_an_after_update_question_and_shows_its_lines():
+    html = (ROOT / "viewer" / "ask.html").read_text(encoding="utf-8")
+    js = (ROOT / "viewer" / "ask.js").read_text(encoding="utf-8")
+    assert re.search(r'<label class="own-clock live-opt" id="live-opt" hidden><input type="checkbox" id="live-build" checked>', html)
+    assert "return !!(q && q.after_update && S.cfg.live_update);" in js  # the switch and the question decide
+    assert 'if (liveOffered(offered(S.pick)) && $("live-build").checked) body.live_update = true;' in js
+    for kind in ("building", "build_line", "build"):
+        assert f'e.type === "{kind}"' in js
+    for lang in ("en", "ms"):
+        found = json.loads((ROOT / "viewer" / "locales" / f"ask.{lang}.json").read_text(encoding="utf-8"))
+        for key in ("ask.live_build", "ask.after_update_live_note", "ask.st_building", "ask.build_title", "ask.build_done"):
+            assert found[key].strip(), (lang, key)
+        assert all(f"{{{name}}}" in found["ask.build_done"] for name in ("before", "after", "new", "seconds"))

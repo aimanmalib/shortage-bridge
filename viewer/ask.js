@@ -99,9 +99,14 @@
     $("qtext").hidden = !q; $("own").hidden = !!q; $("qname").hidden = !q || !S.words["q." + q.id];
     if (q) { $("qtext").textContent = q.text; $("qname").textContent = S.words["q." + q.id] || ""; }
     $("own-prefix").textContent = S.cfg.scenario_prefix;
-    $("qnote").textContent = !q ? say("ask.unscored_note") : say(q.after_update ? "ask.after_update_note" : "ask.scored_note");
+    var live = liveOffered(q);
+    $("live-opt").hidden = !live;
+    $("qnote").textContent = !q ? say("ask.unscored_note")
+      : say(!q.after_update ? "ask.scored_note" : live && $("live-build").checked ? "ask.after_update_live_note" : "ask.after_update_note");
     paintCount();
   }
+  // The live update built during the run (config/ask.toml [live_update]): offered with a question asked after the update.
+  function liveOffered(q) { return !!(q && q.after_update && S.cfg.live_update); }
   function ownText() {
     var typed = $("own-text").value.replace(/\s+/g, " ").trim();
     return $("own-clock").checked && typed ? S.cfg.scenario_prefix + " " + typed : typed;
@@ -150,7 +155,7 @@
 
   /* ---------- the live run: two lanes ---------- */
   function resetRun(id) {
-    S.run = { id: id, next: 0, row: 2, numbers: {}, turnCalls: {}, answer: null, verdict: null, failed: null, fails: 0, end: null,
+    S.run = { id: id, next: 0, row: 2, build: null, numbers: {}, turnCalls: {}, answer: null, verdict: null, failed: null, fails: 0, end: null,
       ahead: 0, heard: Date.now() };
     Array.prototype.slice.call($("lanes").children).forEach(function (n) { if (!n.classList.contains("lane-head")) n.remove(); });
     $("tools-a").textContent = ""; $("tools-b").textContent = "";
@@ -174,6 +179,7 @@
     document.querySelectorAll(".turn-row").forEach(turnLabel);
     document.querySelectorAll(".lcall .cut").forEach(function (n) { n.textContent = say("ask.output_cut"); });
     if (S.last) paintTools(S.last);
+    paintBuild();
   }
   function paintTools(event) {
     S.last = event;
@@ -185,6 +191,23 @@
         var flag = make("span", "new", say("ask.tool_new")); flag.title = name; box.appendChild(flag);
       });
     });
+  }
+  function buildCard() {  // Synapse's own output, line by line, in plant B's lane
+    if (S.run.build) return S.run.build;
+    var card = make("div", "lcall sys-b lbuild"), details = make("details"), summary = make("summary");
+    details.open = true;
+    summary.appendChild(make("span", "build-head", say("ask.build_title")));
+    details.appendChild(summary);
+    var log = make("pre", "build-log"); log.setAttribute("tabindex", "0");
+    details.appendChild(log); card.appendChild(details); addRow(card);
+    S.run.build = { card: card, head: summary.firstChild, log: log, done: null };
+    return S.run.build;
+  }
+  function paintBuild() {
+    var b = S.run && S.run.build;
+    if (!b) return;
+    b.head.textContent = b.done ? say("ask.build_done", { before: b.done.before, after: b.done.after,
+      new: b.done.new.join(", "), seconds: number(b.done.seconds, 1) }) : say("ask.build_title");
   }
   function addCall(event) {
     var turnKey = String(event.turn);
@@ -324,6 +347,13 @@
     var run = S.run;
     if (e.type === "queued") { run.ahead = e.ahead; setStatus("running", e.ahead > 0 ? "ask.st_queued" : "ask.st_preparing", { ahead: e.ahead }); }
     else if (e.type === "preparing") setStatus("running", e.update ? "ask.st_preparing_update" : "ask.st_preparing");
+    else if (e.type === "building") { buildCard(); setStatus("running", "ask.st_building"); }
+    else if (e.type === "build_line") {
+      var log = buildCard().log, stick = log.scrollTop + log.clientHeight >= log.scrollHeight - 4;
+      log.appendChild(document.createTextNode((log.firstChild ? "\n" : "") + e.text));
+      if (stick) log.scrollTop = log.scrollHeight;
+    }
+    else if (e.type === "build") { buildCard().done = e; paintBuild(); setStatus("running", "ask.st_preparing_update"); }
     else if (e.type === "start") run.question_id = e.question_id;
     else if (e.type === "tools") { paintTools(e); setStatus("running", "ask.st_tools"); }
     else if (e.type === "turn") {
@@ -393,6 +423,7 @@
     if (S.busy || !S.cfg) return;
     hideRefusal();
     var body = S.pick === OWN ? { text: ownText() } : { question_id: S.pick };
+    if (liveOffered(offered(S.pick)) && $("live-build").checked) body.live_update = true;
     var lim = S.cfg.limits;
     if (S.pick === OWN && (body.text.length < lim.question_min_chars || body.text.length > lim.question_max_chars)) { refuse("question"); return; }
     setBusy(true);
@@ -417,6 +448,7 @@
     $("ask").addEventListener("click", ask);
     $("own-text").addEventListener("input", paintCount);
     $("own-clock").addEventListener("change", paintCount);
+    $("live-build").addEventListener("change", paintPicker);
     loadWords(firstLang()).then(function () { return fetchJSON(API + "/config"); }).then(function (r) {
       if (r.status !== 200 || !r.body.questions) throw new Error("config");
       S.cfg = r.body;

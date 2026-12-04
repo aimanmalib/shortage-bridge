@@ -7,6 +7,9 @@ Run through the shared browser queue on the build host:
 site. Without --ask nothing is asked and no model is called. With --ask one view (--ask-in, the phone by default) presses
 the button for that question (a real run: it costs money and counts against the limits) and waits for the oracle's verdict.
 Views: WebKit as iPhone 13, Chromium at 1440 x 900. Exits 1 when any check fails.
+--live-update (with --ask Q4): the run builds the live update (config/ask.toml [live_update]); the view that asked saves
+<view>-live-update.png at Synapse's output, then WebKit as iPhone 13 and at 320 px opens the same finished run (the page
+resumes it) and saves ask-iphone13-live-update.png and ask-320-live-update.png. No second run is asked.
 """
 from __future__ import annotations
 
@@ -27,6 +30,20 @@ FORBIDDEN_CSS_JS = """() => Array.from(document.querySelectorAll('*')).filter((n
 }).length"""
 
 
+def shot_build(page, name: str, out: Path, problems: list[str], phone: bool) -> None:
+    """Synapse's build card in plant B's lane, once its summary says how many tools there are."""
+    try:
+        page.wait_for_function("() => /→/.test(document.querySelector('.lbuild summary')?.textContent || '')", timeout=60000)
+    except Exception as exc:
+        problems.append(f"{name}: no finished Synapse build on the page: {type(exc).__name__}")
+        return
+    print(f"{name}: {page.inner_text('.lbuild summary')}")
+    page.locator(".lbuild").scroll_into_view_if_needed()
+    page.wait_for_timeout(700)
+    check(page, f"{name} (live update built)", problems, phone)
+    page.screenshot(path=str(out / f"{name}-live-update.png"))
+
+
 def check(page, name: str, problems: list[str], phone: bool) -> None:
     over = page.evaluate(OVERFLOW_JS)
     if over > 0:
@@ -45,11 +62,12 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--out", type=Path, default=Path("docs/screens"), help="folder for the screenshots")
     parser.add_argument("--ask", default=None, metavar="QUESTION_ID", help="press Ask for this question in the first view (a real run)")
     parser.add_argument("--ask-in", choices=["phone", "desktop"], default="phone", help="which view presses Ask")
+    parser.add_argument("--live-update", action="store_true", help="tick 'Run the live update here' before asking")
     parser.add_argument("--wait-s", type=int, default=240, help="how long to wait for the verdict of a real run")
     args = parser.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
     problems: list[str] = []
-    asked = False
+    asked, run_id = False, None
     with sync_playwright() as p:
         views = (("ask-iphone13", p.webkit, dict(p.devices["iPhone 13"]), True),
                  ("ask-desktop", p.chromium, {"viewport": {"width": 1440, "height": 900}}, False))
@@ -81,6 +99,9 @@ def main(argv: list[str]) -> int:
             if args.ask and not asked and phone == (args.ask_in == "phone"):
                 asked = True
                 page.click(f"button.qtab:has(span.id:text-is('{args.ask}'))")
+                if args.live_update:
+                    page.check("#live-build")
+                    check(page, f"{name} (live update offered)", problems, phone)
                 page.click("#ask")
                 try:
                     page.wait_for_selector(".lcall", timeout=90000)
@@ -88,6 +109,9 @@ def main(argv: list[str]) -> int:
                     page.wait_for_selector("#status.done, #status.bad", timeout=args.wait_s * 1000)
                 except Exception as exc:  # a timeout is a failed check, not a crash
                     problems.append(f"{name}: the live run did not finish: {type(exc).__name__}")
+                if args.live_update:
+                    run_id = page.evaluate("() => sessionStorage.getItem('sb-ask-run')")
+                    shot_build(page, name, args.out, problems, phone)
                 status = page.inner_text("#status-text")
                 verdict = page.inner_text("#answer .verdict") if page.query_selector("#answer .verdict") else "(no verdict)"
                 calls = page.locator(".lcall").count()
@@ -105,6 +129,17 @@ def main(argv: list[str]) -> int:
                 problems.append(f"{name}: console errors: {errors[:3]}")
             print(f"{name}: checked ({'phone' if phone else 'desktop'})")
             browser.close()
+        if args.live_update and asked and run_id:
+            for name, size in (("ask-iphone13", None), ("ask-320", {"width": 320, "height": 640})):
+                options = dict(p.devices["iPhone 13"]) | ({"viewport": size} if size else {})
+                browser = p.webkit.launch()
+                page = browser.new_context(**options).new_page()
+                page.goto(f"{args.base}/ask?lang=en", wait_until="networkidle", timeout=60000)
+                page.evaluate("(id) => sessionStorage.setItem('sb-ask-run', id)", run_id)
+                page.reload(wait_until="networkidle")
+                page.wait_for_selector("#status.done, #status.bad", timeout=30000)
+                shot_build(page, name, args.out, problems, True)
+                browser.close()
     for line in problems:
         print("PROBLEM", line)
     return 1 if problems else 0

@@ -68,5 +68,10 @@
  "ask.note_real": "The model, both plant apps and both MCP servers are real and run on this server for your question only. Both plants and their data are fictional.",
  "ask.note_safe": "The agent can read both plants and create a draft transfer request in its temporary copy. Release, delete, adjustment and admin endpoints are not tools. The copy is deleted when the run ends.",
  "ask.note_privacy": "Your question goes to Anthropic's API with the agent's system prompt, and stays in the run's trace on this server for {hours} hours. Leave personal data out of it.",
- "ask.note_limits": "Each run costs real money, so questions are limited: {per_hour} an hour per visitor and {per_day} a day in total. One question runs at a time."
+ "ask.note_limits": "Each run costs real money, so questions are limited: {per_hour} an hour per visitor and {per_day} a day in total. One question runs at a time.",
+ "ask.live_build": "Run the live update here: Synapse builds plant B's server again while you watch",
+ "ask.after_update_live_note": "Asked after the live update. This run applies the quality-holds patch to its copy of plant B, then Synapse CLI builds plant B's server before and after it, with no key, and the agent uses the server it just wrote.",
+ "ask.st_building": "Synapse is building plant B's server in this run's copy.",
+ "ask.build_title": "Synapse build, plant B",
+ "ask.build_done": "Plant B: {before} → {after} tools (new: {new}) in {seconds} s"
 }

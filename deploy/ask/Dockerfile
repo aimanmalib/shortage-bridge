@@ -4,6 +4,8 @@
 # Synapse CLI (the version the repository's servers were built with) for the live update a visitor can run on the page
 # (config/ask.toml [live_update]); only Node's binary and the CLI's own folder are copied, not npm or the Node image.
 FROM node:22-bookworm-slim AS synapse
+# The CLI's tree-sitter parsers compile on install; the compiler stays in this stage.
+RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ && rm -rf /var/lib/apt/lists/*
 RUN npm install -g --no-fund --no-audit @2ndbrainlabs-ai/synapse-cli@0.1.9 && npm cache clean --force
 
 FROM python:3.12-slim

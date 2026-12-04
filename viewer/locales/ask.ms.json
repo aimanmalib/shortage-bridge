@@ -68,5 +68,10 @@
  "ask.note_real": "Model, kedua-dua aplikasi kilang dan kedua-dua pelayan MCP adalah sebenar dan berjalan di pelayan ini untuk soalan anda sahaja. Kedua-dua kilang dan datanya rekaan.",
  "ask.note_safe": "Ejen boleh membaca kedua-dua kilang dan membuat draf permintaan pindahan dalam salinan sementaranya. Endpoint untuk melepaskan, memadam, melaras stok dan pentadbiran tidak dijadikan alat. Salinan itu dipadam bila larian tamat.",
  "ask.note_privacy": "Soalan anda dihantar ke API Anthropic bersama arahan sistem ejen, dan kekal dalam jejak larian di pelayan ini selama {hours} jam. Jangan masukkan data peribadi.",
- "ask.note_limits": "Setiap larian menelan wang sebenar, jadi soalan dihadkan: {per_hour} sejam bagi setiap pelawat dan {per_day} sehari kesemuanya. Satu soalan berjalan pada satu masa."
+ "ask.note_limits": "Setiap larian menelan wang sebenar, jadi soalan dihadkan: {per_hour} sejam bagi setiap pelawat dan {per_day} sehari kesemuanya. Satu soalan berjalan pada satu masa.",
+ "ask.live_build": "Jalankan kemas kini langsung di sini: Synapse membina semula pelayan kilang B semasa anda menonton",
+ "ask.after_update_live_note": "Ditanya selepas kemas kini langsung. Larian ini memasang tampalan quality-holds pada salinan kilang B, kemudian Synapse CLI membina pelayan kilang B sebelum dan selepasnya, tanpa kunci, dan ejen memakai pelayan yang baru ditulis itu.",
+ "ask.st_building": "Synapse sedang membina pelayan kilang B dalam salinan larian ini.",
+ "ask.build_title": "Binaan Synapse, kilang B",
+ "ask.build_done": "Kilang B: {before} → {after} alat (baharu: {new}) dalam {seconds} s"
 }

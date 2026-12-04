@@ -85,6 +85,13 @@
 .lcall .ms { font-family: var(--mono); font-size: var(--small); color: var(--muted); white-space: nowrap; }
 .lcall pre { margin: 0; padding: calc(var(--u) * 1.25); border-top: 1px solid var(--line); font-size: var(--small); line-height: 1.5;
   max-height: 300px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* The live update built in the run: Synapse's output as printed (columns and boxes kept, so it scrolls sideways). */
+.lbuild summary { grid-template-columns: minmax(0, 1fr); }
+.lbuild .build-head { font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.lbuild .build-log { max-height: 260px; white-space: pre; overflow-wrap: normal; font-family: var(--mono); font-size: 0.78rem;
+  line-height: 1.45; background: var(--bg); }
+.lbuild .build-log:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.live-opt { margin-top: var(--u); }
 .lcall .cut { font-size: var(--small); color: var(--muted); padding: 0 calc(var(--u) * 1.25) var(--u); }
 
 /* The answer card: the fields are there from the start, as the form the agent has to fill in. */
