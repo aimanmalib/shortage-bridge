@@ -63,19 +63,38 @@ def test_check_sha256_passes_on_the_baseline_and_names_a_changed_file(tmp_path):
     assert gone.returncode != 0 and f"{first}: missing" in gone.stderr
 
 
-def test_ensure_venv_refuses_an_old_python_without_creating_a_venv(tmp_path):
+def _refusal(tmp_path: Path, fake_python: str | None) -> tuple[Path, subprocess.CompletedProcess]:
+    """Run ensure_venv with a PATH holding only the tools common.sh needs and, when given, a fake python3 script."""
     (tmp_path / "repo").mkdir()
     root = _layout(tmp_path / "repo", with_python=False)
     fakebin = tmp_path / "bin"
     fakebin.mkdir()
-    fake = fakebin / "python3"
-    fake.write_text('#!/bin/sh\necho "3.9.6"\n', encoding="utf-8")
-    fake.chmod(0o755)
+    if fake_python is not None:
+        fake = fakebin / "python3"
+        fake.write_text(fake_python, encoding="utf-8")
+        fake.chmod(0o755)
     for tool in ("dirname", "date"):  # common.sh needs these; nothing else from the host PATH (no python3.12)
         (fakebin / tool).symlink_to(shutil.which(tool))
     env = {"PATH": str(fakebin), "HOME": str(tmp_path)}
-    res = _run(root, "ensure_venv; echo reached", env=env)
+    return root, _run(root, "ensure_venv; echo reached", env=env)
+
+
+def _refusal_sentence(found: str) -> str:
+    return (f"This demo needs Python 3.12 or newer and found {found}; install Python 3.12 or newer "
+            "(for example: brew install python@3.12) and run it again.")
+
+
+def test_ensure_venv_refuses_an_old_python_without_creating_a_venv(tmp_path):
+    root, res = _refusal(tmp_path, '#!/bin/sh\necho "3.9.6"\n')
     assert res.returncode == 2, (res.stdout, res.stderr)
     assert "reached" not in res.stdout
-    assert "found Python 3.9.6" in res.stderr and "install Python 3.12 or newer" in res.stderr
+    assert res.stderr.strip() == _refusal_sentence("Python 3.9.6")  # the version is named once
+    assert not (root / ".venv").exists()
+
+
+def test_ensure_venv_without_any_python_names_that_in_one_sentence(tmp_path):
+    root, res = _refusal(tmp_path, None)
+    assert res.returncode == 2, (res.stdout, res.stderr)
+    assert "reached" not in res.stdout
+    assert res.stderr.strip() == _refusal_sentence("no working python3")
     assert not (root / ".venv").exists()

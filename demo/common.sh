@@ -24,7 +24,9 @@ ensure_venv() {
   [ -z "$base" ] || ver="$("$base" -c 'import sys; print("%d.%d.%d" % sys.version_info[:3])' 2>/dev/null || true)"
   major="${ver%%.*}"; rest="${ver#*.}"; minor="${rest%%.*}"
   if ! [[ "$major" =~ ^[0-9]+$ && "$minor" =~ ^[0-9]+$ ]] || [ "$major" -lt 3 ] || { [ "$major" -eq 3 ] && [ "$minor" -lt 12 ]; }; then
-    echo "This demo needs Python 3.12 or newer and found ${ver:+Python $ver}${ver:-no working python3}; install Python 3.12 or newer (for example: brew install python@3.12) and run it again." >&2
+    local found="${ver:+Python $ver}"
+    found="${found:-no working python3}"
+    echo "This demo needs Python 3.12 or newer and found $found; install Python 3.12 or newer (for example: brew install python@3.12) and run it again." >&2
     exit 2
   fi
   "$base" -m venv .venv
