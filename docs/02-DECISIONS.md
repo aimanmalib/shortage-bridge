@@ -771,3 +771,15 @@ is 112.4 s, measured with ffprobe):
   field" count follows the remaining slots instead of a fixed 1. Both were seen red with a wrong value.
 - The phone picture on slide 8 predates the video link in the viewer's top bar; it still shows the real viewer and was left.
 - Rollback: set `video = ""` and `video_seconds = 0`, remove the README link and the slide bullet, regenerate the deck, deploy.
+
+## D45: Freeze at tag v1.0.0 (JP8)
+
+Every planned row before the freeze is done or skipped, CI is green on the last commit, and the video link is in place, so
+the freeze is made now rather than at the latest allowed time (Saturday 5 December, 09:00 MYT).
+
+- `CHANGELOG.md`: the `[Unreleased]` section becomes `[v1.0.0] - 2026-12-04` with one line saying it is the version entered
+  in the Vibe-a-thon with 2nd Brain Labs, Track 3. Nothing else changes.
+- `git tag -a v1.0.0 -m "Vibe-a-thon submission"` on this commit, pushed to GitHub and the local mirror.
+- After the tag the repository is frozen until results are announced: no commits, no pushes, no Dependabot merges. The
+  runner gate refuses any commit that descends from the tag or is dated after the freeze time.
+- Rollback: none planned. A blocking fault found after the tag is reported to the owner instead of fixed in the repository.

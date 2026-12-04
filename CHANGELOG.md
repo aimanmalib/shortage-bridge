@@ -1,9 +1,11 @@
 # Changelog
 
 All notable changes to this project are written here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-There is no tagged release yet.
+The tag `v1.0.0` marks the version entered in the Vibe-a-thon with 2nd Brain Labs.
 
-## [Unreleased]
+## [v1.0.0] - 2026-12-04
+
+The version entered in the Vibe-a-thon with 2nd Brain Labs, Track 3: everything listed below.
 
 ### Added
 
