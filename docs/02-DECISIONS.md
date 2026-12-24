@@ -841,6 +841,8 @@ window closes with tag v1.0.1. No feature, plant source, generated server, promp
   keeps its command.
 - Measured (the `ask` image, one CPU, no network, median of 7 checks): 1.56 s of CPU per check before, 0.12 s after. At one
   check per interval that is about 0.052 of a core before and about 0.001 after (calculated).
+- Live, web (24 Dec 2026, image `e341574-202612240709`): healthy 3.8 s after the container started (first check passed), and
+  the public `/healthz` answered 200 on the first try. The rollback image is `d6fe4da-202612041946`.
 - Trade-off: a service that stops answering is marked unhealthy after about 6 minutes instead of about 90 seconds.
 - Not done: `compileall`. The image's standard library already ships its `.pyc` files, and compiling `/app` would put
   `__pycache__` folders inside `systems/`, which every run copies and whose sources `demo/reset.sh` checks by hash.
