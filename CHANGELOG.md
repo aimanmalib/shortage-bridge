@@ -4,6 +4,15 @@ All notable changes to this project are written here. The format follows [Keep a
 The tag `v1.0.0` marks the version entered in the Vibe-a-thon with 2nd Brain Labs; `v1.0.1` adds the fixes made after
 a review of the judge's path (decisions D46 and D47 in `docs/02-DECISIONS.md`).
 
+## [Unreleased]
+
+### Changed
+
+- Both containers check their health every 120 s instead of 30 s; during the first 30 s after a start they check every
+  2 s, so a deploy still sees a healthy container quickly.
+- The Ask it live health check is a small standard library module (`deploy/ask/health.py`) that does not load the app:
+  about 0.12 s of CPU per check instead of 1.56 s. `python -m deploy.ask --health` still works and uses the same code.
+
 ## [v1.0.1] - 2026-12-05
 
 Fixes after a review of the judge's path. No plant source, generated server, prompt, answer schema, question, oracle or

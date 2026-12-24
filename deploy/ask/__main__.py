@@ -1,7 +1,8 @@
 """Run or check the "Ask it live" service with the host and port from config/ask.toml.
 
     python -m deploy.ask              serve (the container's command)
-    python -m deploy.ask --health     exit 0 when the local service answers /api/ask/health (the container's health check)
+    python -m deploy.ask --health     exit 0 when the local service answers /api/ask/health (the container's health
+                                      check runs deploy.ask.health directly, which does not load the app)
     python -m deploy.ask --selftest   no model, no network: build a run's copy with the live update (Synapse builds it
                                       when config/ask.toml [live_update] is on), start both plant apps, open both MCP
                                       servers, call one argument-free tool on each, stop everything
@@ -9,24 +10,14 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import os
 import sys
 import tempfile
-import urllib.request
 from contextlib import AsyncExitStack
 from pathlib import Path
 
 from deploy.ask.app import create_app, load_config
 from deploy.ask.runs import ROOT
-
-
-def health(port: int) -> int:
-    try:
-        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/ask/health", timeout=4) as response:
-            return 0 if response.status == 200 and json.load(response).get("ok") else 1
-    except OSError:
-        return 1
 
 
 async def _tools(known: dict) -> list[str]:
@@ -88,9 +79,10 @@ def selftest() -> int:
 
 
 def main(argv: list[str]) -> int:
-    service = load_config()["service"]
     if argv == ["--health"]:
-        return health(int(service["port"]))
+        from deploy.ask.health import check
+
+        return check()
     if argv == ["--selftest"]:
         return selftest()
     if argv:
@@ -98,6 +90,7 @@ def main(argv: list[str]) -> int:
         return 2
     import uvicorn
 
+    service = load_config()["service"]
     uvicorn.run(create_app(), host=service["host"], port=int(service["port"]), log_level="info")
     return 0
 

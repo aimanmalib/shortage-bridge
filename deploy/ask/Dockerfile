@@ -21,5 +21,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 SYNAPSE_TELEMETRY=0 HOME=/tmp
 USER 1000:1000
-HEALTHCHECK --interval=30s --timeout=6s --start-period=10s --retries=3 CMD ["python", "-m", "deploy.ask", "--health"]
+# Cheap probe (house health policy): standard library only, no app import; see deploy/ask/health.py.
+HEALTHCHECK --interval=120s --timeout=6s --start-period=30s --start-interval=2s --retries=3 CMD ["python", "-m", "deploy.ask.health"]
 CMD ["python", "-m", "deploy.ask"]

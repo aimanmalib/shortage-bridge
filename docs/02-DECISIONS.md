@@ -829,3 +829,21 @@ window closes with tag v1.0.1. No feature, plant source, generated server, promp
 - Build: the image is built on the remote builder (`BINA_IMEJ_LOKAL=0`), because the Synapse stage compiles tree-sitter with
   g++ and a local build would leave that cache on the shared disk.
 - Rollback: `bash deploy/ask/deploy.sh --undur`, or set `enabled = false` and redeploy; `git revert -m 1` of the merge.
+
+## D48: Container health checks follow the house policy
+
+- Context: both containers were checked every 30 s, and each check of `ask` loaded the whole app (FastAPI, the agent, the
+  run manager) only to ask the local service whether it was up. The entry's results are out, so commits after tag
+  `v1.0.1` are allowed again (D46).
+- Decision: both `HEALTHCHECK` lines use an interval of 120 s, 3 retries, a 30 s start period and a 2 s start interval.
+  The `ask` check runs `python -m deploy.ask.health`: standard library only, port from `config/ask.toml`, exit 0 only when
+  `/api/ask/health` answers 200 with `"ok": true`. `python -m deploy.ask --health` calls the same function. The web check
+  keeps its command.
+- Measured (the `ask` image, one CPU, no network, median of 7 checks): 1.56 s of CPU per check before, 0.12 s after. At one
+  check per interval that is about 0.052 of a core before and about 0.001 after (calculated).
+- Trade-off: a service that stops answering is marked unhealthy after about 6 minutes instead of about 90 seconds.
+- Not done: `compileall`. The image's standard library already ships its `.pyc` files, and compiling `/app` would put
+  `__pycache__` folders inside `systems/`, which every run copies and whose sources `demo/reset.sh` checks by hash.
+- Tests: `tests/test_health_probe.py` (policy values of both Dockerfiles, no app import, port from config, answers).
+- Rollback: `bash deploy/deploy.sh --undur` and `bash deploy/ask/deploy.sh --undur`, or `git revert` of the commit and a
+  deploy of both.
